@@ -253,6 +253,67 @@ The last figure is the one people get wrong: the side income lifts the marginal 
 
 ---
 
+## 3. Subscription inflation and fixed costs
+
+### 3.1 Formulas
+
+```
+sub      = Σ(selected plan prices) + manually entered subscriptions
+fixed    = phone + insurance + other fixed costs
+month    = sub + fixed
+year     = month × 12
+
+rate     = (month − prev) / prev           … when last year's figure (prev) is given
+rate     = 0.027                           … otherwise, the official CPI rate
+
+extraM   = month − prev                    … change in the monthly amount
+extra1y  = extraM × 12
+five     = month × (1 + rate)^5            … same pace for five years
+
+cutM     = month × cut                     … cut ∈ {0.2, 0.3, 0.5}
+cut1y    = cutM × 12
+cut5y    = cutM × 60
+cut5y4   = cutM × ((1 + 0.04/12)^60 − 1) / (0.04/12)   … 4% annual, monthly compounding
+```
+
+With `prev` left at zero the page falls back to the official rate and reports the yearly overpayment as `month × (1 − 1/1.027)`, so that "today's bill is 2.7% higher than a year ago" holds in both directions.
+
+### 3.2 Constants
+
+```js
+const CPI = { yoy: 0.027, idx: 120.40, label: '’26.11' };
+```
+
+- `yoy` 2.7% — Ministry of Data and Statistics, Consumer Price Index, November 2026 (published 2 December 2026), year on year.
+- `idx` 120.40 — the same release, CPI index (2020 = 100).
+- `CATS` holds plan prices verified in December 2026; edit the numbers there when a service changes its price.
+
+### 3.3 What the prices are
+
+Netflix, YouTube, Disney+, TVING, Wavve and Watcha from each service's plan page (7 December 2026). ChatGPT, Claude and Gemini from official pricing pages including VAT (5–10 December 2026). Melon, Genie, Spotify, Apple Music and YouTube Music from each plan page (23 November 2026). iCloud+, Google One and MYBOX from Apple's support document and each pricing page (8 December 2026). Coupang WOW and Naver Plus from their notices (2 December 2026).
+
+Prices are **web checkout** totals. In-app store prices differ — YouTube Premium is 19,500 KRW through the iOS app against 14,900 KRW on the web, Claude Pro 33,000 against about 29,400 — and the page tells the reader to enter their own figure.
+
+### 3.4 Worked example
+
+Default selection: Netflix Standard 13,500 + YouTube Premium 14,900 + Melon 8,690 + ChatGPT Plus 29,000 + iCloud+ 200GB 4,400 = 70,490. Phone 66,000, insurance 130,000.
+
+```
+sub = 70,490 / fixed = 196,000 / month = 266,490 / year = 3,197,880
+subscriptions = 70,490 ÷ 266,490 = 26.5% of the monthly total
+```
+
+Last year 235,000: `rate = 13.4%`, 5.0× the official rate, 377,880 KRW more over a year, and 499,742 KRW a month in five years. Cutting 30%: 79,947 a month, 959,364 a year, 4,796,820 over five years, 5,300,404 at 4% annual saving.
+
+### 3.5 Limits
+
+- It does not predict the next price increase. The five-year figure simply extends the measured rate.
+- Carrier bundles, annual prepay and family plans are not applied automatically; enter the amount your card is charged.
+- Amounts are nominal, not real terms. Five million won in five years buys less than it does today.
+- Tax treatment (VAT on subscriptions, refunds) and cancellation penalties are out of scope.
+
+---
+
 ## 4. Verifying
 
 Reproduce any example by entering the stated figures; if a number differs, check the unit (만원 vs KRW), whether the insurance estimate is in use, and whether the standard credit was applied.

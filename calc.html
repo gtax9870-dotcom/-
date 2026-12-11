@@ -114,7 +114,7 @@ b.num{font-variant-numeric:tabular-nums}
 @media print{.dock{display:none}#app{padding-bottom:16px}}
 
 /* 무료 도구 이동 */
-.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}
 .tools a{display:block;text-align:center;padding:9px 4px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--sub);text-decoration:none;font-size:12px;font-weight:700;box-shadow:var(--sh)}
 .tools a[aria-current="page"]{background:var(--pri);border-color:var(--pri);color:#fff}
 </style>
@@ -134,6 +134,7 @@ b.num{font-variant-numeric:tabular-nums}
   <a href="/calc" aria-current="page">부동산</a>
   <a href="/cbam">CBAM·탄소</a>
   <a href="/year-end">연말정산</a>
+  <a href="/sub">구독·고정비</a>
 </nav>
 
 <div class="alert" id="alert" role="status"></div>
@@ -255,7 +256,7 @@ b.num{font-variant-numeric:tabular-nums}
 </section>
 
 <section class="card" aria-label="다른 무료 계산기">
-  <h2>옆에 둔 계산기 두 개</h2>
+  <h2>옆에 둔 계산기 세 개</h2>
   <p class="sub" style="margin:0 0 2px">같은 방식으로 만든 무료 도구입니다. 링크만 있으면 그대로 씁니다.</p>
   <a class="cta ghost" href="/cbam">
     <span class="ic">🏭</span>
@@ -264,6 +265,10 @@ b.num{font-variant-numeric:tabular-nums}
   <a class="cta ghost" href="/year-end">
     <span class="ic">🧾</span>
     <span class="tx">연말정산 · 3.3% 부업러 환급 시뮬레이터<small>직장인 / 프리랜서 / 직장+부업 세 경우로 결정세액과 환급액</small></span>
+  </a>
+  <a class="cta ghost" href="/sub">
+    <span class="ic">📺</span>
+    <span class="tx">구독료 인플레이션 · 고정비 다이어트<small>OTT·AI·클라우드·통신·보험 → 연간 총액, 내 체감 물가, 해지하면 남는 돈</small></span>
   </a>
 </section>
 

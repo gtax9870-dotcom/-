@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>구독료 인플레이션 계산기 — 연간 구독·고정비와 내 체감 물가 | 제임스의 노트</title>
+<meta name="description" content="넷플릭스·유튜브·챗지피티·아이클라우드 구독료와 통신비·보험료를 넣으면 연간 총 지출, 1년 전 대비 내 체감 물가 상승률, 해지했을 때 1년·5년 확보 현금을 바로 계산합니다. 2026년 12월 기준.">
+<meta name="theme-color" content="#3d6bff">
+<meta property="og:title" content="구독료 인플레이션 계산기 — 내 구독료는 물가보다 빨리 오르나">
+<meta property="og:description" content="매달 자동으로 빠져나가는 돈을 한 줄로 세우면 연간 총액과 내 체감 물가가 같이 나옵니다. 2026년 12월 기준 · 무료.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233d6bff'/%3E%3Cpath d='M16 30a16 16 0 0132 0v10a6 6 0 01-6 6H22a6 6 0 01-6-6z' fill='%23fff'/%3E%3Cpath d='M26 34h12' stroke='%233d6bff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--tx:#1a2233;--sub:#6b7488;--pri:#3d6bff;--pri2:#e9eeff;--ok:#16b364;--no:#f04438;--warn:#b45309;--warnbg:#fff7e6;--line:#e6eaf3;--sh:0 4px 18px rgba(40,70,160,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141b;--card:#1d212b;--tx:#eceef4;--sub:#9aa2b5;--pri:#7c97ff;--pri2:#27304d;--ok:#3ddc84;--no:#ff6b6b;--warn:#ffc46b;--warnbg:#2a2416;--line:#2c3140;--sh:none}}
+:root[data-theme="dark"]{--bg:#12141b;--card:#1d212b;--tx:#eceef4;--sub:#9aa2b5;--pri:#7c97ff;--pri2:#27304d;--ok:#3ddc84;--no:#ff6b6b;--warn:#ffc46b;--warnbg:#2a2416;--line:#2c3140;--sh:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+#app{max-width:520px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px))}
+h1{font-size:22px;line-height:1.3;margin:2px 0 6px;letter-spacing:-.02em}
+h2{font-size:15px;margin:0 0 10px;letter-spacing:-.01em}
+h3{margin:0 0 4px;font-size:15px}
+p{margin:0 0 8px}
+small,.sub{color:var(--sub);font-size:12.5px;font-weight:400}
+b.num{font-variant-numeric:tabular-nums}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.hero{padding:20px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#3d6bff,#7b61ff);box-shadow:0 10px 24px rgba(61,107,255,.30);margin-bottom:14px}
+.hero .eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.85}
+.hero h1{color:#fff}
+.hero p{color:rgba(255,255,255,.88);font-size:13px;margin:0}
+.hero b{color:#fff}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.badges span{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.18)}
+
+/* form */
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row label{flex:1;min-width:0;font-size:14px;font-weight:600}
+.row label small{display:block;font-weight:400;margin-top:1px}
+.field{flex:0 0 44%;max-width:210px;min-width:0;display:flex;align-items:center;gap:4px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;justify-content:flex-end}
+.field:focus-within{border-color:var(--pri)}
+.field input{width:100%;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:16px;text-align:right;font-variant-numeric:tabular-nums;padding:0;outline:none}
+.field .u{flex:none;font-size:12px;color:var(--sub);font-weight:700}
+.seg{display:flex;gap:6px;flex:none}
+.seg button{padding:9px 12px;border-radius:11px;background:var(--bg);border:1.5px solid var(--line);font-size:13px;font-weight:700;color:var(--sub)}
+.seg button[aria-pressed="true"]{background:var(--pri2);border-color:var(--pri);color:var(--pri)}
+.hint{font-size:12px;color:var(--sub);margin:6px 0 0}
+
+/* chips */
+.grp{margin:12px 0 0}
+.grp:first-of-type{margin-top:2px}
+.grp h3{font-size:13px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 6px}
+.grp h3 em{font-style:normal;font-size:12.5px;font-weight:800;color:var(--pri);font-variant-numeric:tabular-nums}
+.grp h3 em.zero{color:var(--sub);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:99px;background:var(--bg);border:1.5px solid var(--line);font:inherit;font-size:12.5px;font-weight:700;color:var(--sub);line-height:1.2}
+.chip b{font-size:11.5px;font-weight:800;color:var(--sub);font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--pri2);border-color:var(--pri);color:var(--pri)}
+.chip[aria-pressed="true"] b{color:var(--pri)}
+.chip:active{transform:scale(.97)}
+
+/* result */
+.rcard{padding:18px 16px;border-radius:18px;margin-bottom:12px;background:var(--card);box-shadow:var(--sh)}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
+.tag{flex:none;font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--pri2);color:var(--pri)}
+.big{font-size:30px;font-weight:900;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.big small{font-size:15px;font-weight:800;color:var(--sub);letter-spacing:0}
+.lines{margin-top:6px}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+.line:first-child{border-top:0}
+.line span:first-child{color:var(--sub);font-weight:600;min-width:0}
+.line b{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.line.total b{color:var(--pri);font-size:15px}
+.line.minus b{color:var(--ok)}
+.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:10px 0 4px;display:flex}
+.bar i{display:block;height:100%}
+.bar i.a{background:var(--pri)}
+.bar i.b{background:#7b61ff}
+.bar i.c{background:#f5a524}
+.bar i.d{background:#16b364}
+.tracks{display:grid;gap:5px;margin:12px 0 8px}
+.track{height:8px;border-radius:5px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;border-radius:5px;transition:width .25s ease}
+.track.a i{background:var(--no)}
+.track.a.ok i{background:var(--ok)}
+.track.b i{background:var(--sub);opacity:.55}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--sub);font-weight:600}
+.legend em{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px;font-style:normal;vertical-align:1px}
+.note{margin:10px 0 0;padding:11px 13px;border-radius:13px;background:var(--bg);font-size:12.5px;color:var(--sub);line-height:1.55}
+.note b{color:var(--tx)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px}
+.cmpbox{background:var(--bg);border-radius:14px;padding:11px 12px;min-width:0}
+.cmpbox .k{font-size:11.5px;color:var(--sub);font-weight:700;line-height:1.35}
+.cmpbox .v{font-size:22px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.25;margin-top:2px}
+.cmpbox .v small{font-size:12px;font-weight:800;color:var(--sub)}
+.cmpbox.me .v{color:var(--no)}
+.cmpbox.me.down .v{color:var(--ok)}
+.cmpbox.me.na .v{color:var(--sub)}
+.tip{display:flex;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.tip:first-of-type{border-top:0;padding-top:2px}
+.tip .n{flex:none;width:22px;height:22px;border-radius:8px;background:var(--pri2);color:var(--pri);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.tip .b{min-width:0}
+.tip h3{font-size:13.5px;font-weight:800;margin:0 0 3px}
+.tip p{font-size:12.5px;color:var(--sub);margin:0}
+.tip p b{color:var(--tx);font-variant-numeric:tabular-nums}
+.stat{display:flex;gap:10px;align-items:baseline;margin:0 0 10px}
+.stat .v{font-size:26px;font-weight:900;letter-spacing:-.03em;color:var(--pri);font-variant-numeric:tabular-nums;line-height:1.1}
+.stat .k{font-size:12px;color:var(--sub);font-weight:600;line-height:1.4}
+
+/* cta */
+.cta-box{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--sh);margin-bottom:12px}
+.cta{display:flex;align-items:center;gap:10px;width:100%;padding:14px;border-radius:14px;background:var(--pri);color:#fff;font-weight:800;font-size:14.5px;text-decoration:none;margin-top:8px;box-shadow:0 6px 16px rgba(61,107,255,.25)}
+.cta .ic{flex:none;font-size:19px}
+.cta .tx{flex:1;min-width:0}
+.cta .tx small{display:block;color:rgba(255,255,255,.82);font-size:11.5px;font-weight:600;margin-top:1px}
+.cta.ghost{background:var(--pri2);color:var(--pri);box-shadow:none}
+.cta.ghost .tx small{color:var(--sub)}
+.lnk{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--sub);text-decoration:underline;text-underline-offset:2px}
+.disc{font-size:11.5px;color:var(--sub);line-height:1.6;padding:0 4px 8px}
+.disc b{color:var(--tx)}
+
+/* sticky */
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:9}
+.dock .in{max-width:488px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.dock .lab{flex:1;min-width:0;font-size:11.5px;color:var(--sub);font-weight:700;line-height:1.3}
+.dock .lab b{display:block;font-size:16px;color:var(--tx);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.dock button{flex:none;padding:11px 16px;border-radius:13px;background:var(--pri);color:#fff;font-weight:800;font-size:13.5px;border:0}
+#top{display:block;height:1px}
+@media (max-width:359px){
+  .big{font-size:26px}
+  .cmpbox .v{font-size:19px}
+  .row{flex-wrap:wrap;gap:4px;padding:10px 0}
+  .row label{flex:1 1 100%}
+  .row label small{display:inline;margin-left:4px}
+  .field{flex:1 1 auto;max-width:none;margin-left:auto}
+  .seg{flex:1 1 auto;justify-content:flex-end}
+}
+@media print{.dock{display:none}#app{padding-bottom:16px}}
+
+/* 무료 도구 이동 */
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 12px}
+.tools a{display:block;text-align:center;padding:9px 2px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--sub);text-decoration:none;font-size:11.5px;font-weight:700;box-shadow:var(--sh);letter-spacing:-.02em}
+.tools a[aria-current="page"]{background:var(--pri);border-color:var(--pri);color:#fff}
+</style>
+</head>
+<body>
+<div id="app">
+<a id="top"></a>
+
+<header class="hero">
+  <div class="eyebrow">제임스의 노트 · 무료 계산기 4호</div>
+  <h1>구독료 인플레이션 계산기</h1>
+  <p>넷플릭스, 유튜브, 챗지피티, 아이클라우드. 그리고 통신비와 보험료까지. 매달 자동으로 빠져나가는 돈을 한 줄로 세우면 <b>1년 총액</b>과 <b>내가 체감하는 물가</b>가 같이 나옵니다.</p>
+  <div class="badges"><span>2026.12 기준</span><span>11월 물가 +2.7%</span><span>CPI 120.40</span><span>새 품목 3종</span></div>
+</header>
+
+<nav class="tools" aria-label="무료 도구">
+  <a href="/calc">부동산</a>
+  <a href="/cbam">CBAM·탄소</a>
+  <a href="/year-end">연말정산</a>
+  <a href="/sub" aria-current="page">구독·고정비</a>
+</nav>
+
+<section class="card" aria-label="구독 선택">
+  <h2>지금 내고 있는 것</h2>
+  <p class="hint" style="margin:0 0 4px">눌러서 담으면 아래 합계에 바로 들어갑니다. 다시 누르면 빠집니다.</p>
+  <div id="subGroups"></div>
+  <div class="row" style="margin-top:12px">
+    <label for="extra">그 밖의 구독<small>목록에 없는 서비스, 여럿이면 합쳐서</small></label>
+    <div class="field"><input id="extra" inputmode="numeric" value="0" aria-describedby="h-note"><span class="u">원</span></div>
+  </div>
+  <p class="hint">가격은 2026년 12월에 확인한 월 요금(부가세 포함)입니다. 프로모션·앱스토어 결제로 금액이 다르면 칸에서 직접 고치세요.</p>
+</section>
+
+<section class="card" aria-label="고정비">
+  <h2>매달 나가는 고정비</h2>
+  <div class="row">
+    <label for="tel">통신비<small>요금제 + 단말 할부 + 인터넷</small></label>
+    <div class="field"><input id="tel" inputmode="numeric" value="66,000"><span class="u">원</span></div>
+  </div>
+  <div class="row">
+    <label for="ins">보험료<small>실손·종합·자동차 등 합계</small></label>
+    <div class="field"><input id="ins" inputmode="numeric" value="130,000"><span class="u">원</span></div>
+  </div>
+  <div class="row">
+    <label for="etc">그 밖의 고정비<small>헬스장·렌탈·정기배송·학원</small></label>
+    <div class="field"><input id="etc" inputmode="numeric" value="0"><span class="u">원</span></div>
+  </div>
+  <p class="hint">입력값은 서버로 보내지 않고 이 브라우저 안에서만 계산됩니다.</p>
+</section>
+
+<section class="rcard" id="result" aria-live="polite">
+  <div class="rhead"><h2 style="margin:0">① 1년에 얼마 나가나</h2><span class="tag" id="topTag">구독</span></div>
+  <div class="big" id="yearBig">—</div>
+  <small id="yearSub">—</small>
+  <div class="bar" aria-hidden="true" style="margin-top:14px"><i class="a" id="bSub" style="width:0"></i><i class="b" id="bTel" style="width:0"></i><i class="c" id="bIns" style="width:0"></i><i class="d" id="bEtc" style="width:0"></i></div>
+  <div class="legend"><span><em style="background:var(--pri)"></em>구독</span><span><em style="background:#7b61ff"></em>통신</span><span><em style="background:#f5a524"></em>보험</span><span><em style="background:#16b364"></em>기타</span></div>
+  <div class="lines">
+    <div class="line"><span>구독료 합계 <small id="subCnt">(0개)</small></span><b id="lSub">—</b></div>
+    <div class="line"><span>통신비</span><b id="lTel">—</b></div>
+    <div class="line"><span>보험료</span><b id="lIns">—</b></div>
+    <div class="line" id="rowEtc"><span>그 밖의 고정비</span><b id="lEtc">—</b></div>
+    <div class="line total"><span>한 달 합계</span><b id="lMonth">—</b></div>
+  </div>
+  <p class="note" id="yearNote">—</p>
+</section>
+
+<section class="rcard">
+  <h2>② 내 구독료는 물가보다 빨리 오르나</h2>
+  <p class="sub" style="margin:0 0 2px">작년 카드·통장 명세서에서 정기결제 합계를 찾아 넣어 보세요. 그 숫자 하나면 내 물가 상승률이 나옵니다.</p>
+  <div class="row" style="margin-top:8px">
+    <label for="prev">1년 전 같은 달에 낸 금액<small>구독+통신+보험 합계</small></label>
+    <div class="field"><input id="prev" inputmode="numeric" value="235,000"><span class="u">원</span></div>
+  </div>
+  <div class="cmp">
+    <div class="cmpbox me" id="meBox"><div class="k">내 상승률</div><div class="v" id="meRate">—</div></div>
+    <div class="cmpbox"><div class="k">공식 소비자물가 (’26.11)</div><div class="v" id="cpiRate">+2.7<small>%</small></div></div>
+  </div>
+  <div class="tracks" aria-hidden="true">
+    <div class="track a" id="trkMe"><i id="barMe" style="width:0"></i></div>
+    <div class="track b"><i id="barCpi" style="width:0"></i></div>
+  </div>
+  <div class="legend"><span><em style="background:var(--no)"></em>내 구독료</span><span><em style="background:var(--sub);opacity:.55"></em>전국 평균 물가</span></div>
+  <div class="lines">
+    <div class="line"><span>1년 사이 달라진 금액</span><b id="lExtra">—</b></div>
+    <div class="line"><span>공식 물가의 <b id="lMult">—</b>배 속도</span><b id="lMultAbs">—</b></div>
+    <div class="line total"><span>같은 속도가 5년 이어지면 한 달</span><b id="lFive">—</b></div>
+  </div>
+  <p class="note" id="prevNote">—</p>
+</section>
+
+<section class="rcard">
+  <h2>③ 해지하면 남는 돈</h2>
+  <p class="sub" style="margin:0 0 4px">무엇을 얼마나 줄일지 정했다면, 그 돈이 1년·5년 뒤 얼마가 되는지 봅니다.</p>
+  <div class="row">
+    <label>줄이는 비율<small>광고형 전환 20% · 해지 30%</small></label>
+    <div class="seg" role="group" aria-label="절감률">
+      <button type="button" data-cut="0.2" aria-pressed="false">20%</button>
+      <button type="button" data-cut="0.3" aria-pressed="true">30%</button>
+      <button type="button" data-cut="0.5" aria-pressed="false">50%</button>
+    </div>
+  </div>
+  <div class="lines">
+    <div class="line"><span>한 달에 남는 돈</span><b id="lCutM">—</b></div>
+    <div class="line"><span>1년</span><b id="lCut1">—</b></div>
+    <div class="line"><span>5년 (그냥 모으면)</span><b id="lCut5">—</b></div>
+    <div class="line total"><span>5년 (연 4% 적립식에 넣으면)</span><b id="lCut5r">—</b></div>
+  </div>
+  <p class="note" id="cutNote">—</p>
+</section>
+
+<section class="rcard">
+  <h2>④ 돈이 새는 곳 세 군데</h2>
+  <p class="sub" style="margin:0 0 8px">요금을 깎는 일은 결제 화면 세 곳만 바꾸면 끝나는 경우가 많습니다.</p>
+  <div class="tip">
+    <div class="n">1</div>
+    <div class="b">
+      <h3>앱스토어로 결제하고 있다</h3>
+      <p>유튜브 프리미엄은 웹 결제 <b>14,900원</b>, 아이폰 앱 결제 <b>19,500원</b>입니다. 클로드 Pro도 웹 약 <b>29,400원</b>, 앱 <b>33,000원</b>입니다. 둘 다 앱으로 내면 1년에 <b>98,400원</b>을 더 냅니다. 웹에서 카드로 바꾸는 것만으로 끝납니다.</p>
+    </div>
+  </div>
+  <div class="tip">
+    <div class="n">2</div>
+    <div class="b">
+      <h3>요금제가 한 단계 위에 있다</h3>
+      <p>넷플릭스 프리미엄 <b>17,000원</b>을 광고형 스탠다드 <b>7,000원</b>으로 내리면 1년 <b>120,000원</b>입니다. 4K가 필요 없고 동시 시청 2대면 충분하다면 스탠다드 <b>13,500원</b>도 같은 화질입니다.</p>
+    </div>
+  </div>
+  <div class="tip">
+    <div class="n">3</div>
+    <div class="b">
+      <h3>안 보는 것을 같이 결제하고 있다</h3>
+      <p>넷플릭스·티빙·웨이브 스탠다드를 함께 쓰면 한 달 <b>37,900원</b>입니다. 지난달에 실제로 켠 게 몇 번인지 세어 보세요. 한두 개를 끊으면 1년에 <b>13만~29만 원</b>이 남습니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>구독료는 이제 공식 물가입니다</h2>
+  <div class="stat"><div class="v">3/6</div><div class="k">2025년 기준 물가 개편에서 새로 들어간 여섯 품목 가운데 셋이 구독입니다. <b>소프트웨어 구독료, 클라우드 저장공간 이용료, 온라인쇼핑 구독료.</b></div></div>
+  <p class="sub" style="margin:0 0 8px">2026년 12월 8일 국가통계위원회가 의결한 개편안입니다. 함께 들어간 것은 스마트워치와 전기차 충전료, 빠진 것은 고사리·유치원 납입금 등입니다. 기준연도도 2020년에서 2025년으로 바뀝니다.</p>
+  <p class="sub" style="margin:0 0 8px">같은 달에 발표된 2026년 11월 소비자물가지수는 <b>120.40</b>(2020=100), 전년 동월 대비 <b>2.7%</b> 올랐습니다. 위 ②번 칸의 '공식 물가'가 이 숫자입니다.</p>
+  <p class="sub" style="margin:0">그전까지 구독료 인상은 '체감'으로만 남았습니다. 이제는 통계에 잡히는 정식 물가 상승입니다. 그래서 내 구독료가 얼마나 빨리 오르는지 아는 일이, 가계부를 쓰는 일보다 먼저가 됐습니다.</p>
+</section>
+
+<section class="cta-box" id="cta">
+  <h2>숫자는 나왔고, 결정이 남았습니다</h2>
+  <p class="sub" style="margin:0 0 2px">방금 나온 그 숫자로 무엇을 먼저 끊고, 어디에 옮겨 담을지까지 한 장에 적어 드립니다.</p>
+  <a class="cta" id="ctaDiag" href="https://james-tax-quiz-60.web.app/diagnosis" style="background:linear-gradient(135deg,#0F172A,#243354);color:#fff">
+    <span class="ic">📄</span>
+    <span class="tx">내 상황 맞춤 한 장 진단서<small>9,900원 · 결론 하나, 숫자 네 칸, 이번 달 할 일 셋 · 견본 먼저 보기</small></span>
+  </a>
+  <a class="cta ghost" id="ctaSheet" href="https://gtaxplorer.gumroad.com/l/korea-tax-calculator-kit">
+    <span class="ic">🧮</span>
+    <span class="tx">연말정산·3.3%·고정비 엑셀 키트<small>12달러 · 시트 5장(고정비 시트 포함) + 사용 가이드 11쪽</small></span>
+  </a>
+  <a class="cta ghost" id="ctaQuiz" href="https://james-tax-quiz-60.web.app">
+    <span class="ic">🎯</span>
+    <span class="tx">무료 세법 퀴즈 60<small>세무사 1차 감각을 3분에 점검</small></span>
+  </a>
+  <a class="lnk" id="ctaHub" href="https://james-tax-note.tistory.com/pages/links">티스토리 허브에서 전체 자료 보기 →</a>
+</section>
+
+<p class="disc">
+  ※ 참고용 계산입니다. 2026년 12월 11일 확인한 공개 요금표와 국가데이터처 보도자료(2026.12.2, 2026.12.8)를 바탕으로 했습니다.
+  구독료·통신비·보험료는 개인 계약 조건과 프로모션에 따라 다르므로 결제 화면의 금액을 기준으로 넣어 주세요.
+  공식 소비자물가지수(전년 동월 대비)는 전국 평균이고, 내 지출 구조와는 다릅니다. 그 차이를 보려고 만든 계산기입니다.
+  투자·해지 권유가 아닙니다. 제임스의 노트.
+</p>
+</div>
+
+<div class="dock">
+  <div class="in">
+    <div class="lab"><span id="dockLab">한 달 정기지출</span> <b id="dockVal">—</b></div>
+    <button type="button" id="dockBtn">결과 보기</button>
+  </div>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────────────────────
+   2026년 12월 확인 요금 (월, 부가세 포함)
+   출처: 각 서비스 요금 페이지, 국가데이터처 보도자료(26.12.2 / 26.12.8)
+   요금이 바뀌면 아래 배열의 숫자만 고치면 됩니다.
+   ───────────────────────────────────────────────────────────── */
+const CATS = [
+  ['ott', 'OTT·영상', [
+    ['넷플릭스 광고형', 7000],
+    ['넷플릭스 스탠다드', 13500],
+    ['넷플릭스 프리미엄', 17000],
+    ['유튜브 프리미엄', 14900],
+    ['유튜브 라이트', 8500],
+    ['디즈니+ 스탠다드', 11500],
+    ['티빙 광고형', 5500],
+    ['웨이브 스탠다드', 10900],
+    ['왓챠 프리미엄', 12900]
+  ]],
+  ['music', '음악', [
+    ['멜론', 8690],
+    ['스포티파이', 11990],
+    ['애플뮤직', 8900],
+    ['지니', 9240],
+    ['유튜브 뮤직', 11990]
+  ]],
+  ['ai', 'AI·생산성', [
+    ['ChatGPT Plus', 29000],
+    ['ChatGPT Go', 13000],
+    ['클로드 Pro (웹)', 29400],
+    ['제미나이 AI Pro', 29000],
+    ['MS 365 베이직', 2900]
+  ]],
+  ['cloud', '클라우드 저장공간', [
+    ['아이클라우드+ 50GB', 1100],
+    ['아이클라우드+ 200GB', 4400],
+    ['아이클라우드+ 2TB', 14000],
+    ['구글원 100GB', 2400],
+    ['MYBOX 180GB', 4300]
+  ]],
+  ['member', '멤버십', [
+    ['쿠팡 와우', 7890],
+    ['네이버플러스', 4900]
+  ]]
+];
+
+/* 공식 물가 — 2026년 11월 소비자물가지수 전년 동월 대비 */
+const CPI = { yoy: 0.027, idx: 120.40, label: '’26.11' };
+
+const $ = (id) => document.getElementById(id);
+const comma = (n) => Math.round(n).toLocaleString('ko-KR');
+const won = (n) => comma(n) + '원';
+const pct = (r) => (r * 100).toFixed(1) + '%';
+
+function parseNum(str){
+  const v = String(str).replace(/[^\d.]/g, '');
+  if (v === '' || v === '.') return NaN;
+  return parseFloat(v);
+}
+
+const state = {
+  sel: new Set(['ott:1', 'ott:3', 'music:0', 'ai:0', 'cloud:1']),
+  extra: 0, tel: 66000, ins: 130000, etc: 0,
+  prev: 235000, cut: 0.3
+};
+
+/* ── 칩 렌더 ─────────────────────────────────────────────── */
+let chipHTML = '';
+CATS.forEach(([key, label, items]) => {
+  chipHTML += '<div class="grp"><h3>' + label + '<em id="t-' + key + '" class="zero">0원</em></h3><div class="chips">';
+  items.forEach(([name, v], i) => {
+    chipHTML += '<button class="chip" type="button" data-k="' + key + ':' + i + '" aria-pressed="false">'
+      + '<span>' + name + '</span><b>' + comma(v) + '</b></button>';
+  });
+  chipHTML += '</div></div>';
+});
+$('subGroups').innerHTML = chipHTML;
+
+function priceOf(id){
+  const [k, i] = id.split(':');
+  const cat = CATS.find((c) => c[0] === k);
+  return cat ? cat[2][+i][1] : 0;
+}
+
+/* ── 입력 바인딩 ─────────────────────────────────────────── */
+$('subGroups').addEventListener('click', (e) => {
+  const btn = e.target.closest('.chip');
+  if (!btn) return;
+  const id = btn.dataset.k;
+  if (state.sel.has(id)) state.sel.delete(id); else state.sel.add(id);
+  btn.setAttribute('aria-pressed', state.sel.has(id) ? 'true' : 'false');
+  render();
+});
+$('subGroups').querySelectorAll('.chip').forEach((b) => {
+  b.setAttribute('aria-pressed', state.sel.has(b.dataset.k) ? 'true' : 'false');
+});
+
+['extra', 'tel', 'ins', 'etc', 'prev'].forEach((k) => {
+  const el = $(k);
+  el.value = comma(state[k]);
+  el.addEventListener('input', () => {
+    const raw = parseNum(el.value);
+    if (!isNaN(raw)) {
+      el.value = comma(raw);
+      try { el.setSelectionRange(el.value.length, el.value.length); } catch (_) {}
+    }
+    state[k] = isNaN(raw) ? 0 : raw;
+    render();
+  });
+  el.addEventListener('blur', () => { el.value = comma(state[k]); });
+});
+
+document.querySelectorAll('.seg button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', 'true');
+    state.cut = parseFloat(btn.dataset.cut);
+    render();
+  });
+});
+
+document.getElementById('dockBtn').addEventListener('click', () => {
+  $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+/* ── 계산 ───────────────────────────────────────────────── */
+function futureValue(monthly, annualRate, months){
+  const r = annualRate / 12;
+  if (r === 0) return monthly * months;
+  return monthly * (Math.pow(1 + r, months) - 1) / r;
+}
+
+function render(){
+  /* 구독 합계 */
+  const byCat = {};
+  CATS.forEach(([k]) => { byCat[k] = 0; });
+  state.sel.forEach((id) => { byCat[id.split(':')[0]] += priceOf(id); });
+  CATS.forEach(([k]) => {
+    const el = $('t-' + k);
+    el.textContent = won(byCat[k]);
+    el.className = byCat[k] > 0 ? '' : 'zero';
+  });
+
+  const subChips = Object.values(byCat).reduce((a, b) => a + b, 0);
+  const sub = subChips + state.extra;
+  const fixed = state.tel + state.ins + state.etc;
+  const month = sub + fixed;
+  const year = month * 12;
+
+  /* ① */
+  $('yearBig').innerHTML = comma(year) + '<small>원</small>';
+  $('yearSub').textContent = '한 달 ' + won(month) + ' × 12개월';
+  $('lSub').textContent = won(sub);
+  $('lTel').textContent = won(state.tel);
+  $('lIns').textContent = won(state.ins);
+  $('lEtc').textContent = won(state.etc);
+  $('lMonth').textContent = won(month);
+  $('subCnt').textContent = '(' + state.sel.size + '개' + (state.extra > 0 ? ' + 직접입력' : '') + ')';
+  $('rowEtc').style.display = state.etc > 0 ? '' : 'none';
+
+  const total = Math.max(month, 1);
+  $('bSub').style.width = (sub / total * 100) + '%';
+  $('bTel').style.width = (state.tel / total * 100) + '%';
+  $('bIns').style.width = (state.ins / total * 100) + '%';
+  $('bEtc').style.width = (state.etc / total * 100) + '%';
+
+  const share = month > 0 ? sub / month * 100 : 0;
+  $('topTag').textContent = share >= 50 ? '구독이 절반' : '구독 ' + Math.round(share) + '%';
+  $('yearNote').innerHTML = '한 달 <b>' + won(month) + '</b>이면 1년에 <b>' + won(year) +
+    '</b>입니다. 그중 구독료가 <b>' + Math.round(share) + '%</b>, 고정비가 ' + Math.round(100 - share) +
+    '%입니다. ' + (month >= 300000
+      ? '한 달에 30만 원이 넘는다면, 1년치를 한 번에 보는 것만으로도 줄일 곳이 눈에 들어옵니다.'
+      : '지금은 30만 원 아래입니다. 여기서 하나를 더하면 1년에 12만 원이 붙습니다.');
+
+  /* ② */
+  const prev = state.prev;
+  const hasPrev = prev > 0;
+  let rate = CPI.yoy;
+  let extraMonth = 0;
+  if (hasPrev) {
+    rate = (month - prev) / prev;
+    extraMonth = month - prev;
+  } else {
+    extraMonth = month * (1 - 1 / (1 + CPI.yoy));
+  }
+  const meBox = $('meBox');
+  if (!hasPrev) {
+    $('meRate').innerHTML = '—';
+    meBox.className = 'cmpbox me na';
+  } else {
+    $('meRate').innerHTML = (rate >= 0 ? '+' : '') + (rate * 100).toFixed(1) + '<small>%</small>';
+    meBox.className = 'cmpbox me' + (rate < 0 ? ' down' : '');
+  }
+  $('cpiRate').innerHTML = '+' + (CPI.yoy * 100).toFixed(1) + '<small>%</small>';
+
+  const maxR = Math.max(Math.abs(hasPrev ? rate : CPI.yoy), CPI.yoy, 0.01) * 1.12;
+  $('barMe').style.width = Math.min(100, Math.abs(hasPrev ? rate : CPI.yoy) / maxR * 100) + '%';
+  $('barCpi').style.width = Math.min(100, CPI.yoy / maxR * 100) + '%';
+  $('trkMe').className = 'track a' + ((hasPrev && rate < 0) ? ' ok' : '');
+
+  $('lExtra').innerHTML = (extraMonth >= 0 ? '' : '−') + won(Math.abs(extraMonth) * 12);
+  const mult = hasPrev ? rate / CPI.yoy : 1;
+  $('lMult').textContent = hasPrev ? Math.abs(mult).toFixed(1) : '1.0';
+  $('lMultAbs').textContent = hasPrev
+    ? (mult > 1.05 ? '더 빠름' : mult < 0.95 ? '더 느림' : '비슷함')
+    : '추정 불가';
+  const five = month * Math.pow(1 + (hasPrev ? rate : CPI.yoy), 5);
+  $('lFive').innerHTML = won(five);
+
+  if (!hasPrev) {
+    $('prevNote').innerHTML = '작년 금액을 넣지 않아 <b>공식 물가 2.7%</b>로 대신 계산했습니다. 카드 명세서나 통장 거래내역에서 지난해 같은 달 정기결제를 더해 넣으면, 내 숫자로 바뀝니다.';
+  } else if (rate <= 0) {
+    $('prevNote').innerHTML = '지난해보다 <b>' + won(Math.abs(extraMonth)) + '</b> 줄었습니다. 구독료가 오른 게 아니라, 끊은 것이 더 많았다는 뜻입니다. 이 상태를 유지하면 1년에 ' + won(Math.abs(extraMonth) * 12) + '이 남습니다.';
+  } else {
+    $('prevNote').innerHTML = '내 구독·고정비는 1년 사이 <b>' + pct(rate) + '</b> 올랐고, 같은 기간 전국 물가는 <b>2.7%</b> 올랐습니다. ' +
+      (mult >= 1.05
+        ? '내 지출은 평균보다 <b>' + mult.toFixed(1) + '배</b> 빠르게 오르는 중입니다. 구독료 인상이 물가 통계보다 먼저 체감되는 이유입니다.'
+        : '평균과 비슷하거나 조금 느립니다. 오른 항목이 무엇인지는 위 목록에서 확인해 보세요.');
+  }
+
+  /* ③ */
+  const cutM = month * state.cut;
+  $('lCutM').textContent = won(cutM);
+  $('lCut1').textContent = won(cutM * 12);
+  $('lCut5').textContent = won(cutM * 60);
+  $('lCut5r').textContent = won(futureValue(cutM, 0.04, 60));
+  $('cutNote').innerHTML = '월 <b>' + won(cutM) + '</b>을 5년 모으면 ' + won(cutM * 60) +
+    '입니다. 연 4% 적립식에 매달 넣으면 ' + won(futureValue(cutM, 0.04, 60)) + '까지 늘어납니다. 물가 상승은 반영하지 않은 단순 계산입니다.';
+
+  /* dock */
+  $('dockVal').textContent = won(month);
+}
+
+render();
+</script>
+</body>
+</html>
