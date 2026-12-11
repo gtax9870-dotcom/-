@@ -323,6 +323,10 @@ function t(n, d){ // 톤·tCO2e 표기
   const v = Math.abs(n) >= 100 ? Math.round(n) : Math.round(n*10)/10;
   return v.toLocaleString('ko-KR', {maximumFractionDigits:1});
 }
+function won1(n){
+  if (!isFinite(n)) return '—';
+  return comma(n) + '원';
+}
 function eur(n){
   if (!isFinite(n)) return '—';
   return '€' + n.toLocaleString('en-US', {maximumFractionDigits: Math.abs(n) >= 1000 ? 0 : 2});
@@ -375,7 +379,7 @@ function render(){
   $('perTon').className = 'shortfall' + (c.net <= 0 ? ' ok' : '');
   $('perTon').innerHTML = c.net <= 0 && state.tons > 0
     ? '톤당 부담 0원 — 이 조건에서는 무상할당 조정이 배출량을 덮습니다.'
-    : '톤당 <b>' + eur(perTonEur) + '</b> (약 ' + won(perTonKrw) + ').' + shareTxt;
+    : '톤당 <b>' + eur(perTonEur) + '</b> (약 ' + won1(perTonKrw) + ').' + shareTxt;
 
   /* ① 내역 */
   $('eNote').textContent = state.mode === 'actual' && state.actualE > 0
@@ -383,14 +387,15 @@ function render(){
     : '(기본값 ' + g.base.toFixed(3) + ' + ' + Math.round(c.mark*100) + '% 가산)';
   $('emTotal').textContent = t(c.eEff * state.tons) + ' tCO₂e';
   $('adjNote').textContent = '(계수 ' + c.f.toFixed(3) + ' × 벤치마크 ' + g.bm.toFixed(3) + (state.cscf !== 1 ? ' × CSCF ' + state.cscf : '') + ')';
-  $('adjTotal').textContent = '−' + t(c.adj * state.tons);
+  $('adjTotal').textContent = '−' + t(c.adj * state.tons) + (c.adj > 0 ? ' tCO₂e' : '');
   $('netTotal').textContent = t(c.certs) + ' tCO₂e';
   $('certs').textContent = t(c.certs) + '장';
   $('priceLine').textContent = eur(state.price) + ' × ' + comma(state.fx) + '원';
   $('costLine').textContent = won(c.costKrw);
 
-  $('calcNote').innerHTML = '톤당 ' + t(c.eEff) + ' tCO₂e에서 무상할당 조정 ' + t(c.adj)
-    + '를 빼고 ' + t(c.net) + ' tCO₂e에 값을 매겼습니다. '
+  const f2 = v => (Math.round(v * 100) / 100).toFixed(2);
+  $('calcNote').innerHTML = '톤당 ' + f2(c.eEff) + ' tCO₂e에서 무상할당 조정 ' + f2(c.adj)
+    + '를 빼고 ' + f2(c.net) + ' tCO₂e에 값을 매겼습니다. '
     + (state.mode === 'actual'
         ? '실측값을 쓰면 <b>제3자 검증</b>이 붙습니다. 검증되지 않은 값은 기본값으로 되돌아갑니다.'
         : 'EU 기본값은 <b>실측값을 못 내는 수입자</b>가 쓰는 값이라, 해마다 가산이 붙어 실제보다 불리해집니다.')

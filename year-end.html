@@ -167,7 +167,7 @@ small,.sub{color:var(--sub);font-size:12.5px;font-weight:400}
   </div>
 
   <div class="row" id="rowCard">
-    <label>신용카드 등 사용액<small>연말정산 간소화 기준, 연간</small></label>
+    <label for="card">신용카드 등 사용액<small>연말정산 간소화 기준, 연간</small></label>
     <div class="field"><input id="card" inputmode="numeric" value="0"><span class="u">만원</span></div>
   </div>
   <div class="row" id="rowDebit">
@@ -525,27 +525,27 @@ function render(){
   const flow = [];
   if (c.isWorker) {
     flow.push(['총급여', won(c.gross)]);
-    flow.push(['− 근로소득공제', '−' + won(c.wDed)]);
+    flow.push(['− 근로소득공제', won(c.wDed)]);
     flow.push(['= 근로소득금액', won(c.wIncome)]);
   }
   if (c.isBiz) {
     flow.push(['사업 수입', won(s.revenue)]);
-    flow.push(['− 필요경비', '−' + won(c.biz.expense)]);
+    flow.push(['− 필요경비', won(c.biz.expense)]);
     flow.push(['= 사업소득금액', won(c.bizIncome)]);
   }
-  flow.push(['− 소득공제 합계', '−' + won(c.incomeDed)]);
+  flow.push(['− 소득공제 합계', won(c.incomeDed)]);
   flow.push(['= 과세표준', won(c.base)]);
   flow.push(['× 세율 (6~45%)', won(c.calcTax)]);
-  flow.push(['− 세액공제 합계', '−' + won(c.credits)]);
+  flow.push(['− 세액공제 합계', won(c.credits)]);
   flow.push(['= 결정세액 (지방 포함)', won(c.decidedTotal)]);
-  flow.push(['− 미리 낸 세금', '−' + won(c.paidTotal)]);
+  flow.push(['− 미리 낸 세금', won(c.paidTotal)]);
   flow.push(['= ' + (c.diff >= 0 ? '환급' : '추가납부'), won(Math.abs(c.diff))]);
   $('flowLines').innerHTML = flow.map(([a,b],i) => {
     const total = a.startsWith('= 결정') || a.startsWith('= 환급') || a.startsWith('= 추가') ? ' class="line total"' : (a.startsWith('−') ? ' class="line minus"' : ' class="line"');
     return '<div' + total + '><span>' + a + '</span><b>' + b + '</b></div>';
   }).join('');
-  $('flowNote').innerHTML = '과세표준 ' + won(c.base) + '에 ' + taxOf(c.base).toFixed(0)
-    + '원 세율을 적용하고 누진공제를 뺀 값이 산출세액입니다. '
+  $('flowNote').innerHTML = '산출세액 ' + won(c.calcTax) + '은 과세표준 ' + won(c.base)
+    + '에 6~45% 세율을 적용하고 누진공제를 뺀 값입니다. '
     + (c.isBiz ? '3.3% 원천징수는 소득세 3%와 지방소득세 0.3%로, 이미 낸 세금에 넣었습니다. ' : '')
     + '지방소득세는 결정세액의 10%입니다.';
 
@@ -566,14 +566,18 @@ function render(){
     if (c.donateCredit > 0) dd.push(['기부금', won(c.donateCredit)]);
   }
   $('deductLines').innerHTML = dd.map(([a,b]) => '<div class="line"><span>' + a + '</span><b>' + b + '</b></div>').join('')
-    + '<div class="line total"><span>공제 합계</span><b>' + won(c.incomeDed + c.credits) + '</b></div>';
+    + '<div class="line"><span>소득공제 합계</span><b>' + won(c.incomeDed) + '</b></div>'
+    + '<div class="line total"><span>세액공제 합계</span><b>' + won(c.credits) + '</b></div>';
 
   /* 레버: 연금저축을 900만까지 채우면 */
   const room = Math.max(0, R.pensionLimit - c.pensionBase);
   if (room > 0) {
-    $('lever').innerHTML = '연금저축·IRP를 한도까지 <b>' + won(room) + '</b> 더 넣으면 세금이 약 <b>'
-      + won(room * c.pensionRate) + '</b> 줄어듭니다. 12월 31일 전에 넣어야 2026년 귀속으로 잡힙니다.'
-      + (c.decided > 0 && room * c.pensionRate > c.decided ? ' 다만 결정세액보다 공제가 커지면 남는 몫은 사라집니다.' : '');
+    const raw = room * c.pensionRate;
+    const effect = Math.min(raw, c.decided);
+    $('lever').innerHTML = '연금저축·IRP를 한도까지 <b>' + won(room) + '</b> 더 넣으면 세금이 <b>'
+      + won(effect) + '</b> 줄어듭니다(' + won(room) + ' × ' + (c.pensionRate*100).toFixed(1).replace('.0','') + '%'
+      + (raw > c.decided ? ' → 결정세액 ' + won(c.decided) + '이 상한' : '') + '). 12월 31일 전에 넣어야 2026년 귀속으로 잡힙니다.'
+      + (raw > c.decided ? ' 결정세액보다 공제가 커지면 남는 몫은 사라지니, 그 이상은 다른 공제로 채우세요.' : '');
   } else {
     $('lever').innerHTML = '연금계좌는 이미 한도(' + won(R.pensionLimit) + ')까지 채웠습니다. 다음 카드는 월세·기부금·노란우산입니다.';
   }
