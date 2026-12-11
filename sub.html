@@ -116,6 +116,11 @@ b.num{font-variant-numeric:tabular-nums}
 .cta .tx small{display:block;color:rgba(255,255,255,.82);font-size:11.5px;font-weight:600;margin-top:1px}
 .cta.ghost{background:var(--pri2);color:var(--pri);box-shadow:none}
 .cta.ghost .tx small{color:var(--sub)}
+.mail label.agree{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--sub);margin:12px 0 4px;line-height:1.5}
+.mail label.agree input{margin:2px 0 0;flex:none;width:16px;height:16px;accent-color:var(--pri)}
+.mail .mline{font-size:12.5px;margin:8px 0 0;font-weight:700}
+.mail .mline.bad{color:var(--no)}
+.mail .mline.good{color:var(--ok)}
 .lnk{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--sub);text-decoration:underline;text-underline-offset:2px}
 .disc{font-size:11.5px;color:var(--sub);line-height:1.6;padding:0 4px 8px}
 .disc b{color:var(--tx)}
@@ -279,6 +284,21 @@ b.num{font-variant-numeric:tabular-nums}
   </div>
 </section>
 
+<section class="rcard mail" id="mailBox">
+  <h2>이 계산 결과, 메일로 받아 두기</h2>
+  <p class="sub" style="margin:0 0 2px">지금 숫자와 함께 <b>이번 달에 결제 화면에서 바꿀 곳 세 군데와 고정비 다이어트 체크리스트</b>를 보내 드립니다. 무료이고 광고 메일이 아닙니다.</p>
+  <div class="row" style="margin-top:8px">
+    <label for="email">이메일</label>
+    <div class="field" style="flex:0 0 62%;max-width:none"><input id="email" type="email" inputmode="email" placeholder="name@example.com" style="text-align:left;font-weight:600"></div>
+  </div>
+  <label class="agree"><input type="checkbox" id="agree"><span>계산 결과 요약과 체크리스트를 받기 위해 이메일을 수집·이용하는 데 동의합니다. 수신을 거부하면 바로 삭제합니다.</span></label>
+  <button class="cta" id="mailBtn" type="button" style="margin-top:6px;border:0;font-family:inherit;text-align:left">
+    <span class="ic">✉️</span>
+    <span class="tx">결과 요약 받기<small>보통 1시간 안에 자동 발송 · 주소는 발송 목적으로만 사용</small></span>
+  </button>
+  <p class="mline" id="mailMsg" role="status"></p>
+</section>
+
 <section class="card">
   <h2>구독료는 이제 공식 물가입니다</h2>
   <div class="stat"><div class="v">3/6</div><div class="k">2025년 기준 물가 개편에서 새로 들어간 여섯 품목 가운데 셋이 구독입니다. <b>소프트웨어 구독료, 클라우드 저장공간 이용료, 온라인쇼핑 구독료.</b></div></div>
@@ -367,6 +387,15 @@ const CATS = [
 
 /* 공식 물가 — 2026년 11월 소비자물가지수 전년 동월 대비 */
 const CPI = { yoy: 0.027, idx: 120.40, label: '’26.11' };
+
+/* 이메일 수집 — 구글폼(무료). 응답은 요청자 계정의 폼에만 쌓인다. */
+const MAIL = {
+  endpoint: 'https://docs.google.com/forms/d/e/1FAIpQLSckON7m6GooJp_SiVToFp_RoHEgmRDCBUkZKEQGlm0RZsAyqw/formResponse',
+  email: 'entry.623526539', tool: 'entry.863295353', summary: 'entry.1765807427',
+  agree: 'entry.1320092477', at: 'entry.149319721',
+  agreeValue: '개인정보 수집·이용에 동의합니다 (메일 발송 목적)',
+  toolName: '구독·고정비(/sub)'
+};
 
 const $ = (id) => document.getElementById(id);
 const comma = (n) => Math.round(n).toLocaleString('ko-KR');
@@ -550,7 +579,57 @@ function render(){
 
   /* dock */
   $('dockVal').textContent = won(month);
+
+  window.__summary = buildSummary({ month, year, sub, cnt: state.sel.size, hasPrev,
+    rate: hasPrev ? rate : CPI.yoy, cutM, fv: futureValue(cutM, 0.04, 60) });
 }
+
+function buildSummary(o){
+  return '월 정기지출 ' + comma(o.month) + '원 → 1년 ' + comma(o.year) + '원 (구독 ' + o.cnt + '개 '
+    + comma(o.sub) + '원 · 통신 ' + comma(state.tel) + '원 · 보험 ' + comma(state.ins) + '원'
+    + (state.etc > 0 ? ' · 기타 ' + comma(state.etc) + '원' : '') + ')'
+    + ' | 1년 전 ' + comma(state.prev) + '원 대비 내 상승률 '
+    + (o.hasPrev ? (o.rate * 100).toFixed(1) + '%' : '계산 불가 — 직접 넣어야 나옵니다')
+    + ' (공식 물가 +' + (CPI.yoy * 100).toFixed(1) + '%)'
+    + ' | ' + Math.round(state.cut * 100) + '% 줄이면 월 ' + comma(o.cutM) + '원 · 1년 '
+    + comma(o.cutM * 12) + '원 · 5년 적립식 ' + comma(o.fv) + '원';
+}
+
+/* ── 이메일 폼 ─────────────────────────────────────────── */
+(function(){
+  const btn = $('mailBtn'), msg = $('mailMsg');
+  const frame = document.createElement('iframe');
+  frame.name = 'gform-sink'; frame.style.display = 'none'; frame.title = 'form sink';
+  document.body.appendChild(frame);
+
+  btn.addEventListener('click', () => {
+    const email = ($('email').value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){
+      msg.className = 'mline bad'; msg.textContent = '이메일 주소를 다시 확인해 주세요.'; return;
+    }
+    if (!$('agree').checked){
+      msg.className = 'mline bad'; msg.textContent = '개인정보 수집·이용 동의에 체크해 주세요.'; return;
+    }
+    const f = document.createElement('form');
+    f.action = MAIL.endpoint; f.method = 'POST'; f.target = 'gform-sink'; f.style.display = 'none';
+    const add = (name, value) => {
+      const i = document.createElement('input'); i.type = 'hidden'; i.name = name; i.value = value; f.appendChild(i);
+    };
+    add(MAIL.email, email);
+    add(MAIL.tool, MAIL.toolName);
+    add(MAIL.summary, window.__summary || '');
+    add(MAIL.agree, MAIL.agreeValue);
+    add(MAIL.at, new Date().toLocaleString('ko-KR'));
+    document.body.appendChild(f);
+    f.submit();
+    setTimeout(() => f.remove(), 2000);
+
+    btn.disabled = true;
+    msg.className = 'mline good';
+    msg.textContent = '접수했습니다. 보통 1시간 안에 ' + email + '로 결과 요약과 체크리스트가 도착합니다.';
+    btn.querySelector('.tx').firstChild.textContent = '접수 완료 ';
+  });
+})();
 
 render();
 </script>

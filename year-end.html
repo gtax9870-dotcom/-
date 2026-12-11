@@ -76,6 +76,11 @@ small,.sub{color:var(--sub);font-size:12.5px;font-weight:400}
 .cta .tx small{display:block;color:rgba(255,255,255,.85);font-size:11.5px;font-weight:600;margin-top:1px}
 .cta.ghost{background:var(--pri2);color:var(--pri);box-shadow:none}
 .cta.ghost .tx small{color:var(--sub)}
+.mail label.agree{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--sub);margin:12px 0 4px;line-height:1.5}
+.mail label.agree input{margin:2px 0 0;flex:none;width:16px;height:16px;accent-color:var(--pri)}
+.mail .mline{font-size:12.5px;margin:8px 0 0;font-weight:700}
+.mail .mline.bad{color:var(--no)}
+.mail .mline.good{color:var(--ok)}
 .lnk{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--sub);text-decoration:underline;text-underline-offset:2px}
 .disc{font-size:11.5px;color:var(--sub);line-height:1.6;padding:0 4px 8px}
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:9}
@@ -252,6 +257,21 @@ small,.sub{color:var(--sub);font-size:12.5px;font-weight:400}
   </ul>
 </section>
 
+<section class="rcard mail" id="mailBox">
+  <h2>이 계산 결과, 메일로 받아 두기</h2>
+  <p class="sub" style="margin:0 0 2px">지금 숫자와 함께 <b>12월 31일 전에 채워야 할 공제 칸과 5월 신고 준비물 체크리스트</b>를 보내 드립니다. 무료이고 광고 메일이 아닙니다.</p>
+  <div class="row" style="margin-top:8px">
+    <label for="email">이메일</label>
+    <div class="field" style="flex:0 0 62%;max-width:none"><input id="email" type="email" inputmode="email" placeholder="name@example.com" style="text-align:left;font-weight:600"></div>
+  </div>
+  <label class="agree"><input type="checkbox" id="agree"><span>계산 결과 요약과 체크리스트를 받기 위해 이메일을 수집·이용하는 데 동의합니다. 수신을 거부하면 바로 삭제합니다.</span></label>
+  <button class="cta" id="mailBtn" type="button" style="margin-top:6px;border:0;font-family:inherit;text-align:left">
+    <span class="ic">✉️</span>
+    <span class="tx">결과 요약 받기<small>보통 1시간 안에 자동 발송 · 주소는 발송 목적으로만 사용</small></span>
+  </button>
+  <p class="mline" id="mailMsg" role="status"></p>
+</section>
+
 <section class="card" aria-label="다른 무료 계산기">
   <h2>같은 방식으로 만든 계산기</h2>
   <a class="cta ghost" href="https://james-tax-quiz-60.web.app/sub">
@@ -339,6 +359,15 @@ const BRACKETS = [
 
 /* 간이세액표 참고값 — 부양가족 1명, 100% 선택(2026년 3월 개정), 월 소득세 */
 const WITHHOLD_REF = [[30_000_000, 29_306], [40_000_000, 102_375], [60_000_000, 326_250], [80_000_000, 628_207], [100_000_000, 1_006_207]];
+
+/* 이메일 수집 — 구글폼(무료). 응답은 요청자 계정의 폼에만 쌓인다. */
+const MAIL = {
+  endpoint: 'https://docs.google.com/forms/d/e/1FAIpQLSckON7m6GooJp_SiVToFp_RoHEgmRDCBUkZKEQGlm0RZsAyqw/formResponse',
+  email: 'entry.623526539', tool: 'entry.863295353', summary: 'entry.1765807427',
+  agree: 'entry.1320092477', at: 'entry.149319721',
+  agreeValue: '개인정보 수집·이용에 동의합니다 (메일 발송 목적)',
+  toolName: '연말정산·부업러 환급(/year-end)'
+};
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -613,6 +642,23 @@ function render(){
   /* 도크 */
   $('dockLab').textContent = c.diff >= 0 ? '예상 환급' : '예상 추가납부';
   $('dockVal').textContent = won(Math.abs(c.diff));
+
+  window.__summary = buildSummary(c);
+}
+
+function buildSummary(c){
+  const s = state;
+  const head = s.mode === 'worker'
+    ? '직장인 총급여 ' + comma(c.gross) + '원'
+    : s.mode === 'freelance'
+      ? '3.3% 사업수입 ' + comma(s.revenue) + '원'
+      : '총급여 ' + comma(c.gross) + '원 + 3.3% 사업수입 ' + comma(s.revenue) + '원';
+  return head + ' → 결정세액 ' + comma(c.decidedTotal) + '원(지방세 포함) · 미리 낸 세금 '
+    + comma(c.paidTotal) + '원 → ' + (c.diff >= 0 ? '환급 ' : '추가납부 ') + comma(Math.abs(c.diff)) + '원'
+    + ' | 과세표준 ' + comma(c.base) + '원 · 산출세액 ' + comma(c.calcTax) + '원 · 세액공제 ' + comma(c.credits)
+    + '원(근로소득세액공제 ' + comma(c.workCredit) + ' · 연금계좌 ' + comma(c.pensionCredit)
+    + ' · 월세 ' + comma(c.rentCredit) + ') · 기본공제 ' + Math.max(1, s.family) + '명'
+    + (c.paidIsGuess ? ' [기납부는 추정값]' : ' [기납부 입력값]');
 }
 
 /* ── 화면 모드 ───────────────────────────────────────────── */
@@ -688,6 +734,42 @@ document.querySelectorAll('.tabs button').forEach(btn => {
 $('dockBtn').addEventListener('click', () => {
   $('result').scrollIntoView({behavior:'smooth', block:'center'});
 });
+
+/* ── 이메일 폼 ─────────────────────────────────────────── */
+(function(){
+  const btn = $('mailBtn'), msg = $('mailMsg');
+  const frame = document.createElement('iframe');
+  frame.name = 'gform-sink'; frame.style.display = 'none'; frame.title = 'form sink';
+  document.body.appendChild(frame);
+
+  btn.addEventListener('click', () => {
+    const email = ($('email').value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){
+      msg.className = 'mline bad'; msg.textContent = '이메일 주소를 다시 확인해 주세요.'; return;
+    }
+    if (!$('agree').checked){
+      msg.className = 'mline bad'; msg.textContent = '개인정보 수집·이용 동의에 체크해 주세요.'; return;
+    }
+    const f = document.createElement('form');
+    f.action = MAIL.endpoint; f.method = 'POST'; f.target = 'gform-sink'; f.style.display = 'none';
+    const add = (name, value) => {
+      const i = document.createElement('input'); i.type = 'hidden'; i.name = name; i.value = value; f.appendChild(i);
+    };
+    add(MAIL.email, email);
+    add(MAIL.tool, MAIL.toolName);
+    add(MAIL.summary, window.__summary || '');
+    add(MAIL.agree, MAIL.agreeValue);
+    add(MAIL.at, new Date().toLocaleString('ko-KR'));
+    document.body.appendChild(f);
+    f.submit();
+    setTimeout(() => f.remove(), 2000);
+
+    btn.disabled = true;
+    msg.className = 'mline good';
+    msg.textContent = '접수했습니다. 보통 1시간 안에 ' + email + '로 결과 요약과 체크리스트가 도착합니다.';
+    btn.querySelector('.tx').firstChild.textContent = '접수 완료 ';
+  });
+})();
 
 syncModeUI();
 render();
