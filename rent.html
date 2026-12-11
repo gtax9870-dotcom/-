@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>전세대출 이자 vs 월세 세액공제 손익 계산기 2026·2027 | 제임스의 노트</title>
+<meta name="description" content="전세 보증금·대출금리·월세·총급여를 넣으면 2년 총비용으로 전세와 월세를 비교합니다. 전세대출 이자 40% 소득공제(연 400만원)와 월세 세액공제(17%·15%, 2027년부터 한도 1,400만원)를 모두 반영.">
+<meta name="theme-color" content="#3d6bff">
+<meta property="og:title" content="전세대출 이자 vs 월세 — 2년 총비용으로 비교">
+<meta property="og:description" content="전세는 이자, 월세는 세액공제. 숫자로 놓고 보면 판이 뒤집히는 경우가 많습니다. 2026·2027년 기준.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233d6bff'/%3E%3Cpath d='M18 44V22l14-8 14 8v22H18z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--tx:#1a2233;--sub:#6b7488;--pri:#3d6bff;--pri2:#e9eeff;--ok:#16b364;--no:#f04438;--warn:#b45309;--warnbg:#fff7e6;--line:#e6eaf3;--sh:0 4px 18px rgba(40,70,160,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141b;--card:#1d212b;--tx:#eceef4;--sub:#9aa2b5;--pri:#7c97ff;--pri2:#27304d;--ok:#3ddc84;--no:#ff6b6b;--warn:#ffc46b;--warnbg:#2a2416;--line:#2c3140;--sh:none}}
+:root[data-theme="dark"]{--bg:#12141b;--card:#1d212b;--tx:#eceef4;--sub:#9aa2b5;--pri:#7c97ff;--pri2:#27304d;--ok:#3ddc84;--no:#ff6b6b;--warn:#ffc46b;--warnbg:#2a2416;--line:#2c3140;--sh:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+#app{max-width:520px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px))}
+h1{font-size:22px;line-height:1.3;margin:2px 0 6px;letter-spacing:-.02em}
+h2{font-size:15px;margin:0 0 10px;letter-spacing:-.01em}
+h3{margin:0 0 4px;font-size:14.5px}
+p{margin:0 0 8px}
+small,.sub{color:var(--sub);font-size:12.5px;font-weight:400}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.hero{padding:20px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#0f766e,#3d6bff);box-shadow:0 10px 24px rgba(15,118,110,.28);margin-bottom:14px}
+.hero .eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.85}
+.hero h1{color:#fff}
+.hero p{color:rgba(255,255,255,.9);font-size:13px;margin:0}
+.hero b{color:#fff}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.badges span{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.18)}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row label{flex:1;min-width:0;font-size:14px;font-weight:600}
+.row label small{display:block;font-weight:400;margin-top:1px}
+.field{flex:0 0 46%;max-width:215px;min-width:0;display:flex;align-items:center;gap:4px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;justify-content:flex-end}
+.field:focus-within{border-color:var(--pri)}
+.field input{width:100%;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:16px;text-align:right;font-variant-numeric:tabular-nums;padding:0;outline:none;-webkit-appearance:none;appearance:none}
+.field .u{flex:none;font-size:12px;color:var(--sub);font-weight:700}
+.seg{display:flex;gap:6px;flex:none}
+.seg button{padding:9px 12px;border-radius:11px;background:var(--bg);border:1.5px solid var(--line);font-size:13px;font-weight:700;color:var(--sub);font-family:inherit}
+.seg button[aria-pressed="true"]{background:var(--pri2);border-color:var(--pri);color:var(--pri)}
+.hint{font-size:12px;color:var(--sub);margin:6px 0 0}
+.rcard{padding:18px 16px;border-radius:18px;margin-bottom:12px;background:var(--card);box-shadow:var(--sh)}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
+.tag{flex:none;font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--pri2);color:var(--pri)}
+.big{font-size:30px;font-weight:900;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.big small{font-size:15px;font-weight:800;color:var(--sub);letter-spacing:0}
+.lines{margin-top:6px}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+.line:first-child{border-top:0}
+.line span:first-child{color:var(--sub);font-weight:600;min-width:0}
+.line b{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.line.total b{color:var(--pri);font-size:15px}
+.line.minus b{color:var(--ok)}
+.line.plus b{color:var(--no)}
+.note{margin:10px 0 0;padding:11px 13px;border-radius:13px;background:var(--bg);font-size:12.5px;color:var(--sub);line-height:1.55}
+.note b{color:var(--tx)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px}
+.cmpbox{background:var(--bg);border-radius:14px;padding:12px;min-width:0}
+.cmpbox .k{font-size:11.5px;color:var(--sub);font-weight:700;line-height:1.35}
+.cmpbox .v{font-size:21px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.25;margin-top:2px}
+.cmpbox .v small{font-size:12px;font-weight:800;color:var(--sub)}
+.cmpbox.win{border:1.5px solid var(--pri);background:var(--pri2)}
+.cmpbox.win .v{color:var(--pri)}
+.tip{display:flex;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.tip:first-of-type{border-top:0;padding-top:2px}
+.tip .n{flex:none;width:22px;height:22px;border-radius:8px;background:var(--pri2);color:var(--pri);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.tip .b{min-width:0}
+.tip h3{font-size:13.5px;font-weight:800;margin:0 0 3px}
+.tip p{font-size:12.5px;color:var(--sub);margin:0}
+.tip p b{color:var(--tx);font-variant-numeric:tabular-nums}
+ul.chk{list-style:none;padding:0;margin:6px 0 0}
+ul.chk li{position:relative;padding-left:18px;margin:0 0 7px;font-size:13px;color:var(--sub)}
+ul.chk li:before{content:"";position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:2px;background:var(--pri)}
+ul.chk li b{color:var(--tx)}
+.cta-box{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--sh);margin-bottom:12px}
+.cta{display:flex;align-items:center;gap:10px;width:100%;padding:14px;border-radius:14px;background:var(--pri);color:#fff;font-weight:800;font-size:14.5px;text-decoration:none;margin-top:8px;box-shadow:0 6px 16px rgba(61,107,255,.25);border:0;font-family:inherit;text-align:left}
+.cta .ic{flex:none;font-size:19px}
+.cta .tx{flex:1;min-width:0}
+.cta .tx small{display:block;color:rgba(255,255,255,.82);font-size:11.5px;font-weight:600;margin-top:1px}
+.cta.ghost{background:var(--pri2);color:var(--pri);box-shadow:none}
+.cta.ghost .tx small{color:var(--sub)}
+.lnk{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--sub);text-decoration:underline;text-underline-offset:2px}
+.disc{font-size:11.5px;color:var(--sub);line-height:1.6;padding:0 4px 8px}
+.disc b{color:var(--tx)}
+.mail label.agree{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--sub);margin:12px 0 4px;line-height:1.5}
+.mail label.agree input{margin:2px 0 0;flex:none;width:16px;height:16px;accent-color:var(--pri)}
+.mail .mline{font-size:12.5px;margin:8px 0 0;font-weight:700}
+.mail .mline.bad{color:var(--no)}
+.mail .mline.good{color:var(--ok)}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:9}
+.dock .in{max-width:488px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.dock .lab{flex:1;min-width:0;font-size:11.5px;color:var(--sub);font-weight:700;line-height:1.3}
+.dock .lab b{display:block;font-size:16px;color:var(--tx);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.dock button{flex:none;padding:11px 16px;border-radius:13px;background:var(--pri);color:#fff;font-weight:800;font-size:13.5px;border:0;font-family:inherit}
+#top{display:block;height:1px}
+@media (max-width:359px){.big{font-size:26px}.cmpbox .v{font-size:18px}.row{flex-wrap:wrap;gap:4px;padding:10px 0}.row label{flex:1 1 100%}.row label small{display:inline;margin-left:4px}.field{flex:1 1 auto;max-width:none;margin-left:auto}.seg{flex:1 1 auto;justify-content:flex-end}}
+@media print{.dock{display:none}#app{padding-bottom:16px}}
+.tools{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}
+.tools a{flex:1 1 21%;text-align:center;padding:9px 6px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--sub);text-decoration:none;font-size:11.5px;font-weight:700;box-shadow:var(--sh);letter-spacing:-.02em;white-space:nowrap}
+.tools a[aria-current="page"]{background:var(--pri);border-color:var(--pri);color:#fff}
+</style>
+</head>
+<body>
+<div id="app">
+<a id="top"></a>
+
+<header class="hero">
+  <div class="eyebrow">제임스의 노트 · 무료 계산기 6호</div>
+  <h1>전세대출 이자 vs 월세<br>2년 총비용 계산기</h1>
+  <p>전세는 <b>이자</b>를 내고, 월세는 <b>세액공제</b>를 받습니다. 한쪽만 보면 답이 반대로 나옵니다. 같은 기간 총비용으로 놓고 비교합니다.</p>
+  <div class="badges"><span>전세대출 이자 40% 소득공제</span><span>월세 17%·15% 세액공제</span><span>2027년 한도 1,400만</span></div>
+</header>
+
+<nav class="tools" aria-label="무료 도구">
+  <a href="https://james-tax-quiz-60.web.app/calc">부동산</a>
+  <a href="https://james-tax-quiz-60.web.app/cbam">CBAM</a>
+  <a href="https://james-tax-quiz-60.web.app/year-end">연말정산</a>
+  <a href="https://james-tax-quiz-60.web.app/sub">구독</a>
+  <a href="https://james-tax-quiz-60.web.app/salary">월급</a>
+  <a href="https://james-tax-quiz-60.web.app/rent" aria-current="page">전세·월세</a>
+  <a href="https://james-tax-quiz-60.web.app/refund">3.3%</a>
+</nav>
+
+<section class="card" aria-label="전세 조건">
+  <h2>전세로 살면</h2>
+  <div class="row" style="border-top:0">
+    <label for="jeonse">전세 보증금</label>
+    <div class="field"><input id="jeonse" inputmode="numeric" value="300,000,000"><span class="u">원</span></div>
+  </div>
+  <div class="row">
+    <label for="cash">내가 넣는 돈<small>보증금에서 뺀 나머지가 대출</small></label>
+    <div class="field"><input id="cash" inputmode="numeric" value="100,000,000"><span class="u">원</span></div>
+  </div>
+  <div class="row">
+    <label for="rate">전세대출 금리<small>2026년 10월 신규취급 평균 4.63%</small></label>
+    <div class="field"><input id="rate" inputmode="decimal" value="4.63"><span class="u">%</span></div>
+  </div>
+</section>
+
+<section class="card" aria-label="월세 조건">
+  <h2>월세로 살면</h2>
+  <div class="row" style="border-top:0">
+    <label for="wolse">월세</label>
+    <div class="field"><input id="wolse" inputmode="numeric" value="700,000"><span class="u">원</span></div>
+  </div>
+  <div class="row">
+    <label for="deposit">월세 보증금</label>
+    <div class="field"><input id="deposit" inputmode="numeric" value="10,000,000"><span class="u">원</span></div>
+  </div>
+  <div class="row">
+    <label for="gross">내 총급여<small>월세 세액공제율을 가릅니다</small></label>
+    <div class="field"><input id="gross" inputmode="numeric" value="50,000,000"><span class="u">원</span></div>
+  </div>
+  <div class="row">
+    <label>기준 연도<small>2027년은 한도·청년 공제율 변경</small></label>
+    <div class="seg" role="group" aria-label="기준 연도">
+      <button type="button" data-year="2026" aria-pressed="true">2026</button>
+      <button type="button" data-year="2027" aria-pressed="false">2027</button>
+    </div>
+  </div>
+  <div class="row" id="youngRow" style="display:none">
+    <label>만 34세 이하<small>2027년부터 청년은 17% 고정</small></label>
+    <div class="seg" role="group" aria-label="청년 여부">
+      <button type="button" data-young="no" aria-pressed="true">아니오</button>
+      <button type="button" data-young="yes" aria-pressed="false">예</button>
+    </div>
+  </div>
+  <p class="hint">입력값은 서버로 보내지 않고 이 브라우저 안에서만 계산합니다.</p>
+</section>
+
+<section class="rcard" aria-live="polite">
+  <div class="rhead"><h2 style="margin:0">2년 총비용 비교</h2><span class="tag" id="yearTag">2026년</span></div>
+  <div class="cmp">
+    <div class="cmpbox" id="boxJ"><div class="k">전세 2년 순비용</div><div class="v" id="vJeonse">—</div></div>
+    <div class="cmpbox" id="boxW"><div class="k">월세 2년 순비용</div><div class="v" id="vWolse">—</div></div>
+  </div>
+  <div class="big" id="verdict" style="font-size:22px">—</div>
+  <small id="verdictSub">—</small>
+  <div class="lines" style="margin-top:12px">
+    <div class="line"><span>전세 — 2년 이자 <small id="loanTag"></small></span><b id="lJint">—</b></div>
+    <div class="line minus"><span>전세대출 이자 소득공제 세효과</span><b id="lJded">—</b></div>
+    <div class="line"><span>전세 — 내 자본 기회비용</span><b id="lJopp">—</b></div>
+    <div class="line total"><span>전세 합계</span><b id="lJtot">—</b></div>
+    <div class="line"><span>월세 — 2년치 월세</span><b id="lWpay">—</b></div>
+    <div class="line minus"><span>월세 세액공제 <small id="wRateTag"></small></span><b id="lWded">—</b></div>
+    <div class="line"><span>월세 — 보증금 기회비용</span><b id="lWopp">—</b></div>
+    <div class="line total"><span>월세 합계</span><b id="lWtot">—</b></div>
+  </div>
+  <p class="note" id="verdictNote">—</p>
+</section>
+
+<section class="rcard">
+  <h2>① 전세대출 이자, 얼마나 돌려받나</h2>
+  <div class="lines">
+    <div class="line"><span>대출금</span><b id="lLoan">—</b></div>
+    <div class="line"><span>연 이자(만기일시 가정)</span><b id="lIntYear">—</b></div>
+    <div class="line"><span>원리금 상환액의 40%</span><b id="lDed40">—</b></div>
+    <div class="line"><span>공제 한도(연 400만원) 적용</span><b id="lDedCap">—</b></div>
+    <div class="line total"><span>절세 효과(한계세율 <span id="mRate">—</span>)</span><b id="lTaxSave">—</b></div>
+  </div>
+  <p class="note">전세대출 이자는 <b>소득공제</b>입니다. 세금에서 바로 빼는 세액공제가 아니라 과세표준을 줄이는 방식이라, 내 한계세율만큼만 돌아옵니다. 주택청약저축 공제와 합쳐 연 400만원이 한도입니다.</p>
+</section>
+
+<section class="rcard">
+  <h2>② 월세 세액공제, 얼마인가</h2>
+  <div class="lines">
+    <div class="line"><span>연 월세액</span><b id="lRentYear">—</b></div>
+    <div class="line"><span>공제 대상 한도</span><b id="lRentCap">—</b></div>
+    <div class="line"><span>내 공제율</span><b id="lRentRate">—</b></div>
+    <div class="line total"><span>1년 세액공제</span><b id="lRentSave">—</b></div>
+  </div>
+  <p class="note" id="rentNote">—</p>
+</section>
+
+<section class="rcard mail" id="mailBox">
+  <h2>이 계산 결과, 메일로 받아 두기</h2>
+  <p class="sub" style="margin:0 0 2px">지금 숫자와 함께 <b>전세·월세 계약 전 확인할 서류·요건 체크리스트</b>를 보내 드립니다. 무료입니다.</p>
+  <div class="row" style="margin-top:8px">
+    <label for="email">이메일</label>
+    <div class="field" style="flex:0 0 62%;max-width:none"><input id="email" type="email" inputmode="email" placeholder="name@example.com" style="text-align:left;font-weight:600"></div>
+  </div>
+  <label class="agree"><input type="checkbox" id="agree"><span>계산 결과 요약과 체크리스트를 받기 위해 이메일을 수집·이용하는 데 동의합니다. 수신을 거부하면 바로 삭제합니다.</span></label>
+  <button class="cta" id="mailBtn" type="button" style="margin-top:6px">
+    <span class="ic">✉️</span>
+    <span class="tx">결과 요약 받기<small>보통 1시간 안에 자동 발송 · 주소는 발송 목적으로만 사용</small></span>
+  </button>
+  <p class="mline" id="mailMsg" role="status"></p>
+</section>
+
+<section class="card">
+  <h2>월세 세액공제를 못 받는 경우가 더 많습니다</h2>
+  <ul class="chk">
+    <li><b>12월 31일 기준 무주택 세대의 세대주</b>여야 합니다. 부모·배우자·같은 주소의 가족 중 한 명이라도 집이 있으면 안 됩니다.</li>
+    <li><b>전입신고</b>가 되어 있고 임대차계약서 주소와 주민등록 주소가 같아야 합니다.</li>
+    <li>국민주택규모(<b>전용 85㎡ 이하</b>) 또는 계약일 기준시가 <b>4억원 이하</b> 주택이어야 합니다. 오피스텔·고시원도 됩니다.</li>
+    <li>총급여 <b>8,000만원 이하</b>(종합소득금액 7,000만원 이하)만 대상입니다. 넘으면 0원입니다.</li>
+    <li>세대주가 이미 전세대출 소득공제나 청약저축 공제를 받고 있으면 <b>세대원은 못 받습니다.</b></li>
+    <li>나라·지자체에서 지원받은 월세(청년월세지원 등)는 공제 대상에서 빠집니다.</li>
+  </ul>
+  <p class="sub" style="margin:8px 0 0">반전세라면 <b>전세대출 소득공제와 월세 세액공제를 같이</b> 받을 수 있습니다. 국세청이 명시한 부분입니다.</p>
+</section>
+
+<section class="card">
+  <h2>2027년에 달라지는 것</h2>
+  <div class="tip"><div class="n">1</div><div class="b"><h3>월세 공제 한도 1,000만 → 1,400만원</h3><p>2026년 12월 2일 국회를 통과한 조세특례제한법 개정안입니다. 2027년 1월 1일 이후 내는 월세부터 적용되고, 그 전에 낸 월세는 1,000만원 한도 그대로입니다. 총급여 5,500만원 이하라면 최대 공제액이 170만원에서 <b>238만원</b>으로 늘어납니다.</p></div></div>
+  <div class="tip"><div class="n">2</div><div class="b"><h3>청년은 17% 고정 (2027~2029)</h3><p>같은 개정안에 만 15~34세 청년은 총급여 구간과 관계없이 17%를 적용하는 조항이 들어갔습니다. 지금은 총급여 5,500만원을 넘으면 15%입니다.</p></div></div>
+  <div class="tip"><div class="n">3</div><div class="b"><h3>전세대출 공제 요건은 그대로</h3><p>입주일·전입일 중 빠른 날부터 <b>3개월 안에</b> 받은 대출이어야 하고, 대출금이 <b>은행에서 임대인 계좌로 직접</b> 입금돼야 합니다. 내 통장을 거치면 공제가 0원이 됩니다.</p></div></div>
+</section>
+
+<section class="card">
+  <h2>숫자가 애매할 때 보는 두 가지</h2>
+  <div class="tip"><div class="n">1</div><div class="b"><h3>전월세전환율</h3><p>보증금을 올리고 월세를 낮출 때 적용되는 비율입니다. 계약서에 적힌 전환율이 시중 대출금리보다 높으면, 보증금을 올려 대출을 받는 쪽이 손해입니다. 위 표의 '전세대출 금리'에 실제 적용 금리를 넣고 비교해 보세요.</p></div></div>
+  <div class="tip"><div class="n">2</div><div class="b"><h3>2년 뒤 갱신</h3><p>전세는 2년 뒤 보증금을 다시 올려 달라는 요구를 받기 쉽습니다. 월세도 갱신 때 오릅니다. 이 계산기는 첫 계약 2년만 계산합니다. 갱신 인상률을 미리 넣어 보고 싶다면 전세 보증금을 2년 뒤 예상액으로 바꿔 한 번 더 계산해 보세요.</p></div></div>
+</section>
+
+<section class="cta-box">
+  <h2>계약서에 도장 찍기 전에</h2>
+  <p class="sub" style="margin:0 0 2px">내 소득·자산·계약 조건을 넣으면 취득세·대출한도·월세 공제까지 한 장으로 다시 계산해 드립니다.</p>
+  <a class="cta" href="https://james-tax-quiz-60.web.app/diagnosis" style="background:linear-gradient(135deg,#0F172A,#243354);color:#fff">
+    <span class="ic">📄</span>
+    <span class="tx">내 상황 맞춤 한 장 진단서<small>9,900원($7.50) · 결론 하나, 숫자 네 칸, 이번 달 할 일 셋</small></span>
+  </a>
+  <a class="cta ghost" href="https://james-tax-quiz-60.web.app/calc">
+    <span class="ic">🏠</span>
+    <span class="tx">내 집 마련 진단기 (무료)<small>LTV·DSR 대출한도, 취득세, 30년 주거비</small></span>
+  </a>
+  <a class="cta ghost" href="https://gtaxplorer.gumroad.com/l/korea-tax-calculator-kit">
+    <span class="ic">🧮</span>
+    <span class="tx">연말정산·3.3%·고정비 엑셀 키트<small>12달러 · 시트 5장 + 사용 가이드 11쪽</small></span>
+  </a>
+  <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+    <h3 style="font-size:13.5px;margin:0 0 6px">같이 보면 좋은 것 <small style="font-weight:400">— 제휴 링크</small></h3>
+    <a class="cta ghost" href="https://link.yes24.com/a/Le7oa4QOLV">
+      <span class="ic">📚</span>
+      <span class="tx">트렌드 코리아 2027<small>집값·전세·금리의 다음 한 해를 읽는 책</small></span>
+    </a>
+    <a class="cta ghost" href="https://link.coupang.com/a/jowK8iTsLQ">
+      <span class="ic">🛒</span>
+      <span class="tx">돈의 심리학 (50만 부 기념 뉴에디션)<small>전세·월세 결정 앞에서 흔들릴 때</small></span>
+    </a>
+    <p class="hint" style="margin-top:8px">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 애드온 활동의 일환으로도 일정액의 수수료를 제공받습니다.</p>
+  </div>
+  <a class="lnk" href="https://james-tax-note.tistory.com/pages/links">티스토리 허브에서 전체 자료 보기 →</a>
+</section>
+
+<p class="disc">
+  ※ 참고용 계산입니다. 2026년 12월 11일 확인한 조세특례제한법 제95조의2·소득세법 제52조 제4항, 국세청 연말정산 안내, 금융감독원 공시(2026년 11월)를 기준으로 했습니다.
+  전세대출 금리는 2026년 10월 예금은행 신규취급 가중평균 4.63%를 기본값으로 넣었고, 실제 금리는 신용·보증기관·우대조건에 따라 다릅니다. 만기일시상환을 가정했으며 분할상환이면 이자가 더 적습니다.
+  내 자본의 기회비용은 연 3%로 가정한 값이라 예금금리가 바뀌면 달라집니다. 보증금 반환 위험, 집값 변동, 갱신 인상은 계산에 넣지 않았습니다. 제임스의 노트.
+</p>
+</div>
+
+<div class="dock">
+  <div class="in">
+    <div class="lab"><span id="dockLab">2년 차액</span> <b id="dockVal">—</b></div>
+    <button type="button" id="dockBtn">결과 보기</button>
+  </div>
+</div>
+
+<script>
+/* ── 요율·한도 (2026.12.11 확인) ─────────────────────────── */
+const RULES = {
+  2026: { rentCap: 10000000, rentRateLow: 0.17, rentRateHigh: 0.15, youngAlways: false, label: '2026년' },
+  2027: { rentCap: 14000000, rentRateLow: 0.17, rentRateHigh: 0.15, youngAlways: true,  label: '2027년' }
+};
+const JOANSE = {
+  deductRate: 0.40,      // 주택임차차입금 원리금 상환액의 40%
+  deductCap: 4000000,    // 연 400만원 (청약저축 공제와 합산)
+  oppRate: 0.03          // 내 자본 기회비용 가정 (연 3%)
+};
+const BRACKETS = [
+  [14000000, 0.06, 0], [50000000, 0.15, 1260000], [88000000, 0.24, 5760000],
+  [150000000, 0.35, 15440000], [300000000, 0.38, 19940000],
+  [500000000, 0.40, 25940000], [1000000000, 0.42, 35940000], [Infinity, 0.45, 65940000]
+];
+
+const MAIL = {
+  endpoint: 'https://docs.google.com/forms/d/e/1FAIpQLSckON7m6GooJp_SiVToFp_RoHEgmRDCBUkZKEQGlm0RZsAyqw/formResponse',
+  email: 'entry.623526539', tool: 'entry.863295353', summary: 'entry.1765807427',
+  agree: 'entry.1320092477', at: 'entry.149319721',
+  agreeValue: '개인정보 수집·이용에 동의합니다 (메일 발송 목적)',
+  toolName: '전세 vs 월세(/rent)'
+};
+
+const $ = (id) => document.getElementById(id);
+const comma = (n) => Math.round(n).toLocaleString('ko-KR');
+const won = (n) => comma(n) + '원';
+function parseNum(s){
+  const v = String(s).replace(/[^\d.]/g, '');
+  if (v === '' || v === '.') return NaN;
+  return parseFloat(v);
+}
+const state = {
+  jeonse: 300000000, cash: 100000000, rate: 4.63,
+  wolse: 700000, deposit: 10000000, gross: 50000000,
+  year: 2026, young: 'no'
+};
+
+/* 한계세율 (총급여 → 근로소득공제·기본공제·4대보험 추정) */
+function workDeduction(g){
+  if (g <= 5000000) return g * 0.7;
+  if (g <= 15000000) return 3500000 + (g - 5000000) * 0.4;
+  if (g <= 45000000) return 7500000 + (g - 15000000) * 0.15;
+  if (g <= 100000000) return 12000000 + (g - 45000000) * 0.05;
+  return Math.min(14750000 + (g - 100000000) * 0.02, 20000000);
+}
+function marginal(gross){
+  const taxable = Math.max(0, gross - workDeduction(gross) - 1500000 - gross * 0.09717);
+  for (const [lim, rate] of BRACKETS){ if (taxable <= lim) return rate; }
+  return 0.45;
+}
+
+function compute(){
+  const R = RULES[state.year];
+  const loan = Math.max(0, state.jeonse - state.cash);
+  const intYear = loan * state.rate / 100;
+  const rentYear = state.wolse * 12;
+
+  const mrate = marginal(state.gross);
+  const dedRaw = intYear * JOANSE.deductRate;
+  const dedCap = Math.min(dedRaw, JOANSE.deductCap);
+  const taxSave = dedCap * mrate;                    // 소득공제 → 세금 감소
+
+  const jOpp = state.cash * JOANSE.oppRate * 2;
+  const jTotal = intYear * 2 + jOpp - taxSave * 2;
+
+  /* 월세 세액공제 */
+  let rate = state.gross <= 55000000 ? R.rentRateLow : R.rentRateHigh;
+  let rateLabel = state.gross <= 55000000 ? '총급여 5,500만 이하 17%' : '총급여 5,500만 초과 15%';
+  let over = state.gross > 80000000;
+  if (state.year === 2027 && R.youngAlways && state.young === 'yes'){
+    rate = R.rentRateLow; rateLabel = '청년 17% (2027~2029)';
+  }
+  const rentBase = Math.min(rentYear, R.rentCap);
+  const rentSave = over ? 0 : rentBase * rate;
+
+  const wOpp = state.deposit * JOANSE.oppRate * 2;
+  const wTotal = rentYear * 2 + wOpp - rentSave * 2;
+
+  return { R, loan, intYear, rentYear, mrate, dedRaw, dedCap, taxSave, jOpp, jTotal,
+           rate, rateLabel, over, rentBase, rentSave, wOpp, wTotal,
+           diff: jTotal - wTotal };
+}
+
+function render(){
+  const c = compute();
+  $('yearTag').textContent = c.R.label;
+
+  $('vJeonse').innerHTML = comma(c.jTotal) + '<small>원</small>';
+  $('vWolse').innerHTML = comma(c.wTotal) + '<small>원</small>';
+  const jWin = c.jTotal < c.wTotal;
+  $('boxJ').className = 'cmpbox' + (jWin ? ' win' : '');
+  $('boxW').className = 'cmpbox' + (jWin ? '' : ' win');
+
+  const absDiff = Math.abs(c.diff);
+  $('verdict').textContent = absDiff < 100000
+    ? '2년 총비용이 사실상 같습니다'
+    : (jWin ? '전세가 ' + comma(absDiff) + '원 유리' : '월세가 ' + comma(absDiff) + '원 유리');
+  $('verdictSub').textContent = '2년 기준 · 세금 효과와 기회비용까지 넣은 순액';
+
+  $('lJint').textContent = won(c.intYear * 2);
+  $('loanTag').textContent = '(대출 ' + comma(c.loan) + '원 × ' + state.rate + '% × 2년)';
+  $('lJded').textContent = '−' + won(c.taxSave * 2);
+  $('lJopp').textContent = won(c.jOpp);
+  $('lJtot').textContent = won(c.jTotal);
+  $('lWpay').textContent = won(c.rentYear * 2);
+  $('lWded').textContent = '−' + won(c.rentSave * 2);
+  $('wRateTag').textContent = '(' + (c.rate * 100).toFixed(0) + '%)';
+  $('lWopp').textContent = won(c.wOpp);
+  $('lWtot').textContent = won(c.wTotal);
+
+  const brk = c.intYear * 2 + c.jOpp - c.taxSave * 2 + c.rentSave * 2 - c.wOpp;
+  const brkWolse = brk / 24;
+  $('verdictNote').innerHTML = '월세가 <b>' + won(brkWolse) + '</b>보다 싸면 이 조건에서는 월세가 유리하고, 비싸면 전세가 유리합니다. '
+    + (c.loan > 0
+        ? '지금은 대출 ' + comma(c.loan) + '원에 연 ' + won(c.intYear) + '의 이자가 붙습니다. '
+        : '지금은 대출이 없어 이자가 0원입니다. ')
+    + '전세 쪽에서 빠지는 <b>' + won(c.taxSave * 2) + '</b>은 이자 40% 소득공제의 세금 효과이고, '
+    + '월세 쪽 <b>' + won(c.rentSave * 2) + '</b>은 세액공제입니다.';
+
+  /* ① 전세대출 */
+  $('lLoan').textContent = won(c.loan);
+  $('lIntYear').textContent = won(c.intYear);
+  $('lDed40').textContent = won(c.dedRaw);
+  $('lDedCap').textContent = won(c.dedCap);
+  $('mRate').textContent = (c.mrate * 100).toFixed(0) + '%';
+  $('lTaxSave').textContent = won(c.taxSave);
+
+  /* ② 월세 */
+  $('lRentYear').textContent = won(c.rentYear);
+  $('lRentCap').textContent = won(c.rentBase) + (c.rentYear > c.R.rentCap ? ' (한도 적용)' : '');
+  $('lRentRate').textContent = c.over ? '대상 아님' : c.rateLabel;
+  $('lRentSave').textContent = won(c.rentSave);
+  $('rentNote').innerHTML = c.over
+    ? '총급여가 8,000만원을 넘어 <b>월세 세액공제 대상이 아닙니다.</b> 이 경우 월세 쪽 비용이 공제 없이 그대로 잡힙니다.'
+    : '연 월세 ' + won(c.rentYear) + ' 중 ' + won(c.rentBase) + '에 ' + (c.rate * 100).toFixed(0) + '%를 적용해 '
+      + won(c.rentSave) + '을 세금에서 뺍니다. 2년이면 ' + won(c.rentSave * 2) + '입니다. '
+      + (state.year === 2026 ? '2027년으로 바꾸면 한도가 1,400만원으로 올라 공제액이 커집니다.' : '2027년 한도 1,400만원이 적용된 값입니다.');
+
+  $('dockLab').textContent = jWin ? '전세가 유리' : (absDiff < 100000 ? '거의 같음' : '월세가 유리');
+  $('dockVal').textContent = won(absDiff);
+  window.__summary = '전세 ' + comma(state.jeonse) + '원(대출 ' + comma(c.loan) + ', ' + state.rate + '%) vs 월세 '
+    + comma(state.wolse) + '원/월 → 2년 순비용 전세 ' + comma(c.jTotal) + '원, 월세 ' + comma(c.wTotal)
+    + '원 (차액 ' + comma(absDiff) + '원, ' + (jWin ? '전세 유리' : '월세 유리') + ') | 월세 세액공제 연 '
+    + comma(c.rentSave) + '원, 전세대출 소득공제 세효과 연 ' + comma(c.taxSave) + '원 [' + c.R.label + ']';
+}
+
+/* 입력 */
+[['jeonse','jeonse'],['cash','cash'],['wolse','wolse'],['deposit','deposit'],['gross','gross']].forEach(([id, key]) => {
+  const el = $(id); el.value = comma(state[key]);
+  el.addEventListener('input', () => {
+    const raw = parseNum(el.value);
+    if (!isNaN(raw)){ el.value = comma(raw); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} }
+    state[key] = isNaN(raw) ? 0 : raw; render();
+  });
+  el.addEventListener('blur', () => { el.value = comma(state[key]); });
+});
+const rateEl = $('rate'); rateEl.value = state.rate;
+rateEl.addEventListener('input', () => {
+  const v = parseNum(rateEl.value);
+  state.rate = isNaN(v) ? 0 : v; render();
+});
+
+document.querySelectorAll('.seg button[data-year]').forEach((b) => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.seg button[data-year]').forEach((x) => x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    state.year = +b.dataset.year;
+    $('youngRow').style.display = state.year === 2027 ? '' : 'none';
+    render();
+  });
+});
+document.querySelectorAll('.seg button[data-young]').forEach((b) => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.seg button[data-young]').forEach((x) => x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    state.young = b.dataset.young; render();
+  });
+});
+$('dockBtn').addEventListener('click', () => { $('mailBox').scrollIntoView({behavior:'smooth', block:'start'}); });
+
+/* 이메일 폼 */
+(function(){
+  const btn = $('mailBtn'), msg = $('mailMsg');
+  const frame = document.createElement('iframe');
+  frame.name = 'gform-sink'; frame.style.display = 'none'; frame.title = 'form sink';
+  document.body.appendChild(frame);
+  btn.addEventListener('click', () => {
+    const email = ($('email').value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ msg.className = 'mline bad'; msg.textContent = '이메일 주소를 다시 확인해 주세요.'; return; }
+    if (!$('agree').checked){ msg.className = 'mline bad'; msg.textContent = '개인정보 수집·이용 동의에 체크해 주세요.'; return; }
+    const f = document.createElement('form');
+    f.action = MAIL.endpoint; f.method = 'POST'; f.target = 'gform-sink'; f.style.display = 'none';
+    const add = (n, v) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = v; f.appendChild(i); };
+    add(MAIL.email, email); add(MAIL.tool, MAIL.toolName);
+    add(MAIL.summary, window.__summary || ''); add(MAIL.agree, MAIL.agreeValue);
+    add(MAIL.at, new Date().toLocaleString('ko-KR'));
+    document.body.appendChild(f); f.submit();
+    setTimeout(() => f.remove(), 2000);
+    btn.disabled = true;
+    msg.className = 'mline good';
+    msg.textContent = '접수했습니다. 보통 1시간 안에 ' + email + '로 결과 요약과 체크리스트가 도착합니다.';
+  });
+})();
+
+render();
+</script>
+</body>
+</html>

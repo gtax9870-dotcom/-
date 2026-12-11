@@ -28,8 +28,8 @@ small,.sub{color:var(--sub);font-size:12.5px;font-weight:400}
 .hero p{color:rgba(255,255,255,.9);font-size:13px;margin:0}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .badges span{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.18)}
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}
-.tools a{display:block;text-align:center;padding:9px 4px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--sub);text-decoration:none;font-size:12px;font-weight:700;box-shadow:var(--sh)}
+.tools{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}
+.tools a{flex:1 1 21%;text-align:center;padding:9px 6px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--sub);text-decoration:none;font-size:11.5px;font-weight:700;box-shadow:var(--sh);letter-spacing:-.02em;white-space:nowrap}
 .tools a[aria-current="page"]{background:var(--pri);border-color:var(--pri);color:#fff}
 .row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}
@@ -117,10 +117,13 @@ timeline{display:block}
 </header>
 
 <nav class="tools" aria-label="무료 도구">
-  <a href="/calc">부동산</a>
-  <a href="/cbam" aria-current="page">CBAM·탄소</a>
-  <a href="/year-end">연말정산</a>
-  <a href="/sub">구독·고정비</a>
+  <a href="https://james-tax-quiz-60.web.app/calc">부동산</a>
+  <a href="https://james-tax-quiz-60.web.app/cbam" aria-current="page">CBAM</a>
+  <a href="https://james-tax-quiz-60.web.app/year-end">연말정산</a>
+  <a href="https://james-tax-quiz-60.web.app/sub">구독</a>
+  <a href="https://james-tax-quiz-60.web.app/salary">월급</a>
+  <a href="https://james-tax-quiz-60.web.app/rent">전세·월세</a>
+  <a href="https://james-tax-quiz-60.web.app/refund">3.3%</a>
 </nav>
 
 <div class="alert" id="alert" role="status"></div>
@@ -230,13 +233,25 @@ timeline{display:block}
 
 <section class="card" aria-label="다른 무료 계산기">
   <h2>같은 방식으로 만든 계산기</h2>
-  <a class="cta ghost" href="/sub">
+  <a class="cta ghost" href="https://james-tax-quiz-60.web.app/sub">
     <span class="ic">📺</span>
     <span class="tx">구독료 인플레이션 · 고정비 다이어트<small>OTT·AI·클라우드·통신·보험 → 연간 총액, 내 체감 물가, 해지하면 남는 돈</small></span>
   </a>
-  <a class="cta ghost" href="/calc">
+  <a class="cta ghost" href="https://james-tax-quiz-60.web.app/calc">
     <span class="ic">🏠</span>
     <span class="tx">내 집 마련 진단기<small>LTV·DSR 대출 한도, 취득세, 30년 주거비</small></span>
+  </a>
+  <a class="cta ghost" href="https://james-tax-quiz-60.web.app/salary">
+    <span class="ic">💰</span>
+    <span class="tx">월급 실수령액 · 퇴직금 · 실업급여<small>4대보험·소득세를 떼고 통장에 남는 돈, 2026·2027년 요율</small></span>
+  </a>
+  <a class="cta ghost" href="https://james-tax-quiz-60.web.app/rent">
+    <span class="ic">🏘️</span>
+    <span class="tx">전세대출 이자 vs 월세 세액공제<small>2년 총비용으로 비교 · 공제·기회비용까지 넣은 순액</small></span>
+  </a>
+  <a class="cta ghost" href="https://james-tax-quiz-60.web.app/refund">
+    <span class="ic">🧾</span>
+    <span class="tx">프리랜서 3.3% 환급 · 피부양자 탈락 체크<small>5월에 얼마 돌려받는지, 건강보험 자격이 깨지는지</small></span>
   </a>
 </section>
 

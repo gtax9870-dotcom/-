@@ -314,6 +314,227 @@ Last year 235,000: `rate = 13.4%`, 5.0× the official rate, 377,880 KRW more ove
 
 ---
 
-## 4. Verifying
+## 4. Take-home pay, severance and job-seeker benefit
+
+### 4.1 Formulas
+
+```
+taxable salary = monthly pay − non-taxable allowance
+monthly insurance = pension + health + long-term care + employment
+
+pension     = round10( clamp(taxable, 410,000, 6,590,000) × 4.75% )
+health      = round10( clamp(taxable × 3.595%, 10,080, 4,591,740) )
+long-term   = round10( health × 13.14% )
+employment  = round10( taxable × 0.9% )
+```
+
+Amounts are rounded down to the nearest 10 won, as payroll practice does. Annual income tax:
+
+```
+gross pay       = taxable × 12
+earned deduction = banded, capped at 20,000,000
+deductions      = basic (1,500,000 × dependants) + worker insurance × 12
+tax base        = max(0, gross − earned deduction − deductions)
+computed tax    = base × rate − progressive offset
+credits         = min(computed, earned-income credit + standard credit 130,000)
+decided tax     = max(0, computed − credits) + 10% local income tax
+monthly tax     = round(decided tax with local ÷ 12)
+take-home       = pay − insurance − monthly tax
+```
+
+Severance and its tax:
+
+```
+daily average wage = last 3 months' pay ÷ 92
+severance          = daily average × 30 × years of service
+
+service deduction  = ≤5y 1,000,000×n / ≤10y 5,000,000+2,000,000×(n−5)
+                   / ≤20y 15,000,000+2,500,000×(n−10) / >20y 40,000,000+3,000,000×(n−20)
+converted salary   = (severance − service deduction) ÷ years × 12
+conversion credit  = ≤8,000,000 all / ≤70,000,000 8,000,000+60% of excess
+                   / ≤100,000,000 45,200,000+55% / ≤300,000,000 61,700,000+45%
+                   / >300,000,000 151,700,000+35%
+retirement tax     = (converted salary − conversion credit) × rate ÷ 12 × years × 1.1
+```
+
+Job-seeker benefit (구직급여):
+
+```
+base daily wage = min(daily average wage, 113,500)
+daily benefit   = clamp(base × 0.6, floor, ceiling)      … floor wins when floor > ceiling
+total           = daily benefit × entitled days
+```
+
+### 4.2 Constants — 2026 and 2027
+
+```js
+2026: { pen: 0.0475, penMin: 410000, penMax: 6590000,
+        hi: 0.03595, hiMin: 10080, hiMax: 4591740, lt: 0.1314,
+        ei: 0.009, eiOwner: 0.0115, minWage: 10320,
+        uiMax: 68100, uiMin: 66048, baseCap: 113500 }
+2027: { pen: 0.05, lt: 0.1390, ei: 0.010, minWage: 10700,
+        uiMax: 68100, uiMin: 68480 }
+```
+
+- 2026 rates: pension 9.5% total, health 7.19%, long-term care 13.14% of the health premium, employment 1.8% (worker 0.9%), from the four-insurance information centre's 2026 calculator and the pension service's January 2026 table.
+- Pension base floor 410,000 and ceiling 6,590,000 won a month apply 1 July 2026 – 30 June 2027. Health premium has its own floor and ceiling (20,160 and 9,183,480 won a month for worker and employer together).
+- 2027: pension 10% is fixed by statute (National Pension Act, Addenda, Act No. 20903); health stays at 7.19% (committee decision, 8 September 2026); long-term care 13.90% (committee decision, 30 October 2026, decree pending); employment 2.0% (draft decree, not yet promulgated). The page labels the last two as unconfirmed.
+- Benefit ceiling 68,100 won for people whose employment ended on or after 1 January 2026 (Enforcement Decree Art. 68, Presidential Decree No. 35934); floor 66,048 won = 10,320 × 8 hours × 80%. Entitled days follow Article 50 and Table 1: 120/150/180/210/240 under age 50, 120/180/210/240/270 for age 50+ or disabled.
+
+### 4.3 Worked example
+
+Monthly pay 3,000,000, non-taxable meal allowance 200,000, one dependant, 2026:
+
+```
+pension 133,000 / health 100,660 / long-term care 13,220 / employment 25,200 → 272,080
+gross 33,600,000 → earned deduction 10,290,000
+deductions 1,500,000 + 3,264,960 → base 18,545,040
+computed 1,521,756 → earned credit 735,200 + standard 130,000
+decided 656,556 + local 65,655 → 722,211 a year → 60,184 a month
+take-home 3,000,000 − 272,080 − 60,184 = 2,667,736
+```
+
+Same pay in 2027: pension 140,000 (pension rate 5%), long-term care 14,000, employment 28,000 → take-home 2,658,910.
+
+Severance for three years at that pay: daily average 97,826 → severance 8,804,348 → service deduction 3,000,000 → converted salary 23,217,392 → credit 17,130,435 → base 6,086,957 → 6% → 91,304 → with local tax 100,435. Net 8,703,913.
+
+Benefit for the same pay, under 50, insured 1–3 years: 60% of 97,826 is 58,695, below the floor, so 66,048 a day; 150 days → 9,907,200.
+
+### 4.4 Limits
+
+- Monthly withholding uses the withholding table, not this annual figure divided by twelve. Totals agree over the year; individual months do not.
+- Bonuses in the three-month average, DC-plan investment results and mid-service settlements are not modelled.
+- The page does not decide eligibility for job-seeker benefit.
+- Employer contributions exclude industrial accident insurance; the employer line is therefore a floor.
+
+---
+
+## 5. Jeonse loan interest versus monthly rent
+
+### 5.1 Formulas
+
+```
+loan        = max(0, deposit − own cash)
+annual interest = loan × rate                    … interest-only assumption
+loan deduction  = min(annual interest × 40%, 4,000,000)
+tax saved       = loan deduction × marginal rate  … a deduction, so only the rate comes back
+jeonse opportunity = own cash × 3% × 2 years
+jeonse 2y cost = interest × 2 + opportunity − tax saved × 2
+
+annual rent = monthly rent × 12
+rent credit base = min(annual rent, cap)          … 10,000,000 in 2026, 14,000,000 in 2027
+rent credit = base × rate                         … 17% up to 55m gross, 15% up to 80m
+rent opportunity = rent deposit × 3% × 2 years
+rent 2y cost = annual rent × 2 + opportunity − credit × 2
+
+difference = jeonse 2y cost − rent 2y cost
+break-even rent = (interest×2 + jeonse opportunity − tax saved×2 + credit×2 − rent opportunity) ÷ 24
+```
+
+### 5.2 Constants
+
+```js
+const JOANSE = { deductRate: 0.40, deductCap: 4000000, oppRate: 0.03 };
+2026: { rentCap: 10000000, rentRateLow: 0.17, rentRateHigh: 0.15 }
+2027: { rentCap: 14000000, rentRateLow: 0.17, rentRateHigh: 0.15, youngAlways: true }
+```
+
+- Jeonse loan deduction: Income Tax Act Art. 52(4), 40% of principal and interest, 4 million won a year combined with the housing savings deduction.
+- Rent credit: Special Taxation Act Art. 95-2. 17% for gross pay up to 55 million won (comprehensive income 45 million), 15% up to 80 million (70 million), 10 million won cap. From rent paid after 1 January 2027 the cap rises to 14 million and youth (15–34) get 17% regardless of income — amendment passed by the National Assembly on 2 December 2026.
+- Default loan rate 4.63%: Bank of Korea ECOS, weighted average of new bank jeonse loans in October 2026 (Financial Supervisory Service disclosures for November 2026 range from 3.65% to 6.36%).
+- The 3% opportunity cost is an assumption, not a market rate.
+
+### 5.3 Worked example
+
+Deposit 300 million, own cash 100 million, 4.63%, rent 700,000 a month with a 10 million deposit, gross pay 50 million, 2026:
+
+```
+loan 200,000,000 → interest 9,260,000 a year → 18,520,000 for two years
+loan deduction min(3,704,000, 4,000,000) = 3,704,000; marginal rate 15% → 555,600 a year
+jeonse opportunity 6,000,000 → jeonse total 23,408,800
+rent 16,800,000 + opportunity 600,000 − credit 2,856,000 → 14,544,000
+difference 8,864,800 in favour of rent; break-even rent 1,069,367 a month
+```
+
+### 5.4 Limits
+
+- Deposit default risk, house prices and renewal increases are out of scope.
+- Guarantee fees, stamp duty and early-repayment fees are not included.
+- The page explains but does not decide eligibility for the rent credit (no-home household head, residence registration, 85 m² or 400 million won value).
+- Amortising loans cost less interest than the interest-only assumption.
+- Half-jeonse cases claiming both reliefs are explained, not calculated.
+
+---
+
+## 6. Freelancer 3.3% refund and health-insurance dependent test
+
+### 6.1 Formulas
+
+```
+expenses      = revenue × expense rate            … 49.7% on the part above 40 million
+business income = revenue − expenses
+
+deductions    = basic (1,500,000 × dependants) + yellow umbrella (capped)
+tax base      = max(0, business income − deductions)
+computed tax  = base × rate − progressive offset
+credits       = min(computed, pension contribution × 15% + standard credit 70,000)
+decided tax   = max(0, computed − credits) + 10% local income tax
+
+withheld      = revenue × 3.3%                    … 3% income tax + 0.3% local
+refund (+)    = withheld − tax payable
+```
+
+Yellow umbrella deduction caps by business income: 6m up to 4m, 5m up to 8m, 4m up to 15m, 2m above. Pension credit is 15% up to 45 million of comprehensive income, 12% above.
+
+Dependent status requires all three tests:
+
+```
+① income        business income ≤ 20,000,000
+② business income  no business registration and business income ≤ 5,000,000
+③ property      property tax base ≤ 540,000,000
+                or ≤ 900,000,000 with income ≤ 10,000,000
+```
+
+### 6.2 Constants
+
+```js
+const R = {
+  simpleCap: 40000000, overRate: 0.497,
+  pensionCap: 6000000, pensionRate: 0.15, pensionRateHigh: 0.12, pensionCut: 45000000,
+  stdBiz: 70000,
+  pibuIncome: 20000000, pibuBiz: 5000000,
+  pibuProp: 540000000, pibuPropHigh: 900000000, pibuPropIncome: 10000000
+};
+```
+
+- Standard expense rate 64.1% (49.7% above 40 million) for personal services, industry code 940909. It is available only when the previous year's revenue was 75 million or less.
+- Yellow umbrella: Special Taxation Act Art. 86-3. Pension account: Art. 91-18.
+- Dependent rules: National Health Insurance Act Enforcement Rule, Tables 1 (support) and 1-2 (income and property). The 5 million won business-income threshold applies only without business registration; with registration the test fails regardless of amount, and rental income disqualifies either way.
+
+### 6.3 Worked example
+
+Revenue 24 million, 64.1% expense rate, one dependant, no other deductions:
+
+```
+expenses 15,384,000 → business income 8,616,000
+deductions 1,500,000 → base 7,116,000
+computed 426,960 → standard credit 70,000 → decided 356,960 + local 35,696 = 392,656
+withheld 792,000 → refund 399,344
+dependent: income passes, business income 8,616,000 > 5,000,000 fails, property passes
+```
+
+Adding 6 million to a pension account creates a 900,000 credit but the computed tax is 426,960, so the decided tax becomes zero and the refund is the full 792,000. Credits beyond the computed tax are lost.
+
+### 6.4 Limits
+
+- Real filing may use bookkeeping or the industry-specific standard rate; the simple rate is only for revenue up to 75 million.
+- Support requirements and the timing of the insurer's data (prior-year income, November to October) are not judged.
+- The regional-insurer premium you would pay after losing dependent status is not calculated.
+- Other income sources, consolidated taxation and penalties are not modelled.
+
+---
+
+## 7. Verifying
+
 
 Reproduce any example by entering the stated figures; if a number differs, check the unit (만원 vs KRW), whether the insurance estimate is in use, and whether the standard credit was applied.

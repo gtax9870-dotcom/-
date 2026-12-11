@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>프리랜서 3.3% 환급 계산기 & 건강보험 피부양자 탈락 체크 2026 | 제임스의 노트</title>
+<meta name="description" content="3.3% 원천징수된 프리랜서 수입을 넣으면 5월 종합소득세 신고에서 얼마를 돌려받는지(또는 더 내는지) 계산합니다. 단순경비율 64.1%, 노란우산·연금저축 공제 반영. 건강보험 피부양자 탈락 여부도 소득·사업소득·재산 세 가지로 확인.">
+<meta name="theme-color" content="#3d6bff">
+<meta property="og:title" content="프리랜서 3.3% 환급 계산기 — 5월에 얼마 돌려받나">
+<meta property="og:description" content="3.3%는 세금이 아니라 가불입니다. 경비율·노란우산·연금저축까지 넣어 실제 환급액을 계산하고, 피부양자 탈락까지 확인하세요.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233d6bff'/%3E%3Cpath d='M18 40l10-12 8 7 10-13' stroke='%23fff' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--tx:#1a2233;--sub:#6b7488;--pri:#3d6bff;--pri2:#e9eeff;--ok:#16b364;--no:#f04438;--warn:#b45309;--warnbg:#fff7e6;--line:#e6eaf3;--sh:0 4px 18px rgba(40,70,160,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141b;--card:#1d212b;--tx:#eceef4;--sub:#9aa2b5;--pri:#7c97ff;--pri2:#27304d;--ok:#3ddc84;--no:#ff6b6b;--warn:#ffc46b;--warnbg:#2a2416;--line:#2c3140;--sh:none}}
+:root[data-theme="dark"]{--bg:#12141b;--card:#1d212b;--tx:#eceef4;--sub:#9aa2b5;--pri:#7c97ff;--pri2:#27304d;--ok:#3ddc84;--no:#ff6b6b;--warn:#ffc46b;--warnbg:#2a2416;--line:#2c3140;--sh:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+#app{max-width:520px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px))}
+h1{font-size:22px;line-height:1.3;margin:2px 0 6px;letter-spacing:-.02em}
+h2{font-size:15px;margin:0 0 10px;letter-spacing:-.01em}
+h3{margin:0 0 4px;font-size:14.5px}
+p{margin:0 0 8px}
+small,.sub{color:var(--sub);font-size:12.5px;font-weight:400}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.hero{padding:20px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#7c3aed,#3d6bff);box-shadow:0 10px 24px rgba(124,58,237,.28);margin-bottom:14px}
+.hero .eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.85}
+.hero h1{color:#fff}
+.hero p{color:rgba(255,255,255,.9);font-size:13px;margin:0}
+.hero b{color:#fff}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.badges span{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.18)}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row label{flex:1;min-width:0;font-size:14px;font-weight:600}
+.row label small{display:block;font-weight:400;margin-top:1px}
+.field{flex:0 0 46%;max-width:215px;min-width:0;display:flex;align-items:center;gap:4px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;justify-content:flex-end}
+.field:focus-within{border-color:var(--pri)}
+.field input{width:100%;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:16px;text-align:right;font-variant-numeric:tabular-nums;padding:0;outline:none;-webkit-appearance:none;appearance:none}
+.field .u{flex:none;font-size:12px;color:var(--sub);font-weight:700}
+.seg{display:flex;gap:6px;flex:none}
+.seg button{padding:9px 12px;border-radius:11px;background:var(--bg);border:1.5px solid var(--line);font-size:13px;font-weight:700;color:var(--sub);font-family:inherit}
+.seg button[aria-pressed="true"]{background:var(--pri2);border-color:var(--pri);color:var(--pri)}
+.hint{font-size:12px;color:var(--sub);margin:6px 0 0}
+.rcard{padding:18px 16px;border-radius:18px;margin-bottom:12px;background:var(--card);box-shadow:var(--sh)}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
+.tag{flex:none;font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--pri2);color:var(--pri)}
+.big{font-size:32px;font-weight:900;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;margin:4px 0 2px;color:var(--ok)}
+.big.neg{color:var(--no)}
+.big small{font-size:15px;font-weight:800;color:var(--sub);letter-spacing:0}
+.lines{margin-top:6px}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+.line:first-child{border-top:0}
+.line span:first-child{color:var(--sub);font-weight:600;min-width:0}
+.line b{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.line.total b{color:var(--pri);font-size:15px}
+.note{margin:10px 0 0;padding:11px 13px;border-radius:13px;background:var(--bg);font-size:12.5px;color:var(--sub);line-height:1.55}
+.note b{color:var(--tx)}
+.tip{display:flex;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.tip:first-of-type{border-top:0;padding-top:2px}
+.tip .n{flex:none;width:22px;height:22px;border-radius:8px;background:var(--pri2);color:var(--pri);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.tip .b{min-width:0}
+.tip h3{font-size:13.5px;font-weight:800;margin:0 0 3px}
+.tip p{font-size:12.5px;color:var(--sub);margin:0}
+.tip p b{color:var(--tx);font-variant-numeric:tabular-nums}
+.judge{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:13px;background:var(--bg);margin-bottom:8px}
+.judge .dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--ok)}
+.judge.bad .dot{background:var(--no)}
+.judge.warn .dot{background:#f5a524}
+.judge .b{min-width:0}
+.judge h3{font-size:13.5px;font-weight:800;margin:0 0 2px}
+.judge p{font-size:12.5px;color:var(--sub);margin:0}
+.judge p b{color:var(--tx)}
+.cta-box{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--sh);margin-bottom:12px}
+.cta{display:flex;align-items:center;gap:10px;width:100%;padding:14px;border-radius:14px;background:var(--pri);color:#fff;font-weight:800;font-size:14.5px;text-decoration:none;margin-top:8px;box-shadow:0 6px 16px rgba(61,107,255,.25);border:0;font-family:inherit;text-align:left}
+.cta .ic{flex:none;font-size:19px}
+.cta .tx{flex:1;min-width:0}
+.cta .tx small{display:block;color:rgba(255,255,255,.82);font-size:11.5px;font-weight:600;margin-top:1px}
+.cta.ghost{background:var(--pri2);color:var(--pri);box-shadow:none}
+.cta.ghost .tx small{color:var(--sub)}
+.lnk{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--sub);text-decoration:underline;text-underline-offset:2px}
+.disc{font-size:11.5px;color:var(--sub);line-height:1.6;padding:0 4px 8px}
+.disc b{color:var(--tx)}
+.mail label.agree{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--sub);margin:12px 0 4px;line-height:1.5}
+.mail label.agree input{margin:2px 0 0;flex:none;width:16px;height:16px;accent-color:var(--pri)}
+.mail .mline{font-size:12.5px;margin:8px 0 0;font-weight:700}
+.mail .mline.bad{color:var(--no)}
+.mail .mline.good{color:var(--ok)}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:9}
+.dock .in{max-width:488px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.dock .lab{flex:1;min-width:0;font-size:11.5px;color:var(--sub);font-weight:700;line-height:1.3}
+.dock .lab b{display:block;font-size:16px;color:var(--tx);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.dock button{flex:none;padding:11px 16px;border-radius:13px;background:var(--pri);color:#fff;font-weight:800;font-size:13.5px;border:0;font-family:inherit}
+#top{display:block;height:1px}
+@media (max-width:359px){.big{font-size:27px}.row{flex-wrap:wrap;gap:4px;padding:10px 0}.row label{flex:1 1 100%}.row label small{display:inline;margin-left:4px}.field{flex:1 1 auto;max-width:none;margin-left:auto}.seg{flex:1 1 auto;justify-content:flex-end}}
+@media print{.dock{display:none}#app{padding-bottom:16px}}
+.tools{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}
+.tools a{flex:1 1 21%;text-align:center;padding:9px 6px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--sub);text-decoration:none;font-size:11.5px;font-weight:700;box-shadow:var(--sh);letter-spacing:-.02em;white-space:nowrap}
+.tools a[aria-current="page"]{background:var(--pri);border-color:var(--pri);color:#fff}
+</style>
+</head>
+<body>
+<div id="app">
+<a id="top"></a>
+
+<header class="hero">
+  <div class="eyebrow">제임스의 노트 · 무료 계산기 7호</div>
+  <h1>프리랜서 3.3% 환급 계산기<br>&amp; 피부양자 탈락 체크</h1>
+  <p>3.3% 떼인 돈은 세금이 아니라 <b>가불</b>입니다. 5월에 얼마를 돌려받는지, 그리고 그 수입이 <b>건강보험 피부양자</b> 자격을 깨는지 함께 봅니다.</p>
+  <div class="badges"><span>단순경비율 64.1%</span><span>노란우산·연금저축 반영</span><span>피부양자 3중 요건</span></div>
+</header>
+
+<nav class="tools" aria-label="무료 도구">
+  <a href="https://james-tax-quiz-60.web.app/calc">부동산</a>
+  <a href="https://james-tax-quiz-60.web.app/cbam">CBAM</a>
+  <a href="https://james-tax-quiz-60.web.app/year-end">연말정산</a>
+  <a href="https://james-tax-quiz-60.web.app/sub">구독</a>
+  <a href="https://james-tax-quiz-60.web.app/salary">월급</a>
+  <a href="https://james-tax-quiz-60.web.app/rent">전세·월세</a>
+  <a href="https://james-tax-quiz-60.web.app/refund" aria-current="page">3.3%</a>
+</nav>
+
+<section class="card" aria-label="입력">
+  <h2>내 사업 수입</h2>
+  <div class="row" style="border-top:0">
+    <label for="revenue">연 수입<small>3.3% 떼기 전, 지급명세서의 총수입금액</small></label>
+    <div class="field"><input id="revenue" inputmode="numeric" value="24,000,000"><span class="u">원</span></div>
+  </div>
+  <div class="row">
+    <label for="expRate">필요경비율<small>인적용역 단순경비율 64.1%</small></label>
+    <div class="field"><input id="expRate" inputmode="decimal" value="64.1"><span class="u">%</span></div>
+  </div>
+  <div class="row">
+    <label for="family">부양가족 수<small>본인 포함</small></label>
+    <div class="field"><input id="family" inputmode="numeric" value="1"><span class="u">명</span></div>
+  </div>
+  <div class="row">
+    <label for="pension">연금저축·IRP 납입<small>세액공제 15%, 한도 600만원</small></label>
+    <div class="field"><input id="pension" inputmode="numeric" value="0"><span class="u">원</span></div>
+  </div>
+  <div class="row">
+    <label for="noran">노란우산공제 납입<small>소득공제. 없으면 0</small></label>
+    <div class="field"><input id="noran" inputmode="numeric" value="0"><span class="u">원</span></div>
+  </div>
+  <p class="hint">입력값은 서버로 보내지 않고 이 브라우저 안에서만 계산합니다.</p>
+</section>
+
+<section class="rcard" aria-live="polite">
+  <div class="rhead"><h2 style="margin:0">5월에 돌려받는 돈</h2><span class="tag" id="tag">환급</span></div>
+  <div class="big" id="refund">—</div>
+  <small id="refundSub">—</small>
+  <div class="lines" style="margin-top:12px">
+    <div class="line"><span>수입</span><b id="lRev">—</b></div>
+    <div class="line"><span>필요경비 <small id="expTag"></small></span><b id="lExp">—</b></div>
+    <div class="line"><span>사업소득금액</span><b id="lBiz">—</b></div>
+    <div class="line"><span>소득공제 <small id="dedTag"></small></span><b id="lDed">—</b></div>
+    <div class="line"><span>과세표준</span><b id="lBase">—</b></div>
+    <div class="line"><span>산출세액</span><b id="lCalc">—</b></div>
+    <div class="line"><span>세액공제 <small id="creditTag"></small></span><b id="lCredit">—</b></div>
+    <div class="line total"><span>결정세액 (소득세 + 지방소득세)</span><b id="lFinal">—</b></div>
+    <div class="line"><span>이미 낸 3.3%</span><b id="lPaid">—</b></div>
+    <div class="line total"><span>환급(+) 또는 추가납부(−)</span><b id="lDiff">—</b></div>
+  </div>
+  <p class="note" id="refundNote">—</p>
+</section>
+
+<section class="rcard">
+  <h2>건강보험 피부양자, 남을 수 있나</h2>
+  <p class="sub" style="margin:0 0 10px">세 가지를 모두 통과해야 피부양자로 남습니다. 하나만 넘겨도 지역가입자가 되고, 그 달부터 보험료가 따로 나옵니다.</p>
+  <div class="row" style="border-top:0">
+    <label>사업자등록<small>프리랜서 대부분은 '없음'</small></label>
+    <div class="seg" role="group" aria-label="사업자등록">
+      <button type="button" data-biz="no" aria-pressed="true">없음</button>
+      <button type="button" data-biz="yes" aria-pressed="false">있음</button>
+    </div>
+  </div>
+  <div class="row">
+    <label for="prop">재산세 과세표준 합계<small>토지·건물·주택·선박·항공기</small></label>
+    <div class="field"><input id="prop" inputmode="numeric" value="0"><span class="u">원</span></div>
+  </div>
+  <div id="judges"></div>
+  <p class="note" id="pibuNote">—</p>
+</section>
+
+<section class="rcard mail" id="mailBox">
+  <h2>이 계산 결과, 메일로 받아 두기</h2>
+  <p class="sub" style="margin:0 0 2px">지금 숫자와 함께 <b>5월 종합소득세 신고 준비물 체크리스트</b>를 보내 드립니다. 무료입니다.</p>
+  <div class="row" style="margin-top:8px">
+    <label for="email">이메일</label>
+    <div class="field" style="flex:0 0 62%;max-width:none"><input id="email" type="email" inputmode="email" placeholder="name@example.com" style="text-align:left;font-weight:600"></div>
+  </div>
+  <label class="agree"><input type="checkbox" id="agree"><span>계산 결과 요약과 체크리스트를 받기 위해 이메일을 수집·이용하는 데 동의합니다. 수신을 거부하면 바로 삭제합니다.</span></label>
+  <button class="cta" id="mailBtn" type="button" style="margin-top:6px">
+    <span class="ic">✉️</span>
+    <span class="tx">결과 요약 받기<small>보통 1시간 안에 자동 발송 · 주소는 발송 목적으로만 사용</small></span>
+  </button>
+  <p class="mline" id="mailMsg" role="status"></p>
+</section>
+
+<section class="card">
+  <h2>3.3%가 '가불'인 이유</h2>
+  <div class="tip"><div class="n">1</div><div class="b"><h3>3%는 소득세, 0.3%는 지방소득세</h3><p>원천징수 3.3%는 최종 세금이 아닙니다. <b>수입 전체</b>에 3%를 매긴 것이고, 실제 세금은 <b>수입에서 경비를 뺀 소득</b>에 매깁니다. 경비가 큰 인적용역은 대부분 환급입니다.</p></div></div>
+  <div class="tip"><div class="n">2</div><div class="b"><h3>경비율이 환급액을 가장 크게 움직입니다</h3><p>인적용역(940909) 단순경비율은 수입 4,000만원까지 64.1%, 초과분은 49.7%입니다. 수입 2,400만원이면 사업소득금액이 <b>862만원</b>으로 줄어 6% 구간에 들어갑니다. 직전 연도 수입이 7,500만원을 넘으면 단순경비율을 쓸 수 없습니다.</p></div></div>
+  <div class="tip"><div class="n">3</div><div class="b"><h3>노란우산은 소득공제, 연금저축은 세액공제</h3><p>노란우산공제는 소득에서 빼서 세율을 낮추고(한도 200만~600만원), 연금저축은 세금에서 직접 15%를 뺍니다(한도 600만원, IRP 합쳐 900만원). 순서는 <b>노란우산 → 연금저축</b>입니다.</p></div></div>
+  <div class="tip"><div class="n">4</div><div class="b"><h3>신고는 5월 31일까지</h3><p>홈택스에서 5월 1~31일에 신고합니다. 성실신고확인 대상이 아니면 모바일 신고도 됩니다. 기한을 넘기면 무신고 가산세 20%가 붙습니다.</p></div></div>
+</section>
+
+<section class="card">
+  <h2>피부양자 탈락, 사람들이 가장 많이 놓치는 것</h2>
+  <div class="tip"><div class="n">1</div><div class="b"><h3>기준은 '수입'이 아니라 '소득금액'</h3><p>연 2,000만원 기준은 수입이 아니라 <b>경비를 뺀 사업소득금액</b>입니다. 수입이 5,000만원이어도 소득금액이 1,800만원이면 소득 요건은 통과합니다.</p></div></div>
+  <div class="tip"><div class="n">2</div><div class="b"><h3>사업소득은 500만원이 벽입니다</h3><p>사업자등록이 없어도 사업소득금액이 연 <b>500만원을 넘으면</b> 피부양자에서 빠집니다. 인적용역 수입 1,400만원(경비 64.1%)이면 소득금액이 500만원을 살짝 넘습니다. 이 선을 넘고 안 넘고가 매달 10만원대 보험료를 가릅니다.</p></div></div>
+  <div class="tip"><div class="n">3</div><div class="b"><h3>반영 시점이 1년 늦습니다</h3><p>건강보험은 전년도 소득 자료로 판정합니다. 올해 번 돈 때문에 내년에 자격이 바뀌는 구조라, 5월 신고를 마친 뒤 공단에서 안내가 옵니다.</p></div></div>
+  <div class="tip"><div class="n">4</div><div class="b"><h3>탈락하면 보험료가 '소급'될 수 있습니다</h3><p>자격이 소급 상실되면 그동안 안 낸 지역가입자 보험료를 한꺼번에 고지받습니다. 소득이 기준을 넘을 것 같으면 미리 공단(1577-1000)에 확인하는 편이 안전합니다.</p></div></div>
+</section>
+
+<section class="cta-box">
+  <h2>5월 전에 정리해 두면 달라집니다</h2>
+  <p class="sub" style="margin:0 0 2px">내 수입·경비·공제 항목을 넣으면 신고서에 무엇을 어떤 순서로 적을지 한 장으로 정리해 드립니다.</p>
+  <a class="cta" href="https://james-tax-quiz-60.web.app/diagnosis" style="background:linear-gradient(135deg,#0F172A,#243354);color:#fff">
+    <span class="ic">📄</span>
+    <span class="tx">내 상황 맞춤 한 장 진단서<small>9,900원($7.50) · 결론 하나, 숫자 네 칸, 이번 달 할 일 셋</small></span>
+  </a>
+  <a class="cta ghost" href="https://james-tax-quiz-60.web.app/year-end">
+    <span class="ic">🧾</span>
+    <span class="tx">연말정산·3.3% 시뮬레이터 (무료)<small>직장인·프리랜서·직장+부업 세 경우</small></span>
+  </a>
+  <a class="cta ghost" href="https://gtaxplorer.gumroad.com/l/korea-tax-calculator-kit">
+    <span class="ic">🧮</span>
+    <span class="tx">연말정산·3.3%·고정비 엑셀 키트<small>12달러 · 시트 5장 + 사용 가이드 11쪽</small></span>
+  </a>
+  <a class="cta ghost" href="https://gtaxplorer.gumroad.com/l/korea-yearend-tax-30min">
+    <span class="ic">📘</span>
+    <span class="tx">Korea Year-End Tax Settlement in 30 Minutes<small>6.90달러 · 영문 가이드</small></span>
+  </a>
+  <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+    <h3 style="font-size:13.5px;margin:0 0 6px">같이 보면 좋은 것 <small style="font-weight:400">— 제휴 링크</small></h3>
+    <a class="cta ghost" href="https://link.yes24.com/a/Le716vhCDQ">
+      <span class="ic">📚</span>
+      <span class="tx">2027 해커스 세법엔딩 1<small>소득세법·경비율 구조를 표로 정리</small></span>
+    </a>
+    <a class="cta ghost" href="https://link.coupang.com/a/jiJRi6cv1g">
+      <span class="ic">🛒</span>
+      <span class="tx">가정용 문서 세단기<small>5월 지나면 버려야 할 증빙, 그 전에 정리할 때</small></span>
+    </a>
+    <p class="hint" style="margin-top:8px">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 애드온 활동의 일환으로도 일정액의 수수료를 제공받습니다.</p>
+  </div>
+  <a class="lnk" href="https://james-tax-note.tistory.com/pages/links">티스토리 허브에서 전체 자료 보기 →</a>
+</section>
+
+<p class="disc">
+  ※ 참고용 계산입니다. 2026년 12월 11일 확인한 소득세법 제19·47·55·59조, 조세특례제한법 제86조의3(노란우산)·제91조의18(연금계좌), 국민건강보험법 시행규칙 별표 1·1의2를 기준으로 했습니다.
+  경비율은 인적용역 단순경비율(64.1%·초과분 49.7%)을 기본값으로 넣었고, 업종·직전연도 수입에 따라 달라집니다. 실제 신고는 장부·기준경비율·세무대리인 판단에 따라 달라질 수 있습니다.
+  피부양자 판정은 소득·재산 요건만 본 것이고, 부양요건(배우자·직계존비속 등)과 공단의 자료 반영 시점은 반영하지 않았습니다. 제임스의 노트.
+</p>
+</div>
+
+<div class="dock">
+  <div class="in">
+    <div class="lab"><span id="dockLab">5월 환급액</span> <b id="dockVal">—</b></div>
+    <button type="button" id="dockBtn">결과 보기</button>
+  </div>
+</div>
+
+<script>
+const BRACKETS = [
+  [14000000, 0.06, 0], [50000000, 0.15, 1260000], [88000000, 0.24, 5760000],
+  [150000000, 0.35, 15440000], [300000000, 0.38, 19940000],
+  [500000000, 0.40, 25940000], [1000000000, 0.42, 35940000], [Infinity, 0.45, 65940000]
+];
+const R = {
+  simpleCap: 40000000, overRate: 0.497,
+  pensionCap: 6000000, pensionRate: 0.15, pensionRateHigh: 0.12, pensionCut: 45000000,
+  stdBiz: 70000,
+  pibuIncome: 20000000, pibuBiz: 5000000, pibuProp: 540000000, pibuPropHigh: 900000000, pibuPropIncome: 10000000
+};
+
+const MAIL = {
+  endpoint: 'https://docs.google.com/forms/d/e/1FAIpQLSckON7m6GooJp_SiVToFp_RoHEgmRDCBUkZKEQGlm0RZsAyqw/formResponse',
+  email: 'entry.623526539', tool: 'entry.863295353', summary: 'entry.1765807427',
+  agree: 'entry.1320092477', at: 'entry.149319721',
+  agreeValue: '개인정보 수집·이용에 동의합니다 (메일 발송 목적)',
+  toolName: '프리랜서 3.3% 환급(/refund)'
+};
+
+const $ = (id) => document.getElementById(id);
+const comma = (n) => Math.round(n).toLocaleString('ko-KR');
+const won = (n) => comma(n) + '원';
+function parseNum(s){
+  const v = String(s).replace(/[^\d.]/g, '');
+  if (v === '' || v === '.') return NaN;
+  return parseFloat(v);
+}
+const state = { revenue: 24000000, expRate: 64.1, family: 1, pension: 0, noran: 0, biz: 'no', prop: 0 };
+
+function taxOf(base){
+  if (base <= 0) return 0;
+  for (const [lim, rate, prog] of BRACKETS){ if (base <= lim) return Math.max(0, base * rate - prog); }
+  return 0;
+}
+function noranLimit(bizIncome){
+  if (bizIncome <= 4000000) return 6000000;
+  if (bizIncome <= 8000000) return 5000000;
+  if (bizIncome <= 15000000) return 4000000;
+  return 2000000;
+}
+
+function compute(){
+  const rev = state.revenue;
+  let expense;
+  if (rev <= R.simpleCap) expense = rev * state.expRate / 100;
+  else expense = R.simpleCap * state.expRate / 100 + (rev - R.simpleCap) * R.overRate;
+  const biz = Math.max(0, rev - expense);
+
+  const basic = 1500000 * Math.max(1, state.family);
+  const noranCap = noranLimit(biz);
+  const noranDed = Math.min(state.noran, noranCap);
+  const ded = basic + noranDed;
+  const base = Math.max(0, biz - ded);
+  const calcTax = taxOf(base);
+
+  const penCap = R.pensionCap;
+  const penBase = Math.min(state.pension, penCap);
+  const penRate = biz <= R.pensionCut ? R.pensionRate : R.pensionRateHigh;
+  const penCredit = penBase * penRate;
+  const creditRaw = penCredit + R.stdBiz;
+  const credit = Math.min(calcTax, creditRaw);
+  const det = Math.max(0, Math.round(calcTax - credit));
+  const local = Math.round(det * 0.1);
+
+  const paid = Math.round(rev * 0.033);
+  const paidTax = Math.round(rev * 0.03);
+  const paidLocal = Math.round(rev * 0.003);
+  const diff = paid - (det + local);
+
+  return { rev, expense, biz, basic, noranCap, noranDed, ded, base, calcTax, penBase, penRate, penCredit,
+           creditRaw, credit, det, local, paid, paidTax, paidLocal, diff, total: det + local };
+}
+
+function pibu(c){
+  const out = [];
+  const income = c.biz;
+  out.push({
+    ok: income <= R.pibuIncome,
+    title: '① 소득 요건 — 연 2,000만원 이하',
+    body: '내 사업소득금액은 <b>' + won(income) + '</b>입니다. '
+      + (income <= R.pibuIncome ? '기준 안입니다.' : '기준을 <b>' + won(income - R.pibuIncome) + '</b> 넘었습니다.')
+  });
+  const bizOk = state.biz === 'yes' ? false : income <= R.pibuBiz;
+  out.push({
+    ok: bizOk,
+    title: '② 사업소득 요건 — 사업자등록 없이 연 500만원 이하',
+    body: state.biz === 'yes'
+      ? '사업자등록이 있으면 사업소득 금액과 관계없이 이 요건에서 <b>탈락</b>합니다.'
+      : '사업자등록이 없고 사업소득금액이 <b>' + won(income) + '</b>입니다. '
+        + (income <= R.pibuBiz ? '500만원 이하라 통과합니다.' : '500만원을 <b>' + won(income - R.pibuBiz) + '</b> 넘었습니다.')
+  });
+  const prop = state.prop;
+  let propOk = true, propBody = '재산세 과세표준 <b>' + won(prop) + '</b>';
+  if (prop <= R.pibuProp) propBody += ' — 5억 4천만원 이하라 통과합니다.';
+  else if (prop <= R.pibuPropHigh){
+    propOk = income <= R.pibuPropIncome;
+    propBody += ' — 5.4억 초과 9억 이하 구간입니다. 연 소득 1,000만원 이하라야 인정되는데, 내 소득은 '
+      + won(income) + '입니다. ' + (propOk ? '통과합니다.' : '<b>탈락</b>합니다.');
+  } else {
+    propOk = false;
+    propBody += ' — 9억원을 넘어 <b>탈락</b>합니다.';
+  }
+  out.push({ ok: propOk, title: '③ 재산 요건 — 과세표준 5.4억원 이하', body: propBody });
+  return out;
+}
+
+function render(){
+  const c = compute();
+  const refunding = c.diff >= 0;
+  $('tag').textContent = refunding ? '환급' : '추가납부';
+  $('refund').className = 'big' + (refunding ? '' : ' neg');
+  $('refund').innerHTML = (refunding ? '+' : '−') + comma(Math.abs(c.diff)) + '<small>원</small>';
+  $('refundSub').textContent = refunding
+    ? '이미 낸 ' + won(c.paid) + ' 중 ' + won(c.total) + '만 실제 세금입니다'
+    : '이미 낸 ' + won(c.paid) + '보다 ' + won(Math.abs(c.diff)) + ' 더 냅니다';
+
+  $('lRev').textContent = won(c.rev);
+  $('lExp').textContent = '−' + won(c.expense);
+  $('expTag').textContent = c.rev <= R.simpleCap ? '(단순경비율 ' + state.expRate + '%)' : '(4,000만 초과분 49.7%)';
+  $('lBiz').textContent = won(c.biz);
+  $('lDed').textContent = '−' + won(c.ded);
+  $('dedTag').textContent = '(기본 ' + comma(c.basic) + ' + 노란우산 ' + comma(c.noranDed) + ')';
+  $('lBase').textContent = won(c.base);
+  $('lCalc').textContent = won(c.calcTax);
+  $('lCredit').textContent = '−' + won(c.credit);
+  $('creditTag').textContent = '(연금 ' + comma(Math.round(c.penCredit)) + ' + 표준 ' + comma(R.stdBiz) + ')';
+  $('lFinal').textContent = won(c.total);
+  $('lPaid').textContent = won(c.paid);
+  $('lDiff').textContent = (refunding ? '+' : '−') + won(Math.abs(c.diff));
+
+  $('refundNote').innerHTML = '수입 ' + won(c.rev) + '의 3.3%인 <b>' + won(c.paid) + '</b>을 이미 냈고, 실제 세금은 '
+    + won(c.total) + '입니다. 사업소득금액이 ' + won(c.biz) + '이라 '
+    + (c.base <= 14000000 ? '과세표준이 6% 구간에 들어갑니다.' : '과세표준이 15% 구간 이상입니다.')
+    + (c.penCredit > 0 ? ' 연금저축 ' + won(c.penBase) + '을 넣어 세액공제 ' + won(c.penCredit) + '을 받았습니다.' : ' 연금저축을 넣으면 15%를 세금에서 바로 뺄 수 있습니다.')
+    + (state.noran > 0 && c.noranDed < state.noran
+        ? ' 노란우산은 소득금액 기준 한도 ' + won(c.noranCap) + '까지만 인정됩니다.'
+        : '');
+
+  /* 피부양자 */
+  const js = pibu(c);
+  $('judges').innerHTML = js.map((j) => '<div class="judge' + (j.ok ? '' : ' bad') + '"><div class="dot"></div><div class="b"><h3>'
+    + j.title + '</h3><p>' + j.body + '</p></div></div>').join('');
+  const fails = js.filter((j) => !j.ok).length;
+  $('pibuNote').innerHTML = fails === 0
+    ? '세 요건을 모두 통과합니다. 다만 소득이 기준에 가까우면 공단 확인을 권합니다. 부양요건(배우자·직계존비속·형제자매)도 함께 봐야 합니다.'
+    : '<b>' + fails + '개 요건</b>이 걸립니다. 피부양자에서 빠지면 지역가입자가 되고, 소득·재산 점수로 보험료가 매달 붙습니다. 자세한 금액은 국민건강보험공단(1577-1000) 모의계산에서 확인하세요.';
+
+  $('dockLab').textContent = refunding ? '5월 환급액' : '5월 추가납부';
+  $('dockVal').textContent = (refunding ? '+' : '−') + won(Math.abs(c.diff));
+  window.__summary = '수입 ' + comma(c.rev) + '원(경비 ' + comma(c.expense) + ') → 사업소득금액 ' + comma(c.biz)
+    + '원, 결정세액 ' + comma(c.total) + '원, 기납부 3.3% ' + comma(c.paid) + '원 → '
+    + (refunding ? '환급 ' : '추가납부 ') + comma(Math.abs(c.diff)) + '원 | 피부양자 요건 '
+    + (js.filter((j) => j.ok).length) + '/3 통과';
+}
+
+/* 입력 */
+[['revenue','revenue'],['family','family'],['pension','pension'],['noran','noran'],['prop','prop']].forEach(([id, key]) => {
+  const el = $(id); el.value = comma(state[key]);
+  el.addEventListener('input', () => {
+    const raw = parseNum(el.value);
+    if (!isNaN(raw)){ el.value = comma(raw); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} }
+    state[key] = isNaN(raw) ? 0 : raw; render();
+  });
+  el.addEventListener('blur', () => { el.value = comma(state[key]); });
+});
+const expEl = $('expRate'); expEl.value = state.expRate;
+expEl.addEventListener('input', () => {
+  const v = parseNum(expEl.value); state.expRate = isNaN(v) ? 0 : v; render();
+});
+document.querySelectorAll('.seg button[data-biz]').forEach((b) => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.seg button[data-biz]').forEach((x) => x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    state.biz = b.dataset.biz; render();
+  });
+});
+$('dockBtn').addEventListener('click', () => { $('mailBox').scrollIntoView({behavior:'smooth', block:'start'}); });
+
+/* 이메일 폼 */
+(function(){
+  const btn = $('mailBtn'), msg = $('mailMsg');
+  const frame = document.createElement('iframe');
+  frame.name = 'gform-sink'; frame.style.display = 'none'; frame.title = 'form sink';
+  document.body.appendChild(frame);
+  btn.addEventListener('click', () => {
+    const email = ($('email').value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ msg.className = 'mline bad'; msg.textContent = '이메일 주소를 다시 확인해 주세요.'; return; }
+    if (!$('agree').checked){ msg.className = 'mline bad'; msg.textContent = '개인정보 수집·이용 동의에 체크해 주세요.'; return; }
+    const f = document.createElement('form');
+    f.action = MAIL.endpoint; f.method = 'POST'; f.target = 'gform-sink'; f.style.display = 'none';
+    const add = (n, v) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = v; f.appendChild(i); };
+    add(MAIL.email, email); add(MAIL.tool, MAIL.toolName);
+    add(MAIL.summary, window.__summary || ''); add(MAIL.agree, MAIL.agreeValue);
+    add(MAIL.at, new Date().toLocaleString('ko-KR'));
+    document.body.appendChild(f); f.submit();
+    setTimeout(() => f.remove(), 2000);
+    btn.disabled = true;
+    msg.className = 'mline good';
+    msg.textContent = '접수했습니다. 보통 1시간 안에 ' + email + '로 결과 요약과 체크리스트가 도착합니다.';
+  });
+})();
+
+render();
+</script>
+</body>
+</html>
