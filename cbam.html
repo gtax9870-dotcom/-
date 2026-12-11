@@ -35,6 +35,9 @@ small,.sub{color:var(--sub);font-size:12.5px;font-weight:400}
 .row:first-of-type{border-top:0}
 .row label{flex:1;min-width:0;font-size:14px;font-weight:600}
 .row label small{display:block;font-weight:400;margin-top:1px}
+.row.stack{flex-wrap:wrap}
+.row.stack label{flex:1 1 100%}
+.row.stack .field.wide{margin-top:8px}
 .field{flex:0 0 46%;max-width:220px;min-width:0;display:flex;align-items:center;gap:4px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;justify-content:flex-end}
 .field:focus-within{border-color:var(--pri)}
 .field input,.field select{width:100%;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:15px;text-align:right;font-variant-numeric:tabular-nums;padding:0;outline:none}
@@ -57,6 +60,7 @@ small,.sub{color:var(--sub);font-size:12.5px;font-weight:400}
 .big small{font-size:15px;font-weight:800;color:var(--sub);letter-spacing:0}
 .shortfall{margin-top:10px;padding:11px 13px;border-radius:13px;font-size:13.5px;font-weight:700;background:var(--warnbg);color:var(--warn)}
 .shortfall.ok{background:color-mix(in srgb,var(--ok) 12%,var(--card));color:var(--ok)}
+.shortfall.info{background:var(--bg);color:var(--tx);font-weight:600}
 .lines{margin-top:6px}
 .line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
 .line:first-child{border-top:0}
@@ -122,7 +126,7 @@ timeline{display:block}
 
 <section class="card" aria-label="입력">
   <h2>수출 조건</h2>
-  <div class="row">
+  <div class="row stack">
     <label for="preset">품목<small id="presetNote">EU CBAM 대상 6개 품목군</small></label>
     <div class="field wide">
       <select id="preset" aria-describedby="presetNote"></select>
@@ -165,7 +169,7 @@ timeline{display:block}
     </div>
     <div class="row" id="actualRow" style="display:none">
       <label for="actualE">내재배출량 (톤당)<small>직접배출과 해당 간접배출을 합친 총량</small></label>
-      <div class="field"><input id="actualE" inputmode="decimal" value=""><span class="u">tCO₂e/t</span></div>
+      <div class="field"><input id="actualE" inputmode="decimal" value=""><span class="u">tCO2e/t</span></div>
     </div>
     <div class="row" id="shareRow" style="display:none">
       <label for="share">제품 중 모재 비중<small>하류제품 계산용 (예: 철강 80%)</small></label>
@@ -376,7 +380,7 @@ function render(){
   const shareTxt = state.unitPrice > 0
     ? ' 수출 단가의 <b>' + (perTonEur / state.unitPrice * 100).toFixed(2) + '%</b>.'
     : '';
-  $('perTon').className = 'shortfall' + (c.net <= 0 ? ' ok' : '');
+  $('perTon').className = 'shortfall ' + (c.net <= 0 ? 'ok' : 'info');
   $('perTon').innerHTML = c.net <= 0 && state.tons > 0
     ? '톤당 부담 0원 — 이 조건에서는 무상할당 조정이 배출량을 덮습니다.'
     : '톤당 <b>' + eur(perTonEur) + '</b> (약 ' + won1(perTonKrw) + ').' + shareTxt;
@@ -385,17 +389,17 @@ function render(){
   $('eNote').textContent = state.mode === 'actual' && state.actualE > 0
     ? '(실측 ' + c.baseE.toFixed(3) + ' · 가산 없음)'
     : '(기본값 ' + g.base.toFixed(3) + ' + ' + Math.round(c.mark*100) + '% 가산)';
-  $('emTotal').textContent = t(c.eEff * state.tons) + ' tCO₂e';
+  $('emTotal').textContent = t(c.eEff * state.tons) + ' tCO2e';
   $('adjNote').textContent = '(계수 ' + c.f.toFixed(3) + ' × 벤치마크 ' + g.bm.toFixed(3) + (state.cscf !== 1 ? ' × CSCF ' + state.cscf : '') + ')';
-  $('adjTotal').textContent = '−' + t(c.adj * state.tons) + (c.adj > 0 ? ' tCO₂e' : '');
-  $('netTotal').textContent = t(c.certs) + ' tCO₂e';
+  $('adjTotal').textContent = '−' + t(c.adj * state.tons) + (c.adj > 0 ? ' tCO2e' : '');
+  $('netTotal').textContent = t(c.certs) + ' tCO2e';
   $('certs').textContent = t(c.certs) + '장';
   $('priceLine').textContent = eur(state.price) + ' × ' + comma(state.fx) + '원';
   $('costLine').textContent = won(c.costKrw);
 
   const f2 = v => (Math.round(v * 100) / 100).toFixed(2);
-  $('calcNote').innerHTML = '톤당 ' + f2(c.eEff) + ' tCO₂e에서 무상할당 조정 ' + f2(c.adj)
-    + '를 빼고 ' + f2(c.net) + ' tCO₂e에 값을 매겼습니다. '
+  $('calcNote').innerHTML = '톤당 ' + f2(c.eEff) + ' tCO2e에서 무상할당 조정 ' + f2(c.adj)
+    + '를 빼고 ' + f2(c.net) + ' tCO2e에 값을 매겼습니다. '
     + (state.mode === 'actual'
         ? '실측값을 쓰면 <b>제3자 검증</b>이 붙습니다. 검증되지 않은 값은 기본값으로 되돌아갑니다.'
         : 'EU 기본값은 <b>실측값을 못 내는 수입자</b>가 쓰는 값이라, 해마다 가산이 붙어 실제보다 불리해집니다.')
@@ -443,7 +447,7 @@ function render(){
 function syncPresetUI(){
   const g = good();
   $('presetCode').textContent = 'CN ' + g.code + ' · 생산경로 ' + g.route
-    + ' · 기준 배출량 ' + g.base.toFixed(3) + ' tCO₂e/t'
+    + ' · 기준 배출량 ' + g.base.toFixed(3) + ' tCO2e/t'
     + (g.downstream ? ' (모재 ' + (g.sector === 'steel' ? '철강 평판' : '알루미늄 압출재') + ' 기준)' : '');
   $('shareRow').style.display = g.downstream ? '' : 'none';
   $('presetNote').textContent = g.downstream ? '2028년 1월부터 적용되는 품목' : 'EU CBAM 대상 6개 품목군';
