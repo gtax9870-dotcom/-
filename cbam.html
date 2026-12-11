@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EU CBAM · 탄소발자국 간이 계산기 — 수출 1톤에 인증서 몇 장, 얼마 | 제임스의 노트</title>
+<meta name="description" content="품목과 수출 물량만 넣으면 내재배출량(tCO2e)과 EU CBAM 인증서 수·비용을 바로 계산합니다. 한국 수출 기준 EU 기본값(IR 2025/2621)과 무상할당 조정(CBAM 계수) 반영, 2026~2034년 연도별 비교. 2026년 12월 기준.">
+<meta name="theme-color" content="#0f766e">
+<meta property="og:title" content="EU CBAM · 탄소발자국 간이 계산기">
+<meta property="og:description" content="철강 1,000톤을 유럽에 보내면 탄소 청구서가 얼마인지, 2026년과 2030년을 나란히 계산합니다. 무료.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M22 44V26h8v18zm12 0V20h8v24z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--tx:#1a2233;--sub:#6b7488;--pri:#0f766e;--pri2:#e2f5f2;--pri3:#0b5d56;--ok:#16b364;--no:#f04438;--warn:#b45309;--warnbg:#fff7e6;--line:#e6eaf3;--sh:0 4px 18px rgba(20,60,60,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101619;--card:#182026;--tx:#eceef4;--sub:#9aa8b2;--pri:#3fd0c0;--pri2:#153733;--pri3:#2bb8a9;--ok:#3ddc84;--no:#ff6b6b;--warn:#ffc46b;--warnbg:#2a2416;--line:#243038;--sh:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+#app{max-width:520px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px))}
+h1{font-size:22px;line-height:1.3;margin:2px 0 6px;letter-spacing:-.02em}
+h2{font-size:15px;margin:0 0 10px;letter-spacing:-.01em}
+p{margin:0 0 8px}
+small,.sub{color:var(--sub);font-size:12.5px;font-weight:400}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.hero{padding:20px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#0f766e,#0ea5a4);box-shadow:0 10px 24px rgba(15,118,110,.28);margin-bottom:14px}
+.hero .eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.88}
+.hero h1{color:#fff}
+.hero p{color:rgba(255,255,255,.9);font-size:13px;margin:0}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.badges span{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.18)}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
+.tools a{display:block;text-align:center;padding:9px 4px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--sub);text-decoration:none;font-size:12px;font-weight:700;box-shadow:var(--sh)}
+.tools a[aria-current="page"]{background:var(--pri);border-color:var(--pri);color:#fff}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row label{flex:1;min-width:0;font-size:14px;font-weight:600}
+.row label small{display:block;font-weight:400;margin-top:1px}
+.field{flex:0 0 46%;max-width:220px;min-width:0;display:flex;align-items:center;gap:4px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;justify-content:flex-end}
+.field:focus-within{border-color:var(--pri)}
+.field input,.field select{width:100%;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:15px;text-align:right;font-variant-numeric:tabular-nums;padding:0;outline:none}
+.field select{font-size:13px;font-weight:700;text-align:right;direction:rtl}
+.field .u{flex:none;font-size:12px;color:var(--sub);font-weight:700}
+.field.wide{flex:1 1 100%;max-width:none;margin-top:6px}
+.adv{margin-top:4px;border-top:1px solid var(--line);padding-top:2px}
+.adv summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--sub);padding:11px 0 2px;list-style:none;display:flex;align-items:center;gap:6px}
+.adv summary::-webkit-details-marker{display:none}
+.adv summary:after{content:"＋";font-weight:800;margin-left:auto}
+.adv[open] summary:after{content:"－"}
+.hint{font-size:12px;color:var(--sub);margin:6px 0 0}
+.rcard{padding:18px 16px;border-radius:18px;margin-bottom:12px;background:var(--card);box-shadow:var(--sh)}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
+.tag{flex:none;font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--pri2);color:var(--pri)}
+.big{font-size:30px;font-weight:900;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.big small{font-size:15px;font-weight:800;color:var(--sub);letter-spacing:0}
+.shortfall{margin-top:10px;padding:11px 13px;border-radius:13px;font-size:13.5px;font-weight:700;background:var(--warnbg);color:var(--warn)}
+.shortfall.ok{background:color-mix(in srgb,var(--ok) 12%,var(--card));color:var(--ok)}
+.lines{margin-top:6px}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+.line:first-child{border-top:0}
+.line span:first-child{color:var(--sub);font-weight:600;min-width:0}
+.line b{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.line.total b{color:var(--pri);font-size:15px}
+.line.minus b{color:var(--ok)}
+.note{margin:10px 0 0;padding:11px 13px;border-radius:13px;background:var(--bg);font-size:12.5px;color:var(--sub);line-height:1.55}
+.note b{color:var(--tx)}
+.alert{display:none;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--warnbg);color:var(--warn);font-size:12.5px;font-weight:700;line-height:1.5}
+.alert.show{display:block}
+table.y{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.y th,table.y td{padding:7px 4px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+table.y th:first-child,table.y td:first-child{text-align:left;font-weight:700}
+table.y thead th{border-top:0;color:var(--sub);font-weight:700;font-size:11.5px}
+table.y tr.now td{color:var(--pri);font-weight:800}
+timeline{display:block}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 12px 18px;border-left:2px solid var(--line);margin-left:4px;font-size:13px}
+.tl li:last-child{padding-bottom:0;border-left-color:transparent}
+.tl li:before{content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--pri);box-shadow:0 0 0 3px var(--card)}
+.tl li b{display:block;font-size:12.5px;color:var(--pri)}
+.cta-box{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--sh);margin-bottom:12px}
+.cta{display:flex;align-items:center;gap:10px;width:100%;padding:14px;border-radius:14px;background:var(--pri);color:#fff;font-weight:800;font-size:14.5px;text-decoration:none;margin-top:8px;box-shadow:0 6px 16px rgba(15,118,110,.22)}
+.cta .ic{flex:none;font-size:19px}
+.cta .tx{flex:1;min-width:0}
+.cta .tx small{display:block;color:rgba(255,255,255,.85);font-size:11.5px;font-weight:600;margin-top:1px}
+.cta.ghost{background:var(--pri2);color:var(--pri3);box-shadow:none}
+.cta.ghost .tx small{color:var(--sub)}
+.lnk{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--sub);text-decoration:underline;text-underline-offset:2px}
+.disc{font-size:11.5px;color:var(--sub);line-height:1.6;padding:0 4px 8px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:9}
+.dock .in{max-width:488px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.dock .lab{flex:1;min-width:0;font-size:11.5px;color:var(--sub);font-weight:700;line-height:1.3}
+.dock .lab b{display:block;font-size:16px;color:var(--tx);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.dock button{flex:none;padding:11px 16px;border-radius:13px;background:var(--pri);color:#fff;font-weight:800;font-size:13.5px;border:0}
+@media (max-width:359px){
+  .big{font-size:26px}
+  .row{flex-wrap:wrap;gap:4px;padding:10px 0}
+  .row label{flex:1 1 100%}
+  .field{flex:1 1 auto;max-width:none;margin-left:auto}
+}
+@media print{.dock{display:none}#app{padding-bottom:16px}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<header class="hero">
+  <div class="eyebrow">제임스의 노트 · 무료 계산기 2호</div>
+  <h1>EU CBAM · 탄소발자국<br>간이 계산기</h1>
+  <p>품목과 수출 물량만 넣으면 <b>내재배출량</b>, <b>인증서 몇 장</b>, <b>올해 얼마</b>가 나옵니다. 2026년과 2030년을 나란히 놓고 보세요.</p>
+  <div class="badges"><span>한국 수출 기본값</span><span>무상할당 조정</span><span>2026~2034</span><span>인증서 가격 직접 입력</span></div>
+</header>
+
+<nav class="tools" aria-label="무료 도구">
+  <a href="/calc">부동산</a>
+  <a href="/cbam" aria-current="page">CBAM·탄소</a>
+  <a href="/year-end">연말정산</a>
+</nav>
+
+<div class="alert" id="alert" role="status"></div>
+
+<section class="card" aria-label="입력">
+  <h2>수출 조건</h2>
+  <div class="row">
+    <label for="preset">품목<small id="presetNote">EU CBAM 대상 6개 품목군</small></label>
+    <div class="field wide">
+      <select id="preset" aria-describedby="presetNote"></select>
+    </div>
+  </div>
+  <p class="hint" id="presetCode">CN 코드 —</p>
+
+  <div class="row">
+    <label for="tons">수출 물량 (연)<small>EU로 나가는 총 중량</small></label>
+    <div class="field"><input id="tons" inputmode="numeric" value="1,000"><span class="u">톤</span></div>
+  </div>
+  <div class="row">
+    <label for="year">수입 연도<small>무상할당 계수와 기본값 가산이 달라집니다</small></label>
+    <div class="field">
+      <select id="year"></select>
+    </div>
+  </div>
+  <div class="row">
+    <label for="price">인증서 가격<small id="priceNote">2026년 3분기 공식가 €82.32</small></label>
+    <div class="field"><input id="price" inputmode="decimal" value="82.32"><span class="u">€/t</span></div>
+  </div>
+  <p class="hint" id="priceHint">2026년 공식가는 분기별 EU ETS 경매 평균입니다 — 1분기 €75.36, 2분기 €75.28, 3분기 €82.32(10월 5일 공표), 4분기는 2027년 1월 4일 발표. 2027년 수입분부터 주간 평균으로 바뀝니다.</p>
+  <div class="row">
+    <label for="fx">환율<small>매매기준율, 참고용</small></label>
+    <div class="field"><input id="fx" inputmode="numeric" value="1,434"><span class="u">원/€</span></div>
+  </div>
+  <div class="row">
+    <label for="unitPrice">수출 단가 (선택)<small>톤당 FOB 가격. 넣으면 매출 대비 비중이 나옵니다</small></label>
+    <div class="field"><input id="unitPrice" inputmode="numeric" value=""><span class="u">€/t</span></div>
+  </div>
+
+  <details class="adv" id="advBox">
+    <summary>내 배출량으로 계산하기 (실측값)</summary>
+    <div class="row">
+      <label>계산 방식<small>기본값은 EU가 정한 값, 실측값은 사업장 데이터</small></label>
+      <div class="seg" role="group" aria-label="계산 방식">
+        <button type="button" class="btnSeg" data-mode="default" aria-pressed="true">EU 기본값</button>
+        <button type="button" class="btnSeg" data-mode="actual" aria-pressed="false">실측값</button>
+      </div>
+    </div>
+    <div class="row" id="actualRow" style="display:none">
+      <label for="actualE">내재배출량 (톤당)<small>직접배출과 해당 간접배출을 합친 총량</small></label>
+      <div class="field"><input id="actualE" inputmode="decimal" value=""><span class="u">tCO₂e/t</span></div>
+    </div>
+    <div class="row" id="shareRow" style="display:none">
+      <label for="share">제품 중 모재 비중<small>하류제품 계산용 (예: 철강 80%)</small></label>
+      <div class="field"><input id="share" inputmode="numeric" value="80"><span class="u">%</span></div>
+    </div>
+    <div class="row">
+      <label for="cscf">교차보정계수 (CSCF)<small>2026~2030년 1.0 적용</small></label>
+      <div class="field"><input id="cscf" inputmode="decimal" value="1.00"></div>
+    </div>
+    <p class="hint">실측값을 쓰면 기본값 가산(10·20·30%)은 붙지 않습니다. 다만 제3자 검증을 통과한 값만 신고에 쓸 수 있습니다.</p>
+  </details>
+  <p class="hint">입력값은 서버로 보내지 않고 이 브라우저 안에서만 계산됩니다.</p>
+</section>
+
+<section class="rcard" id="result" aria-live="polite">
+  <div class="rhead"><h2 style="margin:0">올해 예상 인증서 비용</h2><span class="tag" id="yearTag">2026</span></div>
+  <div class="big" id="costBig">—</div>
+  <small id="costSub">—</small>
+  <div class="shortfall" id="perTon">—</div>
+</section>
+
+<section class="rcard">
+  <h2>배출량에서 인증서까지</h2>
+  <div class="lines">
+    <div class="line"><span>내재배출량 <small id="eNote">(기본값 + 가산)</small></span><b id="emTotal">—</b></div>
+    <div class="line minus"><span>무상할당 조정 <small id="adjNote">(계수 × 벤치마크)</small></span><b id="adjTotal">—</b></div>
+    <div class="line total"><span>과세 대상 배출량</span><b id="netTotal">—</b></div>
+    <div class="line"><span>인증서 수</span><b id="certs">—</b></div>
+    <div class="line"><span>인증서 가격</span><b id="priceLine">—</b></div>
+    <div class="line total"><span>비용</span><b id="costLine">—</b></div>
+  </div>
+  <p class="note" id="calcNote">—</p>
+</section>
+
+<section class="rcard">
+  <h2>해마다 얼마로 뛰는가</h2>
+  <p class="sub" style="margin:0 0 8px">같은 물량·같은 배출량·같은 인증서 가격으로 놓고, 연도별 제도만 바꿔 계산했습니다.</p>
+  <table class="y" id="yearTable">
+    <thead><tr><th>연도</th><th>무상할당 계수</th><th>인증서</th><th>비용</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="note" id="tableNote">—</p>
+</section>
+
+<section class="rcard">
+  <h2>날짜가 두 개입니다</h2>
+  <ul class="tl">
+    <li><b>2026. 1. 1.</b>확정기간 개시. 2026년 수입분부터 인증서 의무가 생깁니다.</li>
+    <li><b>2027. 2. 1.</b>인증서 판매 개시(공동중앙플랫폼). 2026년 수입분도 이때부터 살 수 있습니다.</li>
+    <li><b>2027. 3. 31.</b>첫 분기 보유 점검. 그해 수입분 배출량의 50%를 들고 있어야 합니다.</li>
+    <li><b>2027. 9. 30.</b>첫 신고·제출. 대상은 2026년 수입분입니다.</li>
+    <li><b>2028. 1. 1.</b>하류제품 확대. 철강·알루미늄이 많이 들어간 417개 품목(2026년 12월 합의, 법 채택 절차 남음).</li>
+    <li><b>2028. 7. 1.</b>온라인 원격판매(소액 직구)까지 인증서 의무. 판매자가 냅니다.</li>
+    <li><b>2034. 1. 1.</b>무상할당 0%. 배출량 전부가 값을 갖습니다.</li>
+  </ul>
+</section>
+
+<section class="cta-box">
+  <h2>계산이 안 맞으면, 대개 경계가 문제입니다</h2>
+  <p class="sub" style="margin:0 0 2px">어디까지를 내 배출로 볼지(경계), 어떤 계수를 쓸지(활동자료)에서 금액이 갈립니다. 그 두 칸을 잡아 드리는 자료입니다.</p>
+  <a class="cta" href="https://gtaxplorer.gumroad.com/l/pcf-guide" target="_blank" rel="noopener">
+    <span class="ic">📘</span>
+    <span class="tx">PCF Practitioner's Guide + 실무 번들<small>$12.99 가이드 · $24 엑셀 산정시트·요청 메일·체크리스트 포함</small></span>
+  </a>
+  <a class="cta ghost" href="https://gtaxplorer.gumroad.com/l/korea-yearend-tax-30min" target="_blank" rel="noopener">
+    <span class="ic">🧾</span>
+    <span class="tx">영문 30분 연말정산 정리 (2026)<small>$6.90 · 해외 바이어·협력사에 한국 세무 구조를 설명할 때</small></span>
+  </a>
+  <a class="cta ghost" href="https://kmong.com/@제임스노트" target="_blank" rel="noopener">
+    <span class="ic">🤝</span>
+    <span class="tx">1:1 실무 대행·검토 (크몽)<small>품목 판정, 기본값 vs 실측 선택, 요청 메일 문안까지</small></span>
+  </a>
+  <a class="lnk" href="https://james-tax-note.tistory.com/34" target="_blank" rel="noopener">읽어 볼 글 — 「417개의 나사, 2028년 1월 유럽은 부품에도 탄소 청구서를 붙입니다」 →</a>
+</section>
+
+<p class="disc">
+  ※ 참고용 추정입니다. 2026년 12월 11일 기준 공개된 자료로 계산했습니다 — 집행규정 (EU) 2025/2621 및 이를 대체한 (EU) 2026/1740(기본값), (EU) 2025/2620(벤치마크), (EU) 2025/2083(연기·간소화), 지침 2003/87/EC 제10a조(1a)(무상할당 계수).
+  실제 신고 금액은 CBAM 레지스트리가 계산하며, 배출량 검증·원산지별 값·품목별 CN 코드에 따라 달라집니다. 이 계산기는 <b>EU 기본값의 총배출량(직접+간접)</b>을 쓰고, 전기·수입 전구물질의 별도 간접배출 계산과 제9조 탄소가격 공제는 다루지 않습니다.
+  법은 계속 바뀝니다. 계약·신고 전에 관보와 집행위 안내를 확인하세요. 제임스의 노트.
+</p>
+</div>
+
+<div class="dock">
+  <div class="in">
+    <div class="lab"><span id="dockLab">인증서 비용</span> <b id="dockCost">—</b></div>
+    <button type="button" id="dockBtn">결과 보기</button>
+  </div>
+</div>
+
+<script>
+/* ── 링크·기준값 ────────────────────────────────────────────── */
+const LINKS = {
+  guide: 'https://gtaxplorer.gumroad.com/l/pcf-guide',
+  hub:   'https://james-tax-note.tistory.com/pages/links'
+};
+
+/* 무상할당 계수 = EU가 그해 CBAM 품목에 남겨 주는 무상할당 비율.
+   지침 2003/87/EC 제10a조(1a). 2030년 이후 하락 폭이 큽니다. */
+const FACTOR = {2026:0.975,2027:0.950,2028:0.900,2029:0.775,2030:0.515,2031:0.390,2032:0.265,2033:0.140,2034:0};
+
+/* 기본값 가산: 시멘트·철강·알루미늄·수소는 10/20/30%, 비료는 매년 1% */
+const MARKUP = {
+  normal: {2026:0.10,2027:0.20},          // 2028년부터 0.30
+  fert:   {2026:0.01,2027:0.01}
+};
+function markupOf(sector, year){
+  if (sector === 'fert') return 0.01;
+  if (year <= 2026) return 0.10;
+  if (year === 2027) return 0.20;
+  return 0.30;
+}
+
+/* 품목 프리셋 — 기본값은 집행규정 (EU) 2025/2621 별표 I(한국 행), 2026/1740으로 대체된 값.
+   벤치마크는 (EU) 2025/2620 별표 포인트 5의 B열(기본값과 함께 쓰는 값). 단위 tCO2e/t. */
+const GOODS = [
+  {k:'cement_clinker', n:'시멘트 — 클링커(회색)', code:'2523 10 00 90', sector:'cement', base:0.920, route:'A', bm:0.666, safe:true},
+  {k:'cement_pc',      n:'시멘트 — 포틀랜드(회색)', code:'2523 29 00',   sector:'cement', base:0.940, route:'—', bm:0.666, safe:true},
+  {k:'steel_billet',   n:'철강 — 반제품(빌릿·블룸)', code:'7207 11 14',   sector:'steel',  base:2.118, route:'C', bm:1.364, safe:true},
+  {k:'steel_flat',     n:'철강 — 열연·냉연 평판',    code:'7208',         sector:'steel',  base:2.118, route:'C', bm:1.370, safe:true},
+  {k:'steel_coated',   n:'철강 — 도금·코팅 평판',    code:'7210',         sector:'steel',  base:2.144, route:'C', bm:1.491, safe:true},
+  {k:'alu_ext',        n:'알루미늄 — 압출재·봉(한국)', code:'7604 29 90',  sector:'alu',   base:1.500, route:'L', bm:0.152, safe:true},
+  {k:'alu_second',     n:'알루미늄 — 재생 괴(한국)',  code:'7601',         sector:'alu',    base:0.360, route:'L', bm:0.091, safe:true},
+  {k:'alu_primary',    n:'알루미늄 — 1차 괴(제3국 값)', code:'7601',       sector:'alu',    base:2.203, route:'K', bm:1.423, safe:true},
+  {k:'fert_urea',      n:'비료 — 요소',              code:'3102 10 19',   sector:'fert',   base:1.540, route:'—', bm:0.902, safe:true},
+  {k:'fert_an',        n:'비료 — 질산암모늄',        code:'3102 30 90',   sector:'fert',   base:2.220, route:'—', bm:0.767, safe:true},
+  {k:'ammonia',        n:'비료 — 무수 암모니아(제3국 값)', code:'2814 10 00', sector:'fert', base:3.130, route:'—', bm:1.522, safe:false},
+  {k:'hydrogen',       n:'수소',                     code:'2804 10 00',   sector:'hydrogen', base:14.030, route:'—', bm:5.089, safe:true},
+  {k:'down_steel',     n:'하류제품 — 철강 가공품(2028~)', code:'417개 품목', sector:'steel', base:2.118, route:'C', bm:1.370, safe:true, downstream:true},
+  {k:'down_alu',       n:'하류제품 — 알루미늄 가공품(2028~)', code:'417개 품목', sector:'alu', base:1.500, route:'L', bm:0.152, safe:true, downstream:true}
+];
+
+const $ = (id) => document.getElementById(id);
+const state = { k:'steel_flat', tons:1000, year:2026, price:82.32, fx:1434, unitPrice:0,
+                mode:'default', actualE:0, share:80, cscf:1 };
+
+/* ── 숫자 도우미 ─────────────────────────────────────────── */
+function parseNum(str){
+  const v = String(str).replace(/[^\d.]/g,'');
+  if (v === '' || v === '.') return NaN;
+  return parseFloat(v);
+}
+function comma(n){ return Math.round(n).toLocaleString('ko-KR'); }
+function won(n){
+  const v = Math.round(n);
+  if (!isFinite(v)) return '—';
+  if (v === 0) return '0원';
+  const eok = Math.floor(Math.abs(v) / 1e8), man = Math.round((Math.abs(v) % 1e8) / 1e4);
+  const s = v < 0 ? '−' : '';
+  if (eok > 0 && man > 0) return s + eok + '억 ' + comma(man) + '만원';
+  if (eok > 0) return s + eok + '억원';
+  return s + comma(man) + '만원';
+}
+function t(n, d){ // 톤·tCO2e 표기
+  if (!isFinite(n)) return '—';
+  const v = Math.abs(n) >= 100 ? Math.round(n) : Math.round(n*10)/10;
+  return v.toLocaleString('ko-KR', {maximumFractionDigits:1});
+}
+function eur(n){
+  if (!isFinite(n)) return '—';
+  return '€' + n.toLocaleString('en-US', {maximumFractionDigits: Math.abs(n) >= 1000 ? 0 : 2});
+}
+
+/* ── 계산 ───────────────────────────────────────────────── */
+function good(){ return GOODS.find(g => g.k === state.k) || GOODS[0]; }
+function factorOf(year){ return year >= 2034 ? 0 : (FACTOR[year] ?? 0); }
+
+function computeYear(g, year){
+  const mark = state.mode === 'actual' ? 0 : markupOf(g.sector, year);
+  const baseE = state.mode === 'actual' && state.actualE > 0 ? state.actualE : g.base;
+  const eTotal = baseE * (1 + mark);                       // 톤당 내재배출량
+  const share = g.downstream ? Math.max(0, Math.min(1, state.share / 100)) : 1;
+  const eEff = eTotal * share;                             // 하류제품: 모재만
+  const f = factorOf(year);
+  const adj = f * state.cscf * g.bm * share;               // 톤당 조정
+  const net = Math.max(0, eEff - adj);                     // 톤당 과세 대상
+  const certs = net * state.tons;
+  const costEur = certs * state.price;
+  return {mark, baseE, eTotal, eEff, f, adj, net, certs, costEur, costKrw: costEur * state.fx, share};
+}
+
+function render(){
+  const g = good();
+  const c = computeYear(g, state.year);
+
+  /* 경고 */
+  const notes = [];
+  if (!(state.tons > 0)) notes.push('수출 물량을 넣으면 결과가 나옵니다.');
+  if (g.downstream && state.year < 2028) notes.push('하류제품은 2028년 1월부터입니다. 지금은 참고값으로만 보세요.');
+  if (state.mode === 'actual' && !(state.actualE > 0)) notes.push('실측값을 넣지 않아 EU 기본값으로 계산했습니다.');
+  if (state.price > 150) notes.push('인증서 가격이 €150을 넘습니다. 2030년 이후 전망치로 계산하는 경우가 아니라면 값을 확인하세요.');
+  if (!g.safe) notes.push('이 품목은 한국 행 값이 비어 있어 제3국 기본값을 썼습니다. 원산지·생산경로에 따라 달라집니다.');
+  $('alert').innerHTML = notes.join('<br>');
+  $('alert').classList.toggle('show', notes.length > 0);
+
+  /* 헤드라인 */
+  $('priceNote').textContent = state.year === 2026
+    ? '2026년 3분기 공식가 €82.32'
+    : state.year + '년 — 주간 평균, 아래 값은 가정';
+  $('yearTag').textContent = String(state.year);
+  $('costBig').innerHTML = won(c.costKrw) + ' <small>추정</small>';
+  $('costSub').textContent = eur(c.costEur) + ' · 인증서 ' + t(c.certs) + '장 · ' + comma(state.tons) + '톤 기준';
+  const perTonKrw = state.tons > 0 ? c.costKrw / state.tons : 0;
+  const perTonEur = state.tons > 0 ? c.costEur / state.tons : 0;
+  const shareTxt = state.unitPrice > 0
+    ? ' 수출 단가의 <b>' + (perTonEur / state.unitPrice * 100).toFixed(2) + '%</b>.'
+    : '';
+  $('perTon').className = 'shortfall' + (c.net <= 0 ? ' ok' : '');
+  $('perTon').innerHTML = c.net <= 0 && state.tons > 0
+    ? '톤당 부담 0원 — 이 조건에서는 무상할당 조정이 배출량을 덮습니다.'
+    : '톤당 <b>' + eur(perTonEur) + '</b> (약 ' + won(perTonKrw) + ').' + shareTxt;
+
+  /* ① 내역 */
+  $('eNote').textContent = state.mode === 'actual' && state.actualE > 0
+    ? '(실측 ' + c.baseE.toFixed(3) + ' · 가산 없음)'
+    : '(기본값 ' + g.base.toFixed(3) + ' + ' + Math.round(c.mark*100) + '% 가산)';
+  $('emTotal').textContent = t(c.eEff * state.tons) + ' tCO₂e';
+  $('adjNote').textContent = '(계수 ' + c.f.toFixed(3) + ' × 벤치마크 ' + g.bm.toFixed(3) + (state.cscf !== 1 ? ' × CSCF ' + state.cscf : '') + ')';
+  $('adjTotal').textContent = '−' + t(c.adj * state.tons);
+  $('netTotal').textContent = t(c.certs) + ' tCO₂e';
+  $('certs').textContent = t(c.certs) + '장';
+  $('priceLine').textContent = eur(state.price) + ' × ' + comma(state.fx) + '원';
+  $('costLine').textContent = won(c.costKrw);
+
+  $('calcNote').innerHTML = '톤당 ' + t(c.eEff) + ' tCO₂e에서 무상할당 조정 ' + t(c.adj)
+    + '를 빼고 ' + t(c.net) + ' tCO₂e에 값을 매겼습니다. '
+    + (state.mode === 'actual'
+        ? '실측값을 쓰면 <b>제3자 검증</b>이 붙습니다. 검증되지 않은 값은 기본값으로 되돌아갑니다.'
+        : 'EU 기본값은 <b>실측값을 못 내는 수입자</b>가 쓰는 값이라, 해마다 가산이 붙어 실제보다 불리해집니다.')
+    + ' 인증서는 연 단위로 정산되고 소수점 처리는 레지스트리가 합니다.';
+
+  /* ② 연도표 */
+  const rows = [];
+  for (let y = 2026; y <= 2034; y++) {
+    const cy = computeYear(g, y);
+    rows.push('<tr' + (y === state.year ? ' class="now"' : '') + '><td>' + y + (y === 2034 ? '~' : '') + '</td><td>'
+      + (cy.f * 100).toFixed(1) + '%</td><td>' + t(cy.certs) + '장</td><td>' + won(cy.costKrw) + '</td></tr>');
+  }
+  $('yearTable').querySelector('tbody').innerHTML = rows.join('');
+  $('tableNote').innerHTML = '무상할당 계수는 ' + (state.mode === 'actual' ? '실측 배출량에 그대로' : '기본값에 붙는 가산과 함께')
+    + ' 작동합니다. 2029→2030년에 계수가 77.5%에서 51.5%로 떨어지는 구간이 가장 가파르고, 2034년에는 조정이 0이 됩니다. '
+    + '인증서 가격은 지금 값을 그대로 썼습니다(미래 가격은 아무도 모릅니다).';
+
+  /* 도크 */
+  $('dockCost').textContent = won(c.costKrw);
+  $('dockLab').textContent = '인증서 비용 · ' + state.year;
+
+  /* 정확한 원 단위 */
+  $('costLine').title = comma(c.costKrw) + '원';
+  $('costBig').title = comma(c.costKrw) + '원';
+}
+
+/* ── 프리셋·연도 채우기 ─────────────────────────────────── */
+(function initSelects(){
+  const sel = $('preset');
+  GOODS.forEach(g => {
+    const o = document.createElement('option');
+    o.value = g.k; o.textContent = g.n + ' (' + g.code + ')';
+    sel.appendChild(o);
+  });
+  sel.value = state.k;
+  const ys = $('year');
+  for (let y = 2026; y <= 2034; y++) {
+    const o = document.createElement('option');
+    o.value = String(y); o.textContent = y + '년 수입분';
+    ys.appendChild(o);
+  }
+  ys.value = String(state.year);
+})();
+
+function syncPresetUI(){
+  const g = good();
+  $('presetCode').textContent = 'CN ' + g.code + ' · 생산경로 ' + g.route
+    + ' · 기준 배출량 ' + g.base.toFixed(3) + ' tCO₂e/t'
+    + (g.downstream ? ' (모재 ' + (g.sector === 'steel' ? '철강 평판' : '알루미늄 압출재') + ' 기준)' : '');
+  $('shareRow').style.display = g.downstream ? '' : 'none';
+  $('presetNote').textContent = g.downstream ? '2028년 1월부터 적용되는 품목' : 'EU CBAM 대상 6개 품목군';
+}
+
+/* ── 입력 연결 ──────────────────────────────────────────── */
+$('preset').addEventListener('change', e => { state.k = e.target.value; syncPresetUI(); render(); });
+$('year').addEventListener('change', e => { state.year = parseInt(e.target.value, 10); render(); });
+
+function bindNum(id, key, opt){
+  const el = $(id);
+  el.addEventListener('input', () => {
+    const n = parseNum(el.value);
+    state[key] = isNaN(n) ? 0 : Math.max(opt && opt.min !== undefined ? opt.min : 0, n);
+    if (opt && opt.max !== undefined) state[key] = Math.min(opt.max, state[key]);
+    render();
+  });
+  el.addEventListener('blur', () => {
+    const n = parseNum(el.value);
+    if (isNaN(n)) { el.value = ''; return; }
+    el.value = (opt && opt.decimal) ? String(n) : comma(n);
+    render();
+  });
+}
+bindNum('tons','tons');
+bindNum('fx','fx');
+bindNum('cscf','cscf',{decimal:true, min:0, max:2});
+bindNum('price','price',{decimal:true});
+bindNum('unitPrice','unitPrice',{decimal:true});
+bindNum('actualE','actualE',{decimal:true});
+bindNum('share','share',{min:0, max:100});
+
+document.querySelectorAll('.btnSeg').forEach(b => {
+  b.addEventListener('click', () => {
+    state.mode = b.dataset.mode;
+    document.querySelectorAll('.btnSeg').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $('actualRow').style.display = state.mode === 'actual' ? '' : 'none';
+    if (state.mode === 'actual' && !(state.actualE > 0)) {
+      state.actualE = good().base;
+      $('actualE').value = good().base.toFixed(3);
+    }
+    render();
+  });
+});
+
+$('dockBtn').addEventListener('click', () => {
+  $('result').scrollIntoView({behavior:'smooth', block:'center'});
+});
+
+syncPresetUI();
+render();
+</script>
+</body>
+</html>
