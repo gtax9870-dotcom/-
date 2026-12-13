@@ -4,6 +4,11 @@ All notable changes to this repository. The calculators are dated by the law the
 
 ## [Unreleased]
 
+- **Open Core #2 — `aiextract/`**: a stdlib-only parser and validator for 송품장 (commercial invoice) and 고지서 (bill) text and PDFs, with a CLI, a JSON record schema and an MCP server (`python3 -m aiextract serve`). Twenty-eight validation codes covering units, HS/CN code format, emission-factor range, weight/quantity ratio, line and total arithmetic, dates and the Korean business-number checksum. Constants are parsed out of `cbam.html`, so the two cannot drift silently.
+- `extract.html` (`/extract`): the same parser in the browser — paste a document, get the fields, the findings and the CBAM certificate cost; nothing leaves the page.
+- `aiextract/pdftext.py`: a PDF text extractor that needs no dependencies (FlateDecode, ASCII85, ToUnicode CMaps, 1- and 2-byte font codes); reads the Korean sample PDF in `examples/ai-extract/`.
+- `examples/ai-extract/`: four sample documents (one clean invoice, one broken invoice, two bills) and one Korean PDF.
+- `tools/sync_catalog.py`, `tools/verify_page_js.py`; the suite is now 52 tests.
 - README: badges, demo screenshots and a short table of contents; contribution rules moved to `CONTRIBUTING.md`.
 - CI: the test suite now runs on every push and pull request (Python 3.10–3.12).
 

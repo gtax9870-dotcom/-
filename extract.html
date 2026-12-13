@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>송품장·고지서 자동 추출·검증 (프로토타입) — 단위·HS코드·배출계수 이상치 찾기 | 제임스의 노트</title>
+<meta name="description" content="송품장·고지서 텍스트에서 품목·수량·HS코드·배출계수를 자동으로 읽고, 단위(kg↔t)·품목코드·탄소배출계수·합계가 어긋난 곳을 표시합니다. 브라우저 안에서만 계산하고 아무것도 전송하지 않는 오픈코어 프로토타입. CBAM 인증서 비용까지 같은 계수로 계산합니다.">
+<meta name="theme-color" content="#0f766e">
+<meta property="og:title" content="송품장 자동 추출·검증 — 단위·HS코드·배출계수 이상치">
+<meta property="og:description" content="수출 서류를 붙여넣으면 품목·수량·배출계수를 읽고, kg↔t 혼동·HS코드 형식·계수 범위 이탈을 잡아냅니다. 무료, 서버 전송 없음.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M22 44V26h8v18zm12 0V20h8v24z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--tx:#1a2233;--sub:#6b7488;--pri:#0f766e;--pri2:#e2f5f2;--pri3:#0b5d56;--ok:#16b364;--no:#f04438;--warn:#b45309;--warnbg:#fff7e6;--line:#e6eaf3;--sh:0 4px 18px rgba(20,60,60,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101619;--card:#182026;--tx:#eceef4;--sub:#9aa8b2;--pri:#3fd0c0;--pri2:#153733;--pri3:#2bb8a9;--ok:#3ddc84;--no:#ff6b6b;--warn:#ffc46b;--warnbg:#2a2416;--line:#243038;--sh:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+#app{max-width:520px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+h1{font-size:22px;line-height:1.3;margin:2px 0 6px;letter-spacing:-.02em}
+h2{font-size:15px;margin:0 0 10px;letter-spacing:-.01em}
+p{margin:0 0 8px}
+small,.sub{color:var(--sub);font-size:12.5px;font-weight:400}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.hero{padding:20px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#0f766e,#0ea5a4);box-shadow:0 10px 24px rgba(15,118,110,.28);margin-bottom:14px}
+.hero .eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.88}
+.hero h1{color:#fff}
+.hero p{color:rgba(255,255,255,.92);font-size:13px;margin:0}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.badges span{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.18)}
+.tools{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}
+.tools a{flex:1 1 21%;text-align:center;padding:9px 6px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--sub);text-decoration:none;font-size:11.5px;font-weight:700;box-shadow:var(--sh);letter-spacing:-.02em;white-space:nowrap}
+.tools a[aria-current="page"]{background:var(--pri);border-color:var(--pri);color:#fff}
+textarea{width:100%;min-height:190px;border:1.5px solid var(--line);border-radius:13px;background:var(--bg);color:inherit;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.5;padding:11px;resize:vertical;outline:none}
+textarea:focus{border-color:var(--pri)}
+.samples{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.samples button{padding:8px 11px;border-radius:11px;background:var(--bg);border:1.5px solid var(--line);font-size:12px;font-weight:700;color:var(--sub)}
+.samples button:hover{border-color:var(--pri);color:var(--pri)}
+.cta{display:flex;align-items:center;gap:10px;width:100%;padding:15px;border-radius:14px;background:var(--pri);color:#fff;font-weight:800;font-size:15px;text-decoration:none;margin-top:10px;border:0;box-shadow:0 6px 16px rgba(15,118,110,.22);cursor:pointer;font-family:inherit;text-align:left}
+.cta .ic{flex:none;font-size:19px}
+.cta .tx{flex:1;min-width:0}
+.cta .tx small{display:block;color:rgba(255,255,255,.85);font-size:11.5px;font-weight:600;margin-top:1px}
+.cta.ghost{background:var(--pri2);color:var(--pri3);box-shadow:none}
+.cta.ghost .tx small{color:var(--sub)}
+.file{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--sub)}
+.file input{font-size:11.5px;max-width:100%}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row label{flex:1;min-width:0;font-size:13.5px;font-weight:600}
+.field{flex:0 0 40%;max-width:170px;display:flex;align-items:center;gap:4px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:7px 9px;justify-content:flex-end}
+.field input{width:100%;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:14px;text-align:right;padding:0;outline:none}
+.field .u{flex:none;font-size:11.5px;color:var(--sub);font-weight:700}
+.rcard{padding:18px 16px;border-radius:18px;margin-bottom:12px;background:var(--card);box-shadow:var(--sh)}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+.tag{flex:none;font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--pri2);color:var(--pri)}
+.big{font-size:27px;font-weight:900;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.big small{font-size:14px;font-weight:800;color:var(--sub);letter-spacing:0}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.line:first-child{border-top:0}
+.line span:first-child{color:var(--sub);font-weight:600;min-width:0}
+.line b{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.line.total b{color:var(--pri);font-size:15px}
+.line.minus b{color:var(--ok)}
+.note{margin:10px 0 0;padding:11px 13px;border-radius:13px;background:var(--bg);font-size:12.5px;color:var(--sub);line-height:1.55}
+.note b{color:var(--tx)}
+.findings{list-style:none;margin:6px 0 0;padding:0}
+.findings li{padding:9px 11px 9px 12px;border-radius:11px;margin-bottom:6px;font-size:12.5px;line-height:1.5;background:var(--bg);border-left:4px solid var(--sub)}
+.findings li b{display:block;font-size:12px;letter-spacing:.01em;margin-bottom:1px}
+.findings li.error{background:color-mix(in srgb,var(--no) 9%,var(--card));border-left-color:var(--no)}
+.findings li.error b{color:var(--no)}
+.findings li.warn{background:var(--warnbg);border-left-color:var(--warn)}
+.findings li.warn b{color:var(--warn)}
+.findings li.info{border-left-color:var(--pri)}
+.findings li.info b{color:var(--pri)}
+.findings li small{display:block;color:var(--sub);font-size:11px;margin-top:2px}
+table.y{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+table.y th,table.y td{padding:7px 3px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+table.y th:first-child,table.y td:first-child{text-align:left;font-weight:700;white-space:normal}
+table.y thead th{border-top:0;color:var(--sub);font-weight:700;font-size:11px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+details.json{margin-top:10px}
+details.json summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--sub);list-style:none;padding:6px 0}
+details.json summary::-webkit-details-marker{display:none}
+details.json pre{margin:6px 0 0;padding:11px;border-radius:12px;background:var(--bg);font-size:11px;line-height:1.5;overflow:auto;max-height:320px}
+.copy{font-size:11.5px;font-weight:700;padding:7px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--sub);cursor:pointer;font-family:inherit}
+.cta-box{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--sh);margin-bottom:12px}
+.lnk{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--sub);text-decoration:underline;text-underline-offset:2px}
+.disc{font-size:11.5px;color:var(--sub);line-height:1.6;padding:0 4px 8px}
+ol.check{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--sub);line-height:1.65}
+ol.check b{color:var(--tx)}
+.hidden{display:none}
+@media (max-width:359px){.big{font-size:23px}.row{flex-wrap:wrap}.field{flex:1 1 auto;max-width:none;margin-left:auto}}
+</style>
+<!-- SEO: canonical, social card, structured data -->
+<link rel="canonical" href="https://james-tax-quiz-60.web.app/extract">
+<meta property="og:url" content="https://james-tax-quiz-60.web.app/extract">
+<meta property="og:image" content="https://james-tax-quiz-60.web.app/icon-512.png">
+<meta property="og:site_name" content="제임스의 노트">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="송품장 자동 추출·검증 (프로토타입)">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"송품장·고지서 자동 추출·검증","url":"https://james-tax-quiz-60.web.app/extract","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
+</head>
+<body>
+<div id="app">
+
+<header class="hero">
+  <div class="eyebrow">OPEN CORE · 프로토타입 v0.1</div>
+  <h1>송품장을 붙여넣으면,<br>검증까지 한 번에</h1>
+  <p>품목·수량·HS코드·배출계수를 읽고, 단위(kg↔t)와 코드·계수가 어긋난 곳을 표시합니다. 계산은 이 브라우저 안에서만 하고, 어디로도 보내지 않습니다.</p>
+  <div class="badges"><span>서버 전송 없음</span><span>규칙 기반 · 같은 입력 같은 결과</span><span>/cbam과 같은 계수</span></div>
+</header>
+
+<nav class="tools" aria-label="다른 계산기">
+  <a href="https://james-tax-quiz-60.web.app/calc">🏠 내 집</a>
+  <a href="https://james-tax-quiz-60.web.app/cbam">🌍 CBAM</a>
+  <a href="https://james-tax-quiz-60.web.app/year-end">🧾 연말정산</a>
+  <a href="https://james-tax-quiz-60.web.app/sub">📺 구독료</a>
+  <a href="https://james-tax-quiz-60.web.app/salary">💰 월급</a>
+  <a href="https://james-tax-quiz-60.web.app/rent">🏘️ 전세·월세</a>
+  <a href="https://james-tax-quiz-60.web.app/refund">💸 3.3%</a>
+  <a href="https://james-tax-quiz-60.web.app/flashcards">🃏 암기카드</a>
+</nav>
+
+<section class="card">
+  <h2>① 서류를 붙여넣기</h2>
+  <div class="samples">
+    <button type="button" data-sample="invoice">열연 송품장</button>
+    <button type="button" data-sample="alu">알루미늄 송품장 (오류 있음)</button>
+    <button type="button" data-sample="bill">전기요금 고지서</button>
+    <button type="button" data-sample="billbad">고지서 (단위 오류)</button>
+  </div>
+  <textarea id="doc" spellcheck="false" aria-label="송품장 또는 고지서 텍스트">송품장 (COMMERCIAL INVOICE)
+송품장 번호: EX-2026-1112
+발행일: 2026-11-20
+공급자: 대한스틸 주식회사
+사업자등록번호: 123-45-67891
+공급자 국가: KR
+수입자: Nordstahl GmbH
+수입자 국가: DE
+통화: EUR
+원재료 생산연도: 2026
+
+품명 | 규격 | HS코드 | 수량 | 단위 | 단가 | 금액 | 순중량(kg) | 배출계수(tCO2e/t)
+열연 코일 | 3.0×1250 | 7208 39 00 | 1,000 | 톤 | 620 | 620,000 | 1,000,000 | 2.118
+도금 코일 | 0.8×1000 | 7210 49 00 | 250 | 톤 | 705 | 176,250 | 250,000 | 2.300
+합계 | | | 1,250 | 톤 | | 796,250 | 1,250,000 |</textarea>
+  <label class="file">📎 텍스트 파일(.txt·.csv·.md) <input type="file" id="file" accept=".txt,.csv,.md,.json,text/plain"></label>
+  <p class="note" id="fileNote" style="display:none"></p>
+
+  <div class="row"><label>기준일 <small>날짜 검사에 씁니다</small></label>
+    <div class="field"><input id="asOf" value="2026-12-13"></div></div>
+  <div class="row"><label>인증서 가격 <small>€/t</small></label>
+    <div class="field"><input id="price" value="82.32"><span class="u">€</span></div></div>
+  <div class="row"><label>환율 <small>원/€</small></label>
+    <div class="field"><input id="fx" value="1434"><span class="u">원</span></div></div>
+  <div class="row"><label>배출계수 <small>문서에 실측값이 있으면 그것을 씁니다</small></label>
+    <div class="field"><input id="mode" value="실측 우선" readonly></div></div>
+
+  <button class="cta" type="button" id="run">
+    <span class="ic">🔍</span>
+    <span class="tx">추출하고 검증하기<small>품목줄·합계·이상치를 한 번에 확인</small></span>
+  </button>
+</section>
+
+<section id="result" aria-live="polite"></section>
+
+<section class="card">
+  <h2>무엇을 검사하나</h2>
+  <ol class="check">
+    <li><b>단위</b> — kg과 톤을 1,000배 자리에서 맞춥니다. 수량·단가·중량이 서로 어긋나면 어느 칸 때문인지 짚습니다.</li>
+    <li><b>품목코드</b> — HS/CN 코드 자릿수(4·6·8·10)와 이 도구가 아는 CBAM 품목인지 확인합니다.</li>
+    <li><b>탄소배출계수</b> — 품목군별 통상 범위와 EU 기본값에서 얼마나 벗어났는지 봅니다. tCO2e/kg 표기는 톤 기준으로 바꿔 읽습니다.</li>
+    <li><b>합계·날짜·번호</b> — 줄 합계와 표의 합계, 발행일과 납기일, 사업자등록번호 검증 숫자를 봅니다.</li>
+  </ol>
+  <p class="note"><b>틀린 값을 고쳐 주지는 않습니다.</b> 이 도구는 읽고 표시할 뿐이고, 에러가 있으면 CBAM 비용을 계산하지 않습니다. 숫자를 추측해서 채우면 서류가 아니라 소설이 되기 때문입니다.</p>
+</section>
+
+<section class="cta-box">
+  <h2>같은 계수로 계산까지</h2>
+  <p class="sub">검증을 통과하면 품목별 인증서 수량과 비용을 /cbam과 같은 식으로 계산합니다. 무상할당 계수·기본값·벤치마크는 계산기 페이지 한 곳에서만 관리합니다.</p>
+  <a class="cta" href="https://james-tax-quiz-60.web.app/cbam"><span class="ic">🌍</span><span class="tx">EU CBAM 탄소비용 계산기<small>연도별 인증서 수·비용, 2026~2034</small></span></a>
+  <a class="cta ghost" href="https://github.com/gtax9870-dotcom/-" target="_blank" rel="noopener"><span class="ic">⚙️</span><span class="tx">오픈소스 코드 · CLI · MCP 서버<small>python3 -m aiextract serve — 에이전트가 부를 수 있는 도구 5개 (MIT)</small></span></a>
+  <a class="lnk" href="https://james-tax-note.tistory.com/34" target="_blank" rel="noopener">읽어 볼 글 — 「417개의 나사, 2028년 1월 유럽은 부품에도 탄소 청구서를 붙입니다」 →</a>
+</section>
+
+<p class="disc">
+  ※ 프로토타입입니다. 규칙 기반 파서라 표 머리글(품명·수량·단가·금액)이 있는 문서만 읽습니다. 스캔 이미지 PDF·암호화 PDF·자유 서식은 읽지 못하며, 못 읽은 칸은 비워 두고 지적에 남깁니다. PDF 원문 추출은 저장소의 CLI(<code>python3 -m aiextract analyze 문서.pdf</code>)에서 합니다. 세무·관세 신고의 근거 자료가 아니며, 신고 전 원본과 대조하세요. 제임스의 노트.
+</p>
+
+</div>
+
+<script id="catalog" type="application/json">{"goods":[{"k":"cement_clinker","n":"시멘트 — 클링커(회색)","code":"2523 10 00 90","sector":"cement","base":0.92,"bm":0.666},{"k":"cement_pc","n":"시멘트 — 포틀랜드(회색)","code":"2523 29 00","sector":"cement","base":0.94,"bm":0.666},{"k":"steel_billet","n":"철강 — 반제품(빌릿·블룸)","code":"7207 11 14","sector":"steel","base":2.118,"bm":1.364},{"k":"steel_flat","n":"철강 — 열연·냉연 평판","code":"7208","sector":"steel","base":2.118,"bm":1.37},{"k":"steel_coated","n":"철강 — 도금·코팅 평판","code":"7210","sector":"steel","base":2.144,"bm":1.491},{"k":"alu_ext","n":"알루미늄 — 압출재·봉(한국)","code":"7604 29 90","sector":"alu","base":1.5,"bm":0.152},{"k":"alu_second","n":"알루미늄 — 재생 괴(한국)","code":"7601","sector":"alu","base":0.36,"bm":0.091},{"k":"alu_primary","n":"알루미늄 — 1차 괴(제3국 값)","code":"7601","sector":"alu","base":2.203,"bm":1.423},{"k":"fert_urea","n":"비료 — 요소","code":"3102 10 19","sector":"fert","base":1.54,"bm":0.902},{"k":"fert_an","n":"비료 — 질산암모늄","code":"3102 30 90","sector":"fert","base":2.22,"bm":0.767},{"k":"ammonia","n":"비료 — 무수 암모니아(제3국 값)","code":"2814 10 00","sector":"fert","base":3.13,"bm":1.522},{"k":"hydrogen","n":"수소","code":"2804 10 00","sector":"hydrogen","base":14.03,"bm":5.089},{"k":"down_steel","n":"하류제품 — 철강 가공품(2028~)","code":"417개 품목","sector":"steel","base":2.118,"bm":1.37},{"k":"down_alu","n":"하류제품 — 알루미늄 가공품(2028~)","code":"417개 품목","sector":"alu","base":1.5,"bm":0.152}],"factor":{"2026":0.975,"2027":0.95,"2028":0.9,"2029":0.775,"2030":0.515,"2031":0.39,"2032":0.265,"2033":0.14,"2034":0.0},"ranges":{"cement":[0.3,2.5],"steel":[0.3,4.5],"alu":[0.05,6.0],"fert":[0.5,6.0],"hydrogen":[5.0,30.0]}}</script>
+
+<script>
+/* ── 페이지 상수 ─────────────────────────────────────────── */
+const CAT = JSON.parse(document.getElementById('catalog').textContent);
+const GOODS = CAT.goods || [];
+const FACTOR = CAT.factor || {};
+const RANGES = CAT.ranges || {};
+const SCHEMA = 'opencore.extract/1';
+
+const LABELS = {
+  '송품장 번호':'number','송품장번호':'number','인보이스 번호':'number','invoice no':'number','invoice number':'number','invoice no.':'number',
+  '고지서 번호':'number','청구서 번호':'number','문서번호':'number',
+  '발행일':'issued_at','발행일자':'issued_at','작성일':'issued_at','청구일':'issued_at','issue date':'issued_at','date':'issued_at',
+  '납기일':'due_at','납부기한':'due_at','납부 마감일':'due_at','due date':'due_at',
+  '공급자':'supplier','공급자명':'supplier','판매자':'supplier','수출자':'supplier','seller':'supplier','exporter':'supplier',
+  '수입자':'buyer','매입자':'buyer','구매자':'buyer','수입업체':'buyer','buyer':'buyer','consignee':'buyer',
+  '사업자등록번호':'business_no','사업자번호':'business_no','공급자 사업자등록번호':'business_no','business no':'business_no',
+  '통화':'currency','currency':'currency','결제통화':'currency',
+  '공급자 국가':'supplier_country','수출국':'supplier_country','origin':'supplier_country',
+  '수입자 국가':'buyer_country','도착국':'buyer_country','destination':'buyer_country',
+  '청구기간':'period','사용기간':'period','과금기간':'period',
+  '원재료 생산연도':'year','배출연도':'year','reporting year':'year',
+  '사용량':'usage','전력사용량':'usage','단가':'unit_rate','요금단가':'unit_rate',
+  '청구금액':'amount','청구요금':'amount','납부금액':'amount','합계금액':'amount','총액':'amount','total':'amount','amount due':'amount'
+};
+const UNITS = {t:['t','톤','ton','tons','tonne','tonnes','mt','metric ton'],kg:['kg','kg.','킬로그램','kilogram','kilograms'],
+  g:['g','그램'],kwh:['kwh','킬로와트시'],mwh:['mwh','메가와트시'],m3:['m3','㎥','세제곱미터'],ea:['ea','개','pcs','pc']};
+const TO_TONNE = {t:1,kg:0.001,g:0.000001};
+const UNIT_LABEL = {t:'톤',kg:'kg',g:'g',kwh:'kWh',mwh:'MWh',m3:'㎥',ea:'개'};
+const HEADERS = {description:['품명','품목','제품명','description','goods','item'],spec:['규격','spec','specification'],
+  hs_code:['hs','hs코드','hs code','cn코드','cn code','관세코드'],quantity:['수량','quantity','qty'],unit:['단위','unit','uom'],
+  unit_price:['단가','unit price','price'],amount:['금액','amount','value'],net_weight_kg:['순중량','중량','net weight','weight'],
+  emission_factor:['배출계수','emission factor','ef','tco2e/t']};
+const NUM_RE = /[-+]?\d[\d,]*(?:\.\d+)?/;
+
+/* ── 숫자·문자 도우미 ─────────────────────────────────────── */
+const round=(x,n)=>Math.round(x*10**n)/10**n;
+const fmtG=x=>{ if(!isFinite(x))return '—'; const s=(Math.round(x*1e6)/1e6).toString(); return s; };
+const grp=x=>Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const fixed=(x,n)=>x.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n});
+const signed=(x,n)=>(x>=0?'+':'')+x.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n});
+function numCell(s){ if(s==null)return null; const m=String(s).match(NUM_RE); if(!m)return null; const v=parseFloat(m[0].replace(/,/g,'')); return isNaN(v)?null:v; }
+function unitOf(tok){
+  if(!tok)return null;
+  let t=String(tok).trim().toLowerCase().replace(/\.$/,'');
+  if(!t)return null;
+  for(const [canon,aliases] of Object.entries(UNITS)) if(aliases.map(a=>a.toLowerCase()).includes(t)) return canon;
+  if(t.includes('/')) return unitOf(t.split('/').pop());
+  return null;
+}
+function isoDate(v){
+  if(!v)return null;
+  let m=String(v).match(/(20\d{2})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/);
+  if(m){const y=+m[1],mo=+m[2],d=+m[3]; if(mo>=1&&mo<=12&&d>=1&&d<=31) return `${m[1]}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`; return null;}
+  m=String(v).match(/(20\d{2})(\d{2})(\d{2})/);
+  return m?`${m[1]}-${m[2]}-${m[3]}`:null;
+}
+function clean(text){
+  return String(text||'').replace(/\r\n?/g,'\n').replace(/\u00a0/g,' ').replace(/\ufeff/g,'')
+    .split('\n').map(l=>l.replace(/[ \t]+$/,'')).join('\n');
+}
+function splitCells(line){
+  if(line.includes('|')) return line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim());
+  if(line.includes('\t')) return line.split('\t').map(c=>c.trim());
+  return line.trim().split(/\s{2,}/).map(c=>c.trim()).filter(c=>c!=='');
+}
+function headerMap(cells){
+  const map={};
+  cells.forEach((cell,i)=>{ const low=cell.toLowerCase();
+    for(const [field,words] of Object.entries(HEADERS)){
+      if(words.some(w=>low.includes(w))){ if(!(field in map)) map[field]=i; break; }
+    }});
+  const core=['description','hs_code','quantity','amount','net_weight_kg'].filter(f=>f in map);
+  return (core.length>=2 && Object.keys(map).length>=3)?map:null;
+}
+function cell(cells,map,field){ const i=map[field]; if(i==null||i>=cells.length)return null; const v=(cells[i]||'').trim(); return v||null; }
+function bizOk(number){
+  const d=String(number||'').replace(/\D/g,''); if(d.length!==10) return false;
+  const w=[1,3,7,1,3,7,1,3,5]; let s=0;
+  for(let i=0;i<9;i++) s+=+d[i]*w[i];
+  s+=Math.floor(+d[8]*5/10);
+  return (10 - s%10)%10 === +d[9];
+}
+function codeDigits(code){ return String(code||'').replace(/\D/g,''); }
+function byCode(hs){
+  const digits=codeDigits(hs); if(!digits) return null;
+  let best=null,bestLen=0;
+  for(const g of GOODS){
+    const gd=codeDigits(g.code); if(!gd) continue;
+    if(digits.startsWith(gd) || gd.startsWith(digits.slice(0,gd.length))){
+      if(gd.length>bestLen){best=g;bestLen=gd.length;}
+    }
+  }
+  return best;
+}
+function factorOf(year){ return year>=2034?0:(FACTOR[String(year)] ?? FACTOR[year] ?? 0); }
+function markupOf(sector,year){ if(sector==='fert')return 0.01; if(year<=2026)return 0.10; if(year===2027)return 0.20; return 0.30; }
+
+/* ── 파서 (Python aiextract/parser.py와 같은 규칙) ────────── */
+function parseKV(text){
+  const out=[],src={};
+  text.split('\n').forEach((line,idx)=>{
+    if(line.includes('|')||line.includes('\t')) return;
+    const m=line.match(/^\s*([^:：]{1,24})\s*[:：]\s*(.+?)\s*$/);
+    if(!m)return;
+    const label=m[1].trim().toLowerCase();
+    let field=LABELS[label];
+    if(!field){ const head=label.split(/[(\[]/)[0].trim(); field=LABELS[head]; }
+    if(field && !(field in src)){ out.push([field,m[2].trim()]); src[field]=idx+1; }
+  });
+  return {kv:out,src};
+}
+function parseTable(text){
+  const lines=text.split('\n');
+  let map=null,header=[],rows=[];
+  for(let idx=0;idx<lines.length;idx++){
+    const cells=splitCells(lines[idx]);
+    if(!map){ if(cells.length>=3){ map=headerMap(cells); if(map) header=cells; } continue; }
+    if(!cells||cells.length<2) continue;
+    const joined=cells.join('').trim().toLowerCase();
+    if(/^(합계|총계|소계|total|subtotal)/.test(joined)){
+      const qty=numCell(cell(cells,map,'quantity')||'');
+      const unit=unitOf(cell(cells,map,'unit')||'');
+      return {rows,declared:{amount:numCell(cell(cells,map,'amount')||''),
+        quantity_t:(qty!=null&&unit in TO_TONNE)?round(qty*TO_TONNE[unit],6):null,
+        net_weight_kg:numCell(cell(cells,map,'net_weight_kg')||''),line:idx+1}};
+    }
+    const desc=cell(cells,map,'description')||'';
+    if(!desc) continue;
+    const row={no:rows.length+1,description:desc,hs_code:cell(cells,map,'hs_code'),spec:cell(cells,map,'spec')};
+    const qtyRaw=cell(cells,map,'quantity'); let unitRaw=cell(cells,map,'unit');
+    const qty=numCell(qtyRaw||'');
+    if(qty!=null && !unitRaw && qtyRaw){ const tail=String(qtyRaw).replace(NUM_RE,'').trim(); if(tail) unitRaw=tail; }
+    const unit=unitRaw?unitOf(unitRaw):null;
+    row.quantity=qty; row.unit=unit||(unitRaw?unitRaw.toLowerCase():null); row.unit_raw=unitRaw;
+    if(qty!=null && unit in TO_TONNE) row.quantity_t=round(qty*TO_TONNE[unit],6);
+    row.unit_price=numCell(cell(cells,map,'unit_price')||'');
+    row.amount=numCell(cell(cells,map,'amount')||'');
+    row.net_weight_kg=numCell(cell(cells,map,'net_weight_kg')||'');
+    const efRaw=cell(cells,map,'emission_factor');
+    row.emission_factor=efRaw?numCell(efRaw):null;
+    row.emission_factor_unit=null;
+    const efCol=map.emission_factor;
+    const hint=(efCol!=null&&efCol<header.length)?header[efCol]:'';
+    if(row.emission_factor!=null){
+      if(/\/\s*kg|kg당|kgco2/i.test(hint)) row.emission_factor_unit='per_kg';
+      else if(/tco2|\/\s*t\b|톤/i.test(hint)) row.emission_factor_unit='per_t';
+    }
+    if(efRaw){
+      const low=efRaw.toLowerCase().replace(/co₂e/g,'co2e');
+      if(/\/\s*kg|kg당|per\s*kg/.test(low)) row.emission_factor_unit='per_kg';
+      else if(/\/\s*t(?!co)/.test(low)||low.includes('tco2e/t')||low.includes('per t')) row.emission_factor_unit='per_t';
+    }
+    row.line=idx+1;
+    rows.push(row);
+  }
+  return {rows,declared:null};
+}
+function docType(text,lines){
+  const low=text.toLowerCase(); let inv=0,bill=0;
+  const words={invoice:['송품장','인보이스','commercial invoice','invoice','packing list','패킹리스트'],
+               bill:['고지서','청구서','요금','납기일','납부기한','사용량']};
+  for(const w of words.invoice){ if(low.includes(w)) inv += (w==='송품장'||w==='commercial invoice')?2:1; }
+  for(const w of words.bill){ if(low.includes(w)) bill += (w==='고지서'||w==='청구서')?2:1; }
+  if(lines.some(l=>l.hs_code)) inv+=2;
+  if(/사용량\s*[:：]|kwh|mwh/i.test(low)) bill+=2;
+  if(inv===0&&bill===0) return 'unknown';
+  return inv>=bill?'invoice':'bill';
+}
+function parseDoc(text,source){
+  text=clean(text);
+  const {kv,src}=parseKV(text);
+  const fields={}; kv.forEach(([k,v])=>{ fields[k]=v; });
+  const {rows,declared}=parseTable(text);
+  const doc={type:docType(text,rows),number:fields.number||null,
+    issued_at:fields.issued_at?isoDate(fields.issued_at):null,
+    due_at:fields.due_at?isoDate(fields.due_at):null,
+    currency:null,supplier:null,buyer:null,business_no:null,period:null,year:null};
+  if(fields.currency){
+    const cur=fields.currency.trim().toUpperCase();
+    doc.currency=({'유로':'EUR','달러':'USD','원':'KRW','위안':'CNY'})[cur]||cur.slice(0,3);
+  }
+  if(fields.supplier) doc.supplier=fields.supplier.replace(/\s{2,}/g,' ').trim();
+  if(fields.buyer) doc.buyer=fields.buyer.replace(/\s{2,}/g,' ').trim();
+  if(fields.business_no){ doc.business_no=fields.business_no.trim(); doc.business_no_valid=bizOk(fields.business_no); }
+  if(fields.period){
+    const parts=[...fields.period.matchAll(/20\d{2}\s*[-./년]\s*\d{1,2}\s*[-./월]\s*\d{1,2}/g)].map(m=>m[0]);
+    const dates=parts.map(isoDate).filter(Boolean);
+    doc.period={start:dates[0]||null,end:dates.length>1?dates[1]:null};
+  }
+  if(fields.year){ const y=numCell(fields.year); doc.year=(y&&y>=2000&&y<=2100)?Math.trunc(y):null; }
+  doc.supplier_country=fields.supplier_country||null;
+  doc.buyer_country=fields.buyer_country||null;
+
+  const lines=rows.map(r=>{
+    const g=byCode(r.hs_code||'');
+    return Object.assign(r,{goods_key:g?g.k:null,goods_name:g?g.n:null,sector:g?g.sector:null,default_ef:g?g.base:null});
+  });
+
+  const totals={quantity_t:0,amount:0,net_weight_kg:0,emissions_tco2e:0,lines:lines.length};
+  for(const r of lines){
+    if(r.quantity_t) totals.quantity_t=round(totals.quantity_t+r.quantity_t,6);
+    if(r.amount) totals.amount=round(totals.amount+r.amount,2);
+    if(r.net_weight_kg) totals.net_weight_kg=round(totals.net_weight_kg+r.net_weight_kg,3);
+    if(r.emission_factor!=null && r.quantity_t){
+      const efT=r.emission_factor_unit==='per_kg'?r.emission_factor*1000:r.emission_factor;
+      totals.emissions_tco2e=round(totals.emissions_tco2e+efT*r.quantity_t,3);
+    }
+  }
+  if(!lines.length && doc.type==='bill'){
+    totals.usage=numCell(fields.usage||'')||null;
+    totals.unit=unitOf(String(fields.usage||'').replace(NUM_RE,''));
+    totals.unit_rate=numCell(fields.unit_rate||'');
+    totals.unit_rate_unit=String(fields.unit_rate||'').replace(NUM_RE,'').trim()||null;
+    totals.amount=numCell(fields.amount||'')||0;
+    totals.lines=0;
+  }
+  if(declared) totals.declared=declared;
+
+  return {schema:SCHEMA,source:{kind:source||'text',chars:text.length,sha256_16:null},
+    document:doc,lines,totals,provenance:src,findings:[]};
+}
+
+/* ── 검증 (Python aiextract/validate.py와 같은 규칙) ─────── */
+function finding(code,severity,message,field,line,evidence){
+  return {code,severity,message,field:field||'',line:line??null,evidence:evidence||{}};
+}
+function validateDoc(rec,asOf){
+  const out=[],doc=rec.document||{},lines=rec.lines||[],totals=rec.totals||{};
+  const today=new Date(asOf+'T00:00:00Z');
+  const day=x=>new Date(x+'T00:00:00Z');
+  if(doc.type==='unknown') out.push(finding('DOC_TYPE_UNKNOWN','warn','송품장인지 고지서인지 판별하지 못했습니다. 표와 라벨을 확인하세요.','type'));
+  if(!doc.number) out.push(finding('DOC_NUMBER_MISSING','warn','문서번호가 없습니다. 같은 문서를 두 번 올렸는지 확인할 수 없습니다.','number'));
+  if(!doc.issued_at) out.push(finding('DOC_DATE_MISSING','warn','발행일을 읽지 못했습니다.','issued_at'));
+  else{
+    const d=day(doc.issued_at);
+    if(d>today) out.push(finding('DOC_DATE_FUTURE','warn',`발행일 ${doc.issued_at}이(가) 오늘(${asOf})보다 뒤입니다. 연도를 확인하세요.`,'issued_at',null,{issued_at:doc.issued_at,as_of:asOf}));
+    else if((today-d)/86400000>365) out.push(finding('DOC_DATE_STALE','info',`발행일이 ${doc.issued_at}로 1년 넘게 지났습니다. 신고 대상 기간의 문서인지 확인하세요.`,'issued_at'));
+  }
+  if(doc.due_at&&doc.issued_at&&day(doc.due_at)<day(doc.issued_at))
+    out.push(finding('DOC_DUE_BEFORE_ISSUE','error',`납기일 ${doc.due_at}이(가) 발행일 ${doc.issued_at}보다 앞섭니다.`,'due_at'));
+  if(doc.business_no&&!doc.business_no_valid)
+    out.push(finding('BIZNO_INVALID','warn',`사업자등록번호 ${doc.business_no}의 검증 숫자가 맞지 않습니다(오타 가능).`,'business_no',null,{business_no:doc.business_no}));
+  if(doc.currency&&!/^[A-Z]{3}$/.test(doc.currency))
+    out.push(finding('CURRENCY_UNKNOWN','warn',`통화 '${doc.currency}'를 ISO 3자리 코드로 읽지 못했습니다.`,'currency'));
+  if(doc.type==='invoice'&&!lines.length)
+    out.push(finding('NO_LINES','error','품목 줄을 하나도 읽지 못했습니다. 표 머리글(품명·수량·단가·금액)을 확인하세요.','lines'));
+
+  for(const ln of lines){
+    const n=ln.line,hs=String(ln.hs_code||''),digits=codeDigits(hs);
+    if(!hs) out.push(finding('HS_MISSING','warn','HS/CN 코드 칸이 비어 있습니다.','hs_code',n));
+    else if(![4,6,8,10].includes(digits.length))
+      out.push(finding('HS_FORMAT','error',`HS 코드 '${hs}'가 ${digits.length}자리입니다. 4·6·8·10자리여야 합니다.`,'hs_code',n,{hs_code:hs,digits:digits.length}));
+    else if(!byCode(hs))
+      out.push(finding('HS_NOT_CBAM','warn',`'${hs}'는 이 도구의 CBAM 품목표에 없습니다. 품목 판정을 확인하세요.`,'hs_code',n,{hs_code:hs}));
+
+    const qty=ln.quantity,unit=ln.unit;
+    if(qty==null) out.push(finding('QTY_MISSING','error','수량을 읽지 못했습니다.','quantity',n));
+    else if(qty<=0) out.push(finding('QTY_NONPOSITIVE','error',`수량이 ${fmtG(qty)}입니다. 0 이하인 줄은 산정에서 빼야 합니다.`,'quantity',n));
+    if(!unit) out.push(finding('UNIT_MISSING','warn','단위 칸이 비어 있습니다(t·kg 등).','unit',n));
+    else if(!(unit in UNIT_LABEL)) out.push(finding('UNIT_UNKNOWN','warn',`단위 '${ln.unit_raw||unit}'를 해석하지 못했습니다.`,'unit',n));
+    else if(unit==='kg') out.push(finding('UNIT_KG_CONVERTED','info',`${fmtG(qty)} kg을 ${fmtG(ln.quantity_t||0)} 톤으로 환산했습니다.`,'unit',n,{kg:qty,t:ln.quantity_t}));
+
+    const price=ln.unit_price,amount=ln.amount;
+    if(price!=null&&amount!=null&&qty){
+      const calc=price*qty;
+      if(Math.abs(calc-amount)>Math.max(1,Math.abs(amount)*0.005)){
+        const ratio=calc?amount/calc:0; let hint='';
+        if(ratio&&(Math.abs(ratio-1000)<1||Math.abs(ratio-0.001)<1e-9)) hint=' 단가와 수량의 단위가 1,000배 어긋난 것으로 보입니다(kg↔t).';
+        out.push(finding('AMOUNT_MISMATCH','error',`${fmtG(qty)} × ${fmtG(price)} = ${fixed(calc,2)}인데 금액이 ${fixed(amount,2)}입니다.${hint}`,'amount',n,
+          {quantity:qty,unit_price:price,computed:round(calc,3),stated:amount,ratio:round(ratio,6)}));
+      }
+    }
+    const w=ln.net_weight_kg,q=ln.quantity_t;
+    if(w&&q){ const ratio=w/q;
+      if(!(ratio>=900&&ratio<=1100))
+        out.push(finding('WEIGHT_RATIO','warn',`순중량 ${fmtG(w)} kg ÷ 수량 ${fmtG(q)} 톤 = ${grp(ratio)} kg/t입니다. 1톤은 1,000 kg이니 수량·중량 중 하나가 어긋났습니다.`,'net_weight_kg',n,
+          {net_weight_kg:w,quantity_t:q,kg_per_t:round(ratio,3)}));
+    }
+    const ef=ln.emission_factor;
+    if(ef!=null){
+      const efUnit=ln.emission_factor_unit;
+      const efT=efUnit==='per_kg'?ef*1000:ef;
+      if(efUnit==='per_kg')
+        out.push(finding('EF_UNIT_PER_KG','warn',`배출계수 ${fmtG(ef)} tCO2e/kg을 톤 기준 ${fmtG(efT)} tCO2e/t로 바꿔 읽었습니다. 톤당 값이 맞는지 확인하세요.`,'emission_factor',n,{stated:ef,per_tonne:efT}));
+      const rng=RANGES[ln.sector];
+      if(rng&&!(efT>=rng[0]&&efT<=rng[1]))
+        out.push(finding('EF_RANGE','error',`배출계수 ${fmtG(efT)} tCO2e/t가 ${ln.sector} 통상 범위 (${rng[0]}~${rng[1]})를 벗어납니다. 단위(kg↔t)나 소수점을 확인하세요.`,'emission_factor',n,
+          {per_tonne:efT,range:rng,sector:ln.sector}));
+      const base=ln.default_ef;
+      if(base){ const dev=(efT-base)/base;
+        if(Math.abs(dev)>0.5)
+          out.push(finding('EF_DEFAULT_DEVIATION','warn',`실측 배출계수 ${fmtG(efT)}가 EU 기본값 ${fmtG(base)}의 ${dev>=0?'+':''}${Math.round(dev*100)}%입니다. 실측 근거(검증보고서)를 붙이세요.`,'emission_factor',n,
+            {measured:efT,default:base,deviation:round(dev,4)}));
+      }
+    }
+  }
+  const declared=totals.declared||{};
+  if(declared.amount&&totals.amount){
+    const diff=totals.amount-declared.amount;
+    if(Math.abs(diff)>Math.max(1,Math.abs(declared.amount)*0.005))
+      out.push(finding('TOTAL_AMOUNT_MISMATCH','warn',`줄 합계 ${fixed(totals.amount,2)}와 표에 적힌 합계 ${fixed(declared.amount,2)}가 ${signed(diff,2)} 다릅니다.`,'totals.amount',declared.line,
+        {computed:totals.amount,stated:declared.amount}));
+  }
+  if(declared.quantity_t&&totals.quantity_t){
+    const diff=totals.quantity_t-declared.quantity_t;
+    if(Math.abs(diff)>Math.max(0.001,declared.quantity_t*0.005))
+      out.push(finding('TOTAL_QTY_MISMATCH','warn',`줄 수량 합계 ${fmtG(totals.quantity_t)}톤과 표의 합계 ${fmtG(declared.quantity_t)}톤이 다릅니다.`,'totals.quantity_t',declared.line));
+  }
+  if(doc.type==='bill'){
+    const usage=totals.usage,unit=totals.unit,rate=totals.unit_rate,rateUnit=rateUnitOf(totals.unit_rate_unit),amount=totals.amount;
+    if(usage==null) out.push(finding('BILL_USAGE_MISSING','error','사용량을 읽지 못했습니다.','usage'));
+    if(unit&&!['kwh','mwh','m3','t','kg'].includes(unit))
+      out.push(finding('BILL_UNIT_UNKNOWN','warn',`사용량 단위 '${unit}'를 해석하지 못했습니다.`,'usage'));
+    if(usage!=null&&rate&&amount){
+      let u=usage,note='';
+      if(unit==='kwh'&&rateUnit==='mwh'){u=u/1000;note='kWh 사용량을 MWh 단가에 맞춰 1,000으로 나눴습니다';}
+      else if(unit==='mwh'&&rateUnit==='kwh'){u=u*1000;note='MWh 사용량을 kWh 단가에 맞춰 1,000을 곱했습니다';}
+      const calc=u*rate;
+      if(Math.abs(calc-amount)>Math.max(1,Math.abs(amount)*0.005))
+        out.push(finding('BILL_AMOUNT_MISMATCH','error',`사용량 ${fmtG(usage)} × 단가 ${fmtG(rate)} = ${grp(calc)}인데 청구금액이 ${grp(amount)}입니다.${note?' ('+note+')':' 단가의 단위(원/kWh 등)를 확인하세요.'}`,'totals.amount',null,
+          {computed:round(calc,2),stated:amount,usage,unit,rate_unit:rateUnit}));
+    }
+    const p=doc.period||{};
+    if(p.start&&p.end&&day(p.end)<day(p.start))
+      out.push(finding('BILL_PERIOD_INVALID','error','청구기간의 끝이 시작보다 앞섭니다.','period'));
+  }
+  const order={error:0,warn:1,info:2};
+  out.sort((a,b)=>(order[a.severity]-order[b.severity])||((a.line||0)-(b.line||0))||a.code.localeCompare(b.code));
+  return out;
+}
+function rateUnitOf(raw){
+  if(!raw)return null;
+  const tail=String(raw).split('/').pop().trim().toLowerCase();
+  if(tail==='kwh')return 'kwh'; if(tail==='mwh')return 'mwh';
+  if(tail==='m3'||tail==='㎥')return 'm3'; if(tail==='t'||tail==='톤')return 't'; if(tail==='kg')return 'kg';
+  return null;
+}
+function countsOf(findings){ const c={error:0,warn:0,info:0}; findings.forEach(f=>c[f.severity]++); return c; }
+
+/* ── 산정 (cbam.html computeYear와 같은 식) ──────────────── */
+function calcRaw(g,tons,year,price,fx,actual){
+  const f=factorOf(year);
+  const eTotal=(actual||g.base)*(1+(actual?0:markupOf(g.sector,year)));
+  const net=Math.max(0,eTotal-f*g.bm);
+  return {eTotal,net,certs:net*tons,cost:net*tons*price};
+}
+function estimateLine(g,tons,year,price,fx,actual){
+  const r=calcRaw(g,tons,year,price,fx,actual);
+  return {embedded_per_tonne:round(r.eTotal,4),net_per_tonne:round(r.net,4),
+    certificates:round(r.certs,3),cost_eur:round(r.cost,2),cost_krw:round(r.cost*fx,0),
+    mode:actual?'actual':'default'};
+}
+function estimateDoc(rec,year,price,fx,mode){
+  const lines=[];let certs=0,eur=0,krw=0,emb=0,net=0,unmatched=0;
+  for(const ln of rec.lines){
+    const tons=ln.quantity_t||0;
+    if(!ln.goods_key||tons<=0){ unmatched=round(unmatched+tons,6); continue; }
+    const g=GOODS.find(x=>x.k===ln.goods_key);
+    if(!g){ unmatched=round(unmatched+tons,6); continue; }
+    let actual=null;
+    if(mode==='actual'&&ln.emission_factor!=null) actual=ln.emission_factor_unit==='per_kg'?ln.emission_factor*1000:ln.emission_factor;
+    const raw=calcRaw(g,tons,year,price,fx,actual);
+    lines.push(Object.assign({no:ln.no,goods_key:g.k,goods_name:g.n,tons},estimateLine(g,tons,year,price,fx,actual)));
+    certs+=raw.certs; eur+=raw.cost; krw+=raw.cost*fx; emb+=raw.eTotal*tons; net+=raw.net*tons;
+  }
+  return {year,price_eur:price,fx_krw_per_eur:fx,mode,lines,
+    totals:{certificates:round(certs,3),cost_eur:round(eur,2),cost_krw:round(krw,0),embedded_tco2e:round(emb,3),net_tco2e:round(net,3),unmatched_t:round(unmatched,6)}};
+}
+
+/* ── 해시(표시용) ────────────────────────────────────────── */
+async function sha16(text){
+  try{
+    if(!(window.crypto&&crypto.subtle)) return null;
+    const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].slice(0,8).map(b=>b.toString(16).padStart(2,'0')).join('');
+  }catch(e){ return null; }
+}
+
+/* ── 한 번에 ─────────────────────────────────────────────── */
+async function analyze(text,opts){
+  opts=opts||{};
+  const rec=parseDoc(text,opts.source||'text');
+  rec.findings=validateDoc(rec,opts.asOf||'2026-12-13');
+  rec.source.sha256_16=await sha16(clean(text));
+  const counts=countsOf(rec.findings);
+  const result={record:rec,counts,estimate:null,blocked:counts.error>0};
+  if(!result.blocked&&rec.document.type==='invoice')
+    result.estimate=estimateDoc(rec,opts.year||2026,opts.price??82.32,opts.fx??1434,opts.mode||'actual');
+  return result;
+}
+
+/* ── 화면 ───────────────────────────────────────────────── */
+const $=id=>document.getElementById(id);
+const SAMPLES={
+  invoice:{name:'열연 송품장'},
+  alu:{name:'알루미늄 송품장(오류)'},
+  bill:{name:'전기요금 고지서'},
+  billbad:{name:'고지서(단위 오류)'}
+};
+SAMPLES.invoice.text=`송품장 (COMMERCIAL INVOICE)
+송품장 번호: EX-2026-1112
+발행일: 2026-11-20
+공급자: 대한스틸 주식회사
+사업자등록번호: 123-45-67891
+공급자 국가: KR
+수입자: Nordstahl GmbH
+수입자 국가: DE
+통화: EUR
+원재료 생산연도: 2026
+
+품명 | 규격 | HS코드 | 수량 | 단위 | 단가 | 금액 | 순중량(kg) | 배출계수(tCO2e/t)
+열연 코일 | 3.0×1250 | 7208 39 00 | 1,000 | 톤 | 620 | 620,000 | 1,000,000 | 2.118
+도금 코일 | 0.8×1000 | 7210 49 00 | 250 | 톤 | 705 | 176,250 | 250,000 | 2.300
+합계 | | | 1,250 | 톤 | | 796,250 | 1,250,000 |`;
+SAMPLES.alu.text=`송품장
+송품장 번호: EX-2026-1113
+발행일: 2027-06-01
+공급자: 한빛알루미늄(주)
+사업자등록번호: 123-45-67890
+수입자: Alu Trade BV
+수입자 국가: NL
+통화: USD
+
+품명 | HS코드 | 수량 | 단위 | 단가 | 금액 | 순중량(kg) | 배출계수
+알루미늄 압출재 | 7604 29 90 | 1,800 | kg | 3.2 | 5,760 | 18,000 | 0.015 tCO2e/kg`;
+SAMPLES.bill.text=`한국전력 전기요금 청구서
+고지서 번호: 2026-10-EL-88213
+청구일: 2026-11-05
+납기일: 2026-11-30
+청구기간: 2026-10-01 ~ 2026-10-31
+사용량: 12,450 kWh
+요금단가: 187.4 원/kWh
+청구금액: 2,333,130 원`;
+SAMPLES.billbad.text=`전기요금 청구서
+고지서 번호: 2026-10-EL-88214
+청구일: 2026-11-05
+납기일: 2026-11-30
+청구기간: 2026-10-01 ~ 2026-10-31
+사용량: 12.45 MWh
+요금단가: 187.4 원/kWh
+청구금액: 233,130 원`;
+
+const SEV_LABEL={error:'계산을 막는 오류',warn:'확인 필요',info:'자동 변환'};
+
+function render(result){
+  const rec=result.record,doc=rec.document,c=result.counts,t=rec.totals;
+  const typeName={invoice:'송품장',bill:'고지서',unknown:'문서'}[doc.type];
+  let html=`<section class="rcard">
+    <div class="rhead"><h2 style="margin:0">${typeName} ${doc.number?esc(doc.number):'(번호 없음)'}</h2><span class="tag">${doc.issued_at||'발행일 미상'}</span></div>`;
+  html+=`<div class="line"><span>품목</span><b>${rec.lines.length}줄</b></div>`;
+  if(rec.lines.length){
+    html+=`<div class="line"><span>수량</span><b>${fmtG(t.quantity_t)} 톤</b></div>`;
+    html+=`<div class="line"><span>금액</span><b>${fixed(t.amount,2)} ${doc.currency||''}</b></div>`;
+    html+=`<div class="line"><span>문서상 배출량</span><b>${fmtG(t.emissions_tco2e)} tCO2e</b></div>`;
+  }else{
+    html+=`<div class="line"><span>사용량</span><b>${t.usage!=null?fmtG(t.usage)+' '+(UNIT_LABEL[t.unit]||''):'—'}</b></div>`;
+    html+=`<div class="line"><span>청구금액</span><b>${grp(t.amount||0)} 원</b></div>`;
+  }
+  html+=`<div class="line total"><span>지적</span><b>오류 ${c.error} · 확인 ${c.warn} · 변환 ${c.info}</b></div>`;
+
+  if(rec.findings.length){
+    html+=`<ul class="findings">`;
+    for(const f of rec.findings){
+      html+=`<li class="${f.severity}"><b>${SEV_LABEL[f.severity]}${f.line?' · 줄 '+f.line:''}</b>${esc(f.message)}<small>${f.code}</small></li>`;
+    }
+    html+=`</ul>`;
+  }else{
+    html+=`<p class="note"><b>걸리는 곳이 없습니다.</b> 단위·코드·계수·합계가 문서 안에서 서로 맞습니다. 다만 이 검사는 문서 안의 정합성만 봅니다 — 실측값이 제3자 검증을 받았는지는 별도입니다.</p>`;
+  }
+
+  if(rec.lines.length){
+    html+=`<div class="scroll" style="margin-top:10px"><table class="y"><thead><tr><th>품명</th><th>HS</th><th>수량</th><th>단가</th><th>금액</th><th>계수</th></tr></thead><tbody>`;
+    for(const l of rec.lines){
+      html+=`<tr><td>${esc(l.description)}</td><td>${esc(l.hs_code||'—')}</td><td>${l.quantity!=null?fmtG(l.quantity):'—'} ${UNIT_LABEL[l.unit]||l.unit||''}</td>
+        <td>${l.unit_price!=null?fixed(l.unit_price,2):'—'}</td><td>${l.amount!=null?fixed(l.amount,2):'—'}</td>
+        <td>${l.emission_factor!=null?fmtG(l.emission_factor)+(l.emission_factor_unit==='per_kg'?'/kg':'/t'):'—'}</td></tr>`;
+    }
+    html+=`</tbody></table></div>`;
+  }
+  html+=`</section>`;
+
+  if(result.estimate){
+    const e=result.estimate,et=e.totals;
+    html+=`<section class="rcard">
+      <div class="rhead"><h2 style="margin:0">CBAM 인증서 비용</h2><span class="tag">${e.year}</span></div>
+      <div class="big">${won(et.cost_krw)} <small>추정</small></div>
+      <div class="line"><span>인증서</span><b>${fmtG(et.certificates)}장</b></div>
+      <div class="line"><span>유로 비용</span><b>€${fixed(et.cost_eur,0)}</b></div>
+      <div class="line"><span>내재배출량</span><b>${fmtG(et.embedded_tco2e)} tCO2e</b></div>
+      <div class="line minus"><span>과세 대상</span><b>${fmtG(et.net_tco2e)} tCO2e</b></div>
+      <p class="note">${e.mode==='actual'?'문서의 실측 배출계수를 썼습니다(가산 없음). 실측값은 제3자 검증을 전제로 합니다.':'EU 기본값과 연도별 가산을 썼습니다.'} 인증서 가격 €${e.price_eur} · 환율 ${grp(e.fx_krw_per_eur)}원. 전기·전구물질 간접배출과 탄소가격 공제는 /cbam과 같이 다루지 않습니다.</p>
+    </section>`;
+  }else if(result.blocked){
+    html+=`<section class="rcard"><h2>산정 보류</h2><p class="note">오류가 남아 있어 인증서 비용을 계산하지 않았습니다. 위 지적 중 <b>오류</b>를 먼저 고친 뒤 다시 실행하세요.</p></section>`;
+  }
+
+  const json=JSON.stringify(result,null,2);
+  html+=`<section class="card"><h2>API가 받는 그대로</h2>
+    <p class="sub">같은 결과를 CLI·MCP 도구가 돌려줍니다. <code>analyze_document</code> 한 번이면 추출·검증·산정이 끝납니다.</p>
+    <details class="json"><summary>JSON 결과 보기</summary><pre id="jsonOut">${esc(json)}</pre></details>
+    <button class="copy" type="button" id="copyJson">JSON 복사</button>
+    <p class="note" style="font-family:ui-monospace,monospace">python3 -m aiextract analyze 문서.pdf --year ${result.estimate?result.estimate.year:2026}</p>
+  </section>`;
+  $('result').innerHTML=html;
+  const btn=$('copyJson');
+  if(btn) btn.onclick=()=>{ navigator.clipboard&&navigator.clipboard.writeText(json); btn.textContent='복사됨'; };
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]); }
+function won(n){
+  if(!isFinite(n))return '—';
+  const v=Math.round(n); if(!v)return '0원';
+  const eok=Math.floor(Math.abs(v)/1e8), man=Math.round((Math.abs(v)%1e8)/1e4);
+  const s=v<0?'−':'';
+  if(eok>0&&man>0)return s+eok+'억 '+grp(man)+'만원';
+  if(eok>0)return s+eok+'억원';
+  return s+grp(man)+'만원';
+}
+
+async function run(){
+  const text=$('doc').value;
+  const price=parseFloat(String($('price').value).replace(/[^\d.]/g,''))||82.32;
+  const fx=parseFloat(String($('fx').value).replace(/[^\d.]/g,''))||1434;
+  const asOf=isoDate($('asOf').value)||'2026-12-13';
+  const result=await analyze(text,{price,fx,asOf});
+  window.__lastResult=result;
+  render(result);
+}
+function setSample(key){
+  const s=SAMPLES[key]; if(!s)return;
+  $('doc').value=s.text; run();
+  $('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>setSample(b.dataset.sample));
+$('run').onclick=run;
+$('file').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f)return;
+  if(/\.pdf$/i.test(f.name)){
+    $('fileNote').style.display='block';
+    $('fileNote').innerHTML='PDF는 브라우저에서 읽지 않습니다. 저장소의 CLI <code>python3 -m aiextract analyze</code>로 PDF를 바로 넣거나, PDF 뷰어에서 텍스트를 복사해 붙여넣으세요.';
+    return;
+  }
+  const text=await f.text();
+  $('doc').value=text; $('fileNote').style.display='none'; run();
+};
+window.runExtract=async function(text,opts){ return await analyze(text,opts||{}); };
+window.__parseDoc=parseDoc; window.__validateDoc=validateDoc;
+run();
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>

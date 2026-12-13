@@ -59,6 +59,24 @@ Korean interface; the formulas and the data behind them are documented in [`docs
 
 The seven pages share one design system — same tokens, same card rhythm, same mobile dock — so a new calculator can be added by copying one file and swapping the script block.
 
+## 🧰 Open Core #2 — the document reader (`/extract`)
+
+The calculators answer "how much". This one answers the step before: **what does the document actually say?**
+
+`extract.html` is the browser half: paste a 송품장 (commercial invoice) or a 고지서 (bill) and it reads the item lines, quantities, HS/CN codes, unit prices and emission factors, then flags where the numbers disagree with each other — kg against tonnes, an HS code of the wrong length, an emission factor outside its sector's range, a line sum that misses the printed total. Everything runs in the page; nothing is sent anywhere.
+
+`aiextract/` is the other half, under MIT:
+
+```bash
+python3 -m aiextract analyze examples/ai-extract/invoice-steel-ko.txt
+python3 -m aiextract analyze examples/ai-extract/invoice-steel-ko.pdf --year 2030
+python3 -m aiextract serve        # MCP server (stdio), five tools
+```
+
+It is a deterministic parser and validator on purpose. An LLM may write the sentence around the number; the number itself comes from rules that return the same JSON twice, and the constants are read out of `cbam.html` rather than copied — `tests/test_aiextract.py` fails if the two drift apart. A wrong unit is caught, never silently corrected.
+
+See [`docs/AI_EXTRACT.md`](docs/AI_EXTRACT.md) for the record schema, the 28 validation codes, the MCP tool list and what it cannot read (scanned PDFs, free-form layouts).
+
 ## Why these seven
 
 Each one answers a question people get wrong because the number they need is buried three steps into a rule:
@@ -96,6 +114,12 @@ docs/FORMULAS.md             every equation and constant, with its source (Korea
 docs/FORMULAS.en.md          the same document in English
 docs/AI_PATENT_CONTRIBUTION_CHECKLIST.md   self-audit checklist for AI-assisted inventions
 examples/worked-examples.md  three cases with every intermediate number
+aiextract/                   invoice/bill parser, validator, CBAM estimate, CLI, MCP server (stdlib only)
+extract.html                 the /extract page — same parser in JavaScript, runs offline
+examples/ai-extract/         four sample documents (clean and deliberately broken) + one Korean PDF
+tools/sync_catalog.py        refills the page's catalog block from cbam.html
+tools/verify_page_js.py      checks the page's JavaScript against the Python module
+docs/AI_EXTRACT.md           how the reader works, its codes, its limits
 tests/test_calculators.py    verification suite (Python 3, standard library only)
 .github/workflows/tests.yml  CI: the same suite on Python 3.10–3.12
 ```
@@ -103,7 +127,7 @@ tests/test_calculators.py    verification suite (Python 3, standard library only
 ## Verify it
 
 ```bash
-python3 -m unittest discover -s tests -v      # 16 tests, under a second
+python3 -m unittest discover -s tests -v      # 52 tests, about a second
 ```
 
 The suite is Python only because the calculators are static HTML: there is no build and no runtime to import. It checks four things.
@@ -112,6 +136,7 @@ The suite is Python only because the calculators are static HTML: there is no bu
 2. **No identifiers** — no former employer or school name, no phone number, resident-number or account-number shape in any file.
 3. **Constants** — the rate tables are parsed out of each page's JavaScript and compared with `docs/FORMULAS*.md`: income tax brackets (소득세법 제55조), the four insurances for 2026 and 2027, the CBAM free-allocation factors (Directive 2003/87/EC Art. 10a(1a)), the CBAM default values and benchmarks (Regulations (EU) 2025/2621, 2025/2620), and the year-end limits and rates.
 4. **Numbers** — the worked examples in `examples/worked-examples.md` are recomputed with a reference implementation of the same formulas. Edit a rate in a page and forget the document, and a test fails.
+5. **The document reader** — the parser's fields, the eight anomaly types, the PDF path against the text path, the MCP round trip through stdio, CLI exit codes, and the page's JavaScript against the Python module (`tools/verify_page_js.py`, needs `dukpy`).
 
 What it does not cover: rendering, number formatting, the DOM, and the email form. Those need a browser, so open the page.
 

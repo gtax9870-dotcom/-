@@ -54,6 +54,24 @@
 
 일곱 페이지는 같은 디자인 시스템(같은 색 토큰, 같은 카드 리듬, 같은 하단 도크)을 씁니다. 계산기를 하나 더 만들 때는 파일 하나를 복사해 스크립트 블록만 바꾸면 됩니다.
 
+## 🧰 오픈코어 2호 — 서류를 읽는 쪽 (`/extract`)
+
+계산기가 "얼마인가"에 답한다면, 이쪽은 그 앞단입니다. **서류에 실제로 뭐라고 적혀 있나?**
+
+`extract.html`은 브라우저 쪽입니다. 송품장이나 고지서를 붙여넣으면 품목줄·수량·HS/CN 코드·단가·배출계수를 읽고, 숫자끼리 어긋난 곳을 표시합니다 — kg과 톤, 자릿수가 틀린 HS 코드, 품목군 범위를 벗어난 배출계수, 표에 적힌 합계와 줄 합계의 차이. 계산은 페이지 안에서만 하고 어디로도 보내지 않습니다.
+
+`aiextract/`는 나머지 절반이고 MIT입니다.
+
+```bash
+python3 -m aiextract analyze examples/ai-extract/invoice-steel-ko.txt
+python3 -m aiextract analyze examples/ai-extract/invoice-steel-ko.pdf --year 2030
+python3 -m aiextract serve        # MCP 서버(stdio), 도구 5개
+```
+
+일부러 결정적 파서·검증기입니다. 문장은 LLM이 써도 숫자는 규칙이 만들고, 같은 문서는 같은 JSON을 돌려줍니다. 상수는 복사하지 않고 `cbam.html`에서 읽습니다 — 둘이 어긋나면 `tests/test_aiextract.py`가 실패합니다. 틀린 단위는 잡아내되 조용히 고치지 않습니다.
+
+레코드 스키마, 검증 코드 28개, MCP 도구 목록, 읽지 못하는 것(스캔 PDF·자유 서식)은 [`docs/AI_EXTRACT.md`](docs/AI_EXTRACT.md)에 있습니다.
+
 ## 왜 이 일곱인가
 
 모두 답이 몇 단계 뒤에 숨어 있어서 사람이 손으로는 잘 못 냅니다.
@@ -91,6 +109,12 @@ docs/FORMULAS.md             모든 식과 상수, 근거 조문까지
 docs/FORMULAS.en.md          같은 문서의 영문판
 docs/AI_PATENT_CONTRIBUTION_CHECKLIST.md   AI 활용 발명 자체 점검표
 examples/worked-examples.md  중간 숫자까지 적은 계산 예제 셋
+aiextract/                   송품장·고지서 파서, 검증기, CBAM 산정, CLI, MCP 서버 (표준 라이브러리만)
+extract.html                 /extract 페이지 — 같은 파서를 JavaScript로, 오프라인 실행
+examples/ai-extract/         예제 서류 4건(정상·오류)과 한글 PDF 1건
+tools/sync_catalog.py        페이지 카탈로그 블록을 cbam.html에서 다시 채움
+tools/verify_page_js.py      페이지 JavaScript와 파이썬 모듈의 결과를 대조
+docs/AI_EXTRACT.md           서류 인식기의 동작·검증 코드·한계
 tests/test_calculators.py    검증 테스트 (파이썬 3 표준 라이브러리만)
 .github/workflows/tests.yml  CI: 파이썬 3.10~3.12에서 같은 테스트
 ```
@@ -98,7 +122,7 @@ tests/test_calculators.py    검증 테스트 (파이썬 3 표준 라이브러�
 ## 검증
 
 ```bash
-python3 -m unittest discover -s tests -v      # 테스트 16개, 1초 안에 끝납니다
+python3 -m unittest discover -s tests -v      # 테스트 52개, 1초 남짓
 ```
 
 계산기가 정적 HTML이라 불러올 런타임이 없어서, 테스트만 파이썬으로 썼습니다. 네 가지를 봅니다.
@@ -107,6 +131,7 @@ python3 -m unittest discover -s tests -v      # 테스트 16개, 1초 안에 끝
 2. **식별 정보 없음** — 파일 어디에도 과거 직장·학교 이름, 휴대전화번호·주민등록번호·계좌번호 형태의 문자열이 없습니다.
 3. **상수** — 각 페이지 JavaScript의 요율 표를 꺼내 `docs/FORMULAS*`와 대조합니다: 소득세법 제55조 구간, 2026·2027년 4대보험, CBAM 무상할당 계수(지침 2003/87/EC 제10a조(1a)), CBAM 기본값·벤치마크(집행규정 (EU) 2025/2621·2025/2620), 연말정산 한도와 요율.
 4. **숫자** — `examples/worked-examples.md`의 예제를 같은 식의 참조 구현으로 다시 계산합니다. 페이지의 요율만 고치고 문서를 잊으면 테스트가 실패합니다.
+5. **서류 인식기** — 파서의 칸, 이상치 8종, PDF 경로와 텍스트 경로의 결과 일치, MCP stdio 왕복, CLI 종료 코드, 그리고 페이지 JavaScript와 파이썬 모듈의 대조(`tools/verify_page_js.py`, `dukpy` 필요).
 
 다루지 않는 것: 화면 렌더링, 숫자 서식, DOM, 이메일 폼. 이건 브라우저에서 페이지를 열어 봐야 합니다.
 

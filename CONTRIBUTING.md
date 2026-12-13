@@ -1,11 +1,12 @@
 # Contributing
 
-Bug reports, corrections and pull requests are welcome. This project is small on purpose: seven single-file pages, one test suite, no build step. A change that keeps it that way is more likely to be merged.
+Bug reports, corrections and pull requests are welcome. This project is small on purpose: seven single-file calculator pages plus one document reader, a small Python module with no dependencies, one test suite, no build step. A change that keeps it that way is more likely to be merged.
 
 ## Before you open a pull request
 
 ```bash
-python3 -m unittest discover -s tests -v     # 16 tests, under a second
+python3 -m unittest discover -s tests -v     # 52 tests, about a second
+python3 tools/sync_catalog.py --check        # the /extract page's constants still match cbam.html
 ./serve.sh                                   # http://localhost:8000/cbam.html
 ```
 
@@ -25,7 +26,7 @@ If you change only the page, a test fails on purpose. That failure is the featur
 
 ## Adding a calculator
 
-Copy the closest existing page and replace the script block. Keep the shared design tokens, card rhythm and mobile dock so the seven pages keep looking like one set. Then add the page to the table in `README.md` and `README.ko.md`, and add at least one worked example with every intermediate number so the suite can verify it.
+Copy the closest existing page and replace the script block. Keep the shared design tokens, card rhythm and mobile dock so the seven pages keep looking like one set. If the page needs the CBAM constants, put them in a `<script id="catalog" type="application/json">` block and fill it with `python3 tools/sync_catalog.py` instead of typing them again. Then add the page to the table in `README.md` and `README.ko.md`, and add at least one worked example with every intermediate number so the suite can verify it.
 
 ## What we will not merge
 
