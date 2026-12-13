@@ -69,7 +69,7 @@
 ## 실행
 
 ```bash
-git clone <이 저장소>
+git clone https://github.com/gtax9870-dotcom/-.git korea-tax-calculators
 cd korea-tax-calculators
 python3 -m http.server 8000
 # 브라우저에서 http://localhost:8000/cbam.html

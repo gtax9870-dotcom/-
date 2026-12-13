@@ -6,8 +6,10 @@ Seven single-file web calculators, built for real decisions rather than demos. N
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](#run-it)
 
-<!-- CI badge, once .github/workflows/tests.yml is pushed:
-[![tests](https://github.com/gtax9870-dotcom/-/actions/workflows/tests.yml/badge.svg)](https://github.com/gtax9870-dotcom/-/actions) -->
+<!-- CI badge — turn it on once .github/workflows/tests.yml exists in the repository
+     (it is in the working tree; a GitHub App without the workflows permission cannot
+     push it, so it is added once through the web UI):
+[![tests](https://github.com/gtax9870-dotcom/korea-tax-calculators/actions/workflows/tests.yml/badge.svg)](https://github.com/gtax9870-dotcom/korea-tax-calculators/actions) -->
 
 ![The home-purchase calculator with the 2026 stress-DSR rule applied — the shortfall card reads 6억 6,607만원](docs/assets/calc-demo-ko.png)
 
@@ -72,7 +74,7 @@ Each one answers a question people get wrong because the number they need is bur
 ## Run it
 
 ```bash
-git clone <this repo>
+git clone https://github.com/gtax9870-dotcom/-.git korea-tax-calculators
 cd korea-tax-calculators
 python3 -m http.server 8000
 # open http://localhost:8000/cbam.html
