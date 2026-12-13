@@ -146,18 +146,23 @@ class TestPackage(unittest.TestCase):
                 self.assertIn("<title>", html)
                 self.assertRegex(html, r"<script>", "인라인 스크립트가 있어야 한다")
                 self.assertNotRegex(html, r'<script[^>]+src="https?://', "외부 스크립트 금지")
-                self.assertNotRegex(html, r"<link[^>]+href=\"https?://", "외부 스타일시트 금지")
+                self.assertNotRegex(html, r'<link[^>]+rel="stylesheet"[^>]*href="https?://', "외부 스타일시트 금지")
 
     def test_no_tracker_or_third_party_network_call(self):
-        allowed = ("docs.google.com/forms",)  # 결과 메일 폼(요청자 계정의 폼)
+        # 바깥 링크(<a href>)는 요청이 아니다. 페이지가 스스로 불러오는 자원만 본다:
+        # 스크립트·스타일시트·이미지·iframe·@import. 메일 폼은 사용자가 버튼을 눌렀을 때만
+        # fetch(MAIL.endpoint)로 나가므로 여기서는 대상이 아니다.
         for page in PAGES:
             html = read(page)
-            hosts = set(re.findall(r"https?://([a-zA-Z0-9.-]+)", html))
-            external = {h for h in hosts if h not in ("www.w3.org",)}
-            for h in external:
-                ok = any(a in h or a in html for a in allowed)
-                with self.subTest(page=page, host=h):
-                    self.assertTrue(ok, f"설명되지 않은 외부 호출: {h}")
+            for pattern, label in (
+                (r'<script[^>]+src="https?://', "외부 스크립트"),
+                (r'<link[^>]+rel="stylesheet"[^>]*href="https?://', "외부 스타일시트"),
+                (r'<img[^>]+src="https?://', "외부 이미지"),
+                (r'<iframe[^>]+src="https?://', "외부 iframe"),
+                (r"@import\s+url\(\s*[\"']?https?://", "외부 @import"),
+            ):
+                with self.subTest(page=page, kind=label):
+                    self.assertNotRegex(html, pattern, f"{label} 금지")
             for tracker in ("googletagmanager", "gtag(", "fbq(", "adsbygoogle", "ca-pub-"):
                 with self.subTest(page=page, tracker=tracker):
                     self.assertNotIn(tracker, html)

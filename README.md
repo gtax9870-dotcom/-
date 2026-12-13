@@ -2,6 +2,19 @@
 
 Seven single-file web calculators, built for real decisions rather than demos. No build step, no dependencies, no tracking. Open any HTML file in a browser, or serve the folder as a static site.
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](#run-it)
+
+<!-- CI badge, once .github/workflows/tests.yml is pushed:
+[![tests](https://github.com/gtax9870-dotcom/-/actions/workflows/tests.yml/badge.svg)](https://github.com/gtax9870-dotcom/-/actions) -->
+
+![The home-purchase calculator with the 2026 stress-DSR rule applied — the shortfall card reads 6억 6,607만원](docs/assets/calc-demo-ko.png)
+
+*One file, no network calls, the rule cited under every result. [The CBAM page](docs/assets/cbam-demo-ko.png) works the same way: product, tonnage, year — and the certificate bill for each year to 2034.*
+
+**Jump to:** [Why these seven](#why-these-seven) · [Run it](#run-it) · [Verify it](#verify-it) · [Data and sources](#data-and-sources) · [Contributing](#contributing) · [License](#license)
+
 ## 🧰 Open Core #1 — the free half, and what the paid half is
 
 Everything in this folder is the free half: every formula, every constant, every line of CSS and JavaScript, under MIT. That is deliberate. A calculator is only trustworthy if you can read the rule it applies, and Korean tax and carbon rules change every January.
@@ -74,11 +87,15 @@ Or host the folder anywhere static: GitHub Pages, Cloudflare Pages, Netlify, Fir
 ```
 calc.html cbam.html year-end.html sub.html salary.html rent.html refund.html   the seven pages
 serve.sh                     local preview — no build step, no dependencies
+CONTRIBUTING.md              how to change a rate, add a calculator, run the tests
+CHANGELOG.md                 what changed, by the law it applies
+docs/assets/                 screenshots used in this README
 docs/FORMULAS.md             every equation and constant, with its source (Korean)
 docs/FORMULAS.en.md          the same document in English
 docs/AI_PATENT_CONTRIBUTION_CHECKLIST.md   self-audit checklist for AI-assisted inventions
 examples/worked-examples.md  three cases with every intermediate number
 tests/test_calculators.py    verification suite (Python 3, standard library only)
+.github/workflows/tests.yml  CI: the same suite on Python 3.10–3.12
 ```
 
 ## Verify it
@@ -126,9 +143,15 @@ const LINKS = {
 
 The CTA blocks at the bottom point at the author's own paid materials. Replace them with your own or delete the blocks — the calculators work without them. The email-capture form on the three newest pages posts to a Google Form; delete the `MAIL` constant in the script block to remove it, and nothing else changes.
 
+The `<head>` of each page carries a `canonical`, an `og:url` and a `WebApplication` JSON-LD block that point at the author's live site (`james-tax-quiz-60.web.app`). If you host a copy, replace those three URLs with your own origin — everything else, including the structured data, can stay.
+
 ## Accuracy and limits
 
 These are estimation tools, not filings. Each page states its assumptions in a footnote: the home calculator assumes a first-home purchase without existing debt; the CBAM calculator uses EU default values and a constant certificate price; the tax simulator covers employment and personal-service business income only; the subscription page extends the measured inflation rate for five years; the salary page divides the annual income tax by twelve, while payroll actually withholds through the withholding table and settles in February; the rent page assumes an interest-only jeonse loan and a 3% opportunity cost on your own cash; the refund page uses the personal-service standard expense rate and does not judge eligibility for the benefit. Verify against Hometax, the CBAM registry, the employment centre (1350), or a licensed professional before signing or filing.
+
+## Contributing
+
+Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has the test command, the three places a rate change has to land, and what a new calculator needs. The short version: change the constant in the page **and** `docs/FORMULAS*.md`, or the suite fails on purpose. Recent changes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

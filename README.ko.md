@@ -2,6 +2,16 @@
 
 한 파일짜리 웹 계산기 일곱 개입니다. 빌드도, 외부 라이브러리도, 추적 코드도 없습니다. HTML 파일을 브라우저로 열면 바로 계산되고, 폴더째 정적 호스팅에 올려도 됩니다.
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](#실행)
+
+![2026년 스트레스 DSR을 적용한 내 집 마련 진단기의 결과 — 모자란 현금 3억 6,607만원](docs/assets/calc-demo-ko.png)
+
+*한 파일, 서버 호출 없음, 결과마다 근거 조문 표시. [CBAM 계산기](docs/assets/cbam-demo-ko.png)도 같은 방식입니다. 품목·중량·연도만 넣으면 2034년까지 인증서 비용이 나옵니다.*
+
+**바로가기:** [실행](#실행) · [검증](#검증) · [숫자의 출처](#숫자의-출처) · [기여](#기여) · [라이선스](#라이선스)
+
 ## 🧰 오픈코어 1호 — 무료 절반, 유료 절반
 
 이 폴더에 있는 것은 전부 무료 절반입니다. 계산식도, 상수도, CSS 한 줄까지 MIT로 열어 두었습니다. 이유는 하나입니다. 계산기는 자기가 쓰는 규칙을 읽을 수 있어야 믿을 수 있고, 한국 세법과 탄소 규칙은 해마다 1월에 바뀝니다.
@@ -74,11 +84,15 @@ GitHub Pages, Cloudflare Pages, Netlify, Firebase Hosting, S3 어디에나 그�
 ```
 calc.html cbam.html year-end.html sub.html salary.html rent.html refund.html   계산기 일곱 개
 serve.sh                     로컬 미리보기 — 빌드도 의존성도 없음
+CONTRIBUTING.md              요율 변경·계산기 추가·테스트 실행 규칙
+CHANGELOG.md                 바뀐 것, 근거 법령 기준
+docs/assets/                 이 문서에 쓰는 화면 캡처
 docs/FORMULAS.md             모든 식과 상수, 근거 조문까지
 docs/FORMULAS.en.md          같은 문서의 영문판
 docs/AI_PATENT_CONTRIBUTION_CHECKLIST.md   AI 활용 발명 자체 점검표
 examples/worked-examples.md  중간 숫자까지 적은 계산 예제 셋
 tests/test_calculators.py    검증 테스트 (파이썬 3 표준 라이브러리만)
+.github/workflows/tests.yml  CI: 파이썬 3.10~3.12에서 같은 테스트
 ```
 
 ## 검증
@@ -126,9 +140,15 @@ const LINKS = {
 
 화면 아래 CTA 블록은 만든 사람의 유료 자료로 연결됩니다. 자기 것으로 바꾸거나 블록을 지우세요. 계산 기능은 그대로 남습니다. 새로 만든 세 페이지의 「결과 요약 받기」 폼은 구글폼으로 전송됩니다. 지우려면 스크립트 블록의 `MAIL` 상수를 지우면 되고, 다른 것은 바뀌지 않습니다.
 
+각 페이지 `<head>`에는 작성자의 라이브 사이트(`james-tax-quiz-60.web.app`)를 가리키는 `canonical`·`og:url`·`WebApplication` JSON-LD가 들어 있습니다. 복사해서 다른 주소에 올린다면 이 세 URL만 자기 도메인으로 바꾸면 되고, 구조화 데이터는 그대로 두어도 됩니다.
+
 ## 한계
 
 신고서가 아니라 어림 도구입니다. 각 페이지 아래에 전제를 적어 두었습니다. 부동산 계산기는 무주택자의 1주택 취득을, CBAM 계산기는 EU 기본값과 고정 인증서 가격을, 연말정산 계산기는 근로소득과 인적용역 사업소득만을 다룹니다. 월급 계산기는 연간 소득세를 12로 나눠 보여 주지만 실제 급여는 간이세액표로 원천징수하고 2월에 정산합니다. 전세·월세 계산기는 만기일시상환과 자기 자본 연 3% 기회비용을 가정합니다. 3.3% 계산기는 인적용역 단순경비율을 쓰고 수급 자격은 판정하지 않습니다. 서명이나 신고 전에 홈택스, CBAM 레지스트리, 고용센터(1350), 또는 세무 전문가의 확인을 받으세요.
+
+## 기여
+
+버그 제보와 풀 리퀘스트를 받습니다. [CONTRIBUTING.md](CONTRIBUTING.md)에 테스트 명령, 요율을 고칠 때 같이 고쳐야 하는 세 곳, 새 계산기에 필요한 것이 적혀 있습니다. 요약하면 이렇습니다. 페이지의 상수와 `docs/FORMULAS*.md`를 같이 고치세요. 한쪽만 고치면 테스트가 일부러 실패합니다. 최근 변경은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
 ## 라이선스
 
