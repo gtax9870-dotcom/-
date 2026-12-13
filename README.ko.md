@@ -67,6 +67,35 @@ python3 -m http.server 8000
 
 GitHub Pages, Cloudflare Pages, Netlify, Firebase Hosting, S3 어디에나 그대로 올라갑니다. CSS와 JavaScript가 파일 안에 들어 있어서, 파일 하나만 메일로 보내거나 USB에 담아도 그대로 동작합니다.
 
+`./serve.sh`는 같은 서버를 8000번 포트에 바로 띄웁니다(`PORT=9000 ./serve.sh`로 바꿀 수 있습니다).
+
+## 저장소 구조
+
+```
+calc.html cbam.html year-end.html sub.html salary.html rent.html refund.html   계산기 일곱 개
+serve.sh                     로컬 미리보기 — 빌드도 의존성도 없음
+docs/FORMULAS.md             모든 식과 상수, 근거 조문까지
+docs/FORMULAS.en.md          같은 문서의 영문판
+docs/AI_PATENT_CONTRIBUTION_CHECKLIST.md   AI 활용 발명 자체 점검표
+examples/worked-examples.md  중간 숫자까지 적은 계산 예제 셋
+tests/test_calculators.py    검증 테스트 (파이썬 3 표준 라이브러리만)
+```
+
+## 검증
+
+```bash
+python3 -m unittest discover -s tests -v      # 테스트 16개, 1초 안에 끝납니다
+```
+
+계산기가 정적 HTML이라 불러올 런타임이 없어서, 테스트만 파이썬으로 썼습니다. 네 가지를 봅니다.
+
+1. **단일 파일** — 모든 페이지에 인라인 스크립트가 있고, 외부 스크립트·스타일시트와 추적 코드(`gtag`, `fbq`, `adsbygoogle`)가 없습니다.
+2. **식별 정보 없음** — 파일 어디에도 과거 직장·학교 이름, 휴대전화번호·주민등록번호·계좌번호 형태의 문자열이 없습니다.
+3. **상수** — 각 페이지 JavaScript의 요율 표를 꺼내 `docs/FORMULAS*`와 대조합니다: 소득세법 제55조 구간, 2026·2027년 4대보험, CBAM 무상할당 계수(지침 2003/87/EC 제10a조(1a)), CBAM 기본값·벤치마크(집행규정 (EU) 2025/2621·2025/2620), 연말정산 한도와 요율.
+4. **숫자** — `examples/worked-examples.md`의 예제를 같은 식의 참조 구현으로 다시 계산합니다. 페이지의 요율만 고치고 문서를 잊으면 테스트가 실패합니다.
+
+다루지 않는 것: 화면 렌더링, 숫자 서식, DOM, 이메일 폼. 이건 브라우저에서 페이지를 열어 봐야 합니다.
+
 ## 숫자의 출처
 
 2026년 기준값을 쓰고(법으로 이미 정해진 2027년 값 포함), 근거 조문을 `docs/FORMULAS.*`에 값 옆에 적었습니다.

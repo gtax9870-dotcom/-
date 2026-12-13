@@ -67,6 +67,35 @@ python3 -m http.server 8000
 
 Or host the folder anywhere static: GitHub Pages, Cloudflare Pages, Netlify, Firebase Hosting, S3. Each page is one self-contained file — the CSS and the JavaScript live inside it, so a single file can also be mailed or dropped onto a USB stick.
 
+`./serve.sh` starts the same server on port 8000 (override with `PORT=9000 ./serve.sh`).
+
+## Repository layout
+
+```
+calc.html cbam.html year-end.html sub.html salary.html rent.html refund.html   the seven pages
+serve.sh                     local preview — no build step, no dependencies
+docs/FORMULAS.md             every equation and constant, with its source (Korean)
+docs/FORMULAS.en.md          the same document in English
+docs/AI_PATENT_CONTRIBUTION_CHECKLIST.md   self-audit checklist for AI-assisted inventions
+examples/worked-examples.md  three cases with every intermediate number
+tests/test_calculators.py    verification suite (Python 3, standard library only)
+```
+
+## Verify it
+
+```bash
+python3 -m unittest discover -s tests -v      # 16 tests, under a second
+```
+
+The suite is Python only because the calculators are static HTML: there is no build and no runtime to import. It checks four things.
+
+1. **Self-contained** — every page has an inline script, no external script or stylesheet, and no tracker (`gtag`, `fbq`, `adsbygoogle`).
+2. **No identifiers** — no former employer or school name, no phone number, resident-number or account-number shape in any file.
+3. **Constants** — the rate tables are parsed out of each page's JavaScript and compared with `docs/FORMULAS*.md`: income tax brackets (소득세법 제55조), the four insurances for 2026 and 2027, the CBAM free-allocation factors (Directive 2003/87/EC Art. 10a(1a)), the CBAM default values and benchmarks (Regulations (EU) 2025/2621, 2025/2620), and the year-end limits and rates.
+4. **Numbers** — the worked examples in `examples/worked-examples.md` are recomputed with a reference implementation of the same formulas. Edit a rate in a page and forget the document, and a test fails.
+
+What it does not cover: rendering, number formatting, the DOM, and the email form. Those need a browser, so open the page.
+
 ## Data and sources
 
 Hard-coded figures are 2026 values (2027 where the law is already decided), with the regulation cited next to them in `docs/FORMULAS.*`:
