@@ -1,685 +1,582 @@
 <!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>월급 실수령액 계산기 2026·2027 — 4대보험·소득세 떼고 퇴직금·실업급여까지 | 제임스의 노트</title>
-<meta name="description" content="세전 월급을 넣으면 2026년·2027년 4대보험료와 소득세를 떼고 통장에 들어오는 실수령액이 나옵니다. 같은 월급으로 퇴직금(퇴직소득세 포함)과 실업급여 1일액·받는 일수까지 계산합니다. 국민연금 9.5%→10%, 장기요양 13.14%→13.90% 반영.">
-<meta name="theme-color" content="#3d6bff">
-<meta property="og:title" content="월급 실수령액 계산기 2026·2027 — 퇴직금·실업급여까지 한 화면">
-<meta property="og:description" content="세전 300만원이 통장에 얼마로 들어오는지, 그만두면 퇴직금과 실업급여가 얼마인지. 2026·2027년 요율로 계산합니다.">
-<meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233d6bff'/%3E%3Cpath d='M20 44V20h24M20 32h18' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>월급 실수령액 계산기 v3 — 제임스의 노트</title>
 <style>
-:root{--bg:#f2f5fb;--card:#fff;--tx:#1a2233;--sub:#6b7488;--pri:#3d6bff;--pri2:#e9eeff;--ok:#16b364;--no:#f04438;--warn:#b45309;--warnbg:#fff7e6;--line:#e6eaf3;--sh:0 4px 18px rgba(40,70,160,.08)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141b;--card:#1d212b;--tx:#eceef4;--sub:#9aa2b5;--pri:#7c97ff;--pri2:#27304d;--ok:#3ddc84;--no:#ff6b6b;--warn:#ffc46b;--warnbg:#2a2416;--line:#2c3140;--sh:none}}
-:root[data-theme="dark"]{--bg:#12141b;--card:#1d212b;--tx:#eceef4;--sub:#9aa2b5;--pri:#7c97ff;--pri2:#27304d;--ok:#3ddc84;--no:#ff6b6b;--warn:#ffc46b;--warnbg:#2a2416;--line:#2c3140;--sh:none}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
-#app{max-width:520px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px))}
-h1{font-size:22px;line-height:1.3;margin:2px 0 6px;letter-spacing:-.02em}
-h2{font-size:15px;margin:0 0 10px;letter-spacing:-.01em}
-h3{margin:0 0 4px;font-size:14.5px}
-p{margin:0 0 8px}
-small,.sub{color:var(--sub);font-size:12.5px;font-weight:400}
-.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
-.hero{padding:20px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#3d6bff,#7b61ff);box-shadow:0 10px 24px rgba(61,107,255,.30);margin-bottom:14px}
-.hero .eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.85}
-.hero h1{color:#fff}
-.hero p{color:rgba(255,255,255,.9);font-size:13px;margin:0}
-.hero b{color:#fff}
-.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.badges span{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.18)}
-.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
-.row:first-of-type{border-top:0}
-.row label{flex:1;min-width:0;font-size:14px;font-weight:600}
-.row label small{display:block;font-weight:400;margin-top:1px}
-.field{flex:0 0 46%;max-width:215px;min-width:0;display:flex;align-items:center;gap:4px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;justify-content:flex-end}
-.field:focus-within{border-color:var(--pri)}
-.field input,.field select{width:100%;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:16px;text-align:right;font-variant-numeric:tabular-nums;padding:0;outline:none;-webkit-appearance:none;appearance:none}
-.field .u{flex:none;font-size:12px;color:var(--sub);font-weight:700}
-.seg{display:flex;gap:6px;flex:none}
-.seg button{padding:9px 12px;border-radius:11px;background:var(--bg);border:1.5px solid var(--line);font-size:13px;font-weight:700;color:var(--sub);font-family:inherit}
-.seg button[aria-pressed="true"]{background:var(--pri2);border-color:var(--pri);color:var(--pri)}
-.hint{font-size:12px;color:var(--sub);margin:6px 0 0}
-.rcard{padding:18px 16px;border-radius:18px;margin-bottom:12px;background:var(--card);box-shadow:var(--sh)}
-.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
-.tag{flex:none;font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--pri2);color:var(--pri)}
-.big{font-size:30px;font-weight:900;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;margin:4px 0 2px}
-.big small{font-size:15px;font-weight:800;color:var(--sub);letter-spacing:0}
-.big.ok{color:var(--ok)}
-.lines{margin-top:6px}
-.line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
-.line:first-child{border-top:0}
-.line span:first-child{color:var(--sub);font-weight:600;min-width:0}
-.line b{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.line.total b{color:var(--pri);font-size:15px}
-.line.minus b{color:var(--no)}
-.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0 6px;display:flex}
-.bar i{display:block;height:100%}
-.bar i.a{background:var(--pri)}
-.bar i.b{background:#7b61ff}
-.bar i.c{background:#f5a524}
-.bar i.d{background:#16b364}
-.bar i.e{background:var(--sub);opacity:.5}
-.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--sub);font-weight:600}
-.legend em{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px;font-style:normal;vertical-align:1px}
-.note{margin:10px 0 0;padding:11px 13px;border-radius:13px;background:var(--bg);font-size:12.5px;color:var(--sub);line-height:1.55}
-.note b{color:var(--tx)}
-.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px}
-.cmpbox{background:var(--bg);border-radius:14px;padding:11px 12px;min-width:0}
-.cmpbox .k{font-size:11.5px;color:var(--sub);font-weight:700;line-height:1.35}
-.cmpbox .v{font-size:22px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.25;margin-top:2px}
-.cmpbox .v small{font-size:12px;font-weight:800;color:var(--sub)}
-.cmpbox.me .v{color:var(--pri)}
-.tip{display:flex;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
-.tip:first-of-type{border-top:0;padding-top:2px}
-.tip .n{flex:none;width:22px;height:22px;border-radius:8px;background:var(--pri2);color:var(--pri);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:1px}
-.tip .b{min-width:0}
-.tip h3{font-size:13.5px;font-weight:800;margin:0 0 3px}
-.tip p{font-size:12.5px;color:var(--sub);margin:0}
-.tip p b{color:var(--tx);font-variant-numeric:tabular-nums}
-table.t{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 2px}
-table.t th,table.t td{padding:7px 4px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
-table.t th{color:var(--sub);font-weight:700;border-top:0;font-size:11.5px}
-table.t td:first-child,table.t th:first-child{text-align:left}
-.cta-box{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--sh);margin-bottom:12px}
-.cta{display:flex;align-items:center;gap:10px;width:100%;padding:14px;border-radius:14px;background:var(--pri);color:#fff;font-weight:800;font-size:14.5px;text-decoration:none;margin-top:8px;box-shadow:0 6px 16px rgba(61,107,255,.25);border:0;font-family:inherit;text-align:left}
-.cta .ic{flex:none;font-size:19px}
-.cta .tx{flex:1;min-width:0}
-.cta .tx small{display:block;color:rgba(255,255,255,.82);font-size:11.5px;font-weight:600;margin-top:1px}
-.cta.ghost{background:var(--pri2);color:var(--pri);box-shadow:none}
-.cta.ghost .tx small{color:var(--sub)}
-.lnk{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--sub);text-decoration:underline;text-underline-offset:2px}
-.disc{font-size:11.5px;color:var(--sub);line-height:1.6;padding:0 4px 8px}
-.disc b{color:var(--tx)}
-.mail label.agree{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--sub);margin:12px 0 4px;line-height:1.5}
-.mail label.agree input{margin:2px 0 0;flex:none;width:16px;height:16px;accent-color:var(--pri)}
-.mail .mline{font-size:12.5px;margin:8px 0 0;font-weight:700}
-.mail .mline.bad{color:var(--no)}
-.mail .mline.good{color:var(--ok)}
-.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:9}
-.dock .in{max-width:488px;margin:0 auto;display:flex;align-items:center;gap:10px}
-.dock .lab{flex:1;min-width:0;font-size:11.5px;color:var(--sub);font-weight:700;line-height:1.3}
-.dock .lab b{display:block;font-size:16px;color:var(--tx);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.dock button{flex:none;padding:11px 16px;border-radius:13px;background:var(--pri);color:#fff;font-weight:800;font-size:13.5px;border:0;font-family:inherit}
-#top{display:block;height:1px}
-@media (max-width:359px){.big{font-size:26px}.cmpbox .v{font-size:19px}.row{flex-wrap:wrap;gap:4px;padding:10px 0}.row label{flex:1 1 100%}.row label small{display:inline;margin-left:4px}.field{flex:1 1 auto;max-width:none;margin-left:auto}.seg{flex:1 1 auto;justify-content:flex-end}}
-@media print{.dock{display:none}#app{padding-bottom:16px}}
-.tools{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}
-.tools a{flex:1 1 21%;text-align:center;padding:9px 6px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--sub);text-decoration:none;font-size:11.5px;font-weight:700;box-shadow:var(--sh);letter-spacing:-.02em;white-space:nowrap}
-.tools a[aria-current="page"]{background:var(--pri);border-color:var(--pri);color:#fff}
-</style>
-<!-- SEO: canonical, social card, structured data -->
-<link rel="canonical" href="https://james-tax-quiz-60.web.app/salary">
-<meta property="og:url" content="https://james-tax-quiz-60.web.app/salary">
-<meta property="og:image" content="https://james-tax-quiz-60.web.app/icon-512.png">
-<meta property="og:site_name" content="제임스의 노트">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="월급 실수령액·퇴직금·실업급여 계산기">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"월급 실수령액·퇴직금·실업급여 계산기","url":"https://james-tax-quiz-60.web.app/salary","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
-</head>
-<body>
-<div id="app">
-<a id="top"></a>
+:root{--navy:#0F2A44;--gold:#C9A227;--emerald:#0E9F7A;--cream:#FAF6EF;--ink:#2B2B2B}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--cream);color:var(--ink)}
+header{background:linear-gradient(160deg,#0F2A44,#173a5e);color:#fff;padding:34px 20px 26px;text-align:center}
+.mark{color:var(--gold);letter-spacing:3px;font-size:12px;font-weight:700}
+h1{margin:10px 0 6px;font-size:30px}header p{margin:0;color:#d8e2ee;font-size:15px}
+main{max-width:720px;margin:0 auto;padding:18px 14px 56px}
+.card{background:#fff;border-radius:18px;padding:22px;margin:14px 0;box-shadow:0 3px 16px rgba(15,42,68,.09)}
+label{font-weight:800;display:block;margin:16px 0 8px}label:first-child{margin-top:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1.5px solid #d5dce5;background:#fff;border-radius:999px;padding:9px 15px;font-size:15px;font-weight:700;cursor:pointer}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+input[type=range]{width:100%;accent-color:var(--gold);height:34px}
+.row{display:flex;align-items:center;gap:10px}.row input[type=number]{flex:1;padding:13px;font-size:19px;font-weight:800;border:1.5px solid #d5dce5;border-radius:12px;text-align:right}
+.unit{font-weight:800;color:#5b6b7d}
+.stepper{display:flex;align-items:center;gap:14px}.stepper button{width:44px;height:44px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:22px;cursor:pointer}
+.stepper b{font-size:20px;min-width:70px;text-align:center}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid #eef1f5;font-weight:700}
+.toggle input{width:24px;height:24px;accent-color:var(--emerald)}
+button.main{width:100%;padding:16px;font-size:18px;font-weight:800;border:0;border-radius:14px;background:var(--gold);color:var(--navy);cursor:pointer;margin-top:18px}
+button.sub{width:100%;padding:14px;font-size:16px;font-weight:800;border:0;border-radius:12px;background:var(--navy);color:#fff;cursor:pointer;margin-top:10px}
+button.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.big{font-size:42px;font-weight:900;color:var(--navy);letter-spacing:-1px}
+.sub2{color:#5b6b7d;font-size:14px}
+.flex{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:10px 4px;border-bottom:1px solid #eef1f5}td:last-child{text-align:right;font-weight:800}
+.bar{height:8px;background:#eef1f5;border-radius:99px;overflow:hidden;margin:3px 0 9px}.bar i{display:block;height:100%;border-radius:99px;transition:width .7s ease}
+.ai{border-left:6px solid var(--emerald);background:#f2fbf7}.tip{border-left:6px solid var(--gold);background:#fdf8ec}
+.next{background:var(--navy);color:#fff}.next .big{color:var(--gold);font-size:30px}
+ol{line-height:1.95;padding-left:20px}
+footer{text-align:center;color:#6b7684;font-size:13px;padding:22px;line-height:1.8}
+canvas{display:none}
+body.dark{background:#10161f;color:#e8edf3}body.dark .card{background:#1b2431;box-shadow:none}
+body.dark .chip{background:#1b2431;color:#e8edf3;border-color:#3a4656}body.dark .chip.on{background:var(--gold);color:var(--navy)}
+body.dark .row input[type=number]{background:#121a24;color:#e8edf3;border-color:#3a4656}
+body.dark td{border-bottom-color:#2c3746}body.dark .toggle{border-top-color:#2c3746}
+body.dark .sub2{color:#a7b3c2}body.dark .big{color:#fff}body.dark .ai{background:#14261f}body.dark .tip{background:#2a2413}
+body.dark button.ghost{background:#1b2431;color:#e8edf3;border-color:#5b6b7d}
+body.bigfont{font-size:18px}body.bigfont .sub2{font-size:16px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}.msg{color:var(--emerald);font-weight:800;min-height:20px}
+/* v3.1 매력 업그레이드 */
+body{line-height:1.55}
+header{background:radial-gradient(120% 160% at 50% -20%,#1d4a73 0%,#0F2A44 55%,#0a1e33 100%);padding:42px 20px 30px;border-bottom:4px solid var(--gold)}
+h1{font-size:34px;letter-spacing:-.5px}
+.card{border-radius:22px;padding:24px 22px;box-shadow:0 10px 30px rgba(15,42,68,.10);border:1px solid rgba(15,42,68,.05)}
+.card h3{margin:2px 0 14px;font-size:20px;color:var(--navy);letter-spacing:-.3px}
+.card h3::before{content:"";display:inline-block;width:5px;height:18px;background:linear-gradient(var(--gold),var(--emerald));border-radius:3px;margin-right:9px;vertical-align:-3px}
+.next h3{color:#fff}
+.big{font-variant-numeric:tabular-nums}
+.chip{transition:all .15s ease}.chip:hover{border-color:var(--gold);transform:translateY(-1px)}
+.chip.on{background:linear-gradient(135deg,var(--navy),#1d4a73);box-shadow:0 4px 12px rgba(15,42,68,.25)}
+.row input[type=number]{transition:border-color .15s,box-shadow .15s}
+.row input[type=number]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.25)}
+button.main{background:linear-gradient(135deg,#e0bc3a,var(--gold));box-shadow:0 8px 20px rgba(201,162,39,.4);transition:transform .15s}
+button.main:hover{transform:translateY(-1px)}
+button.sub{transition:transform .15s}button.sub:hover{transform:translateY(-1px)}
+.stepper button{box-shadow:0 4px 12px rgba(15,42,68,.25)}
+.toggle input{cursor:pointer}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 4px}
+.stat{background:var(--cream);border-radius:14px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:17px;color:var(--navy);font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:#5b6b7d;font-weight:700}
+.ai{border-left:none;background:linear-gradient(160deg,#f2fbf7,#eaf6f0)}
+.ai h3::before{background:var(--emerald)}
+.aibadge{display:inline-block;background:var(--emerald);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;vertical-align:2px;margin-left:6px;letter-spacing:1px}
+.future{background:linear-gradient(165deg,#0F2A44 0%,#123a5c 60%,#0d3b34 130%);color:#eef4fa;border:none}
+.future h3{color:#fff}.future label{color:#d8e2ee}
+.future .row input[type=number]{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.3)}
+.future .unit{color:#b9c9da}
+.future .big{color:var(--gold)}
+.future .sub2{color:#b9c9da}
+.hope{font-size:17px;line-height:1.85;font-weight:700;color:#fff}
+.hope b{color:var(--gold)}
+.future table td{border-bottom-color:rgba(255,255,255,.14)}
+#futureChart{width:100%;height:auto;display:block;margin:8px 0 2px}
+body.dark .card h3{color:#fff}
+body.dark .stat{background:#121a24}body.dark .stat b{color:#fff}body.dark .stat span{color:#a7b3c2}
+body.dark .ai{background:linear-gradient(160deg,#14261f,#101f19)}
+@media(max-width:480px){.card{padding:20px 16px}.big{font-size:36px}h1{font-size:28px}.stat b{font-size:15px}}
 
-<header class="hero">
-  <div class="eyebrow">제임스의 노트 · 무료 계산기 5호</div>
-  <h1>월급 실수령액 계산기<br>2026 · 2027</h1>
-  <p>세전 월급에서 <b>4대보험과 소득세</b>를 떼고 통장에 남는 돈. 그리고 그 월급이 그만둘 때 <b>얼마가 되는지</b>(퇴직금·실업급여)까지 한 화면에서 봅니다.</p>
-  <div class="badges"><span>2026 요율 확정</span><span>2027 국민연금 10%</span><span>근로자 부담 9.717%</span><span>퇴직소득세 포함</span></div>
-</header>
-
-<nav class="tools" aria-label="무료 도구">
-  <a href="https://james-tax-quiz-60.web.app/calc">부동산</a>
-  <a href="https://james-tax-quiz-60.web.app/cbam">CBAM</a>
-  <a href="https://james-tax-quiz-60.web.app/year-end">연말정산</a>
-  <a href="https://james-tax-quiz-60.web.app/sub">구독</a>
-  <a href="https://james-tax-quiz-60.web.app/salary" aria-current="page">월급</a>
-  <a href="https://james-tax-quiz-60.web.app/rent">전세·월세</a>
-  <a href="https://james-tax-quiz-60.web.app/refund">3.3%</a>
-</nav>
-
-<section class="card" aria-label="입력">
-  <h2>내 월급</h2>
-  <div class="row" style="border-top:0">
-    <label>기준 연도<small>2027년은 확정된 것만 반영</small></label>
-    <div class="seg" role="group" aria-label="기준 연도">
-      <button type="button" data-year="2026" aria-pressed="true">2026</button>
-      <button type="button" data-year="2027" aria-pressed="false">2027</button>
-    </div>
-  </div>
-  <div class="row">
-    <label for="pay">세전 월급<small>연봉이면 12로 나눈 값</small></label>
-    <div class="field"><input id="pay" inputmode="numeric" value="3,000,000"><span class="u">원</span></div>
-  </div>
-  <div class="row">
-    <label for="nonTax">비과세액<small>식대 월 20만원이 흔합니다</small></label>
-    <div class="field"><input id="nonTax" inputmode="numeric" value="200,000"><span class="u">원</span></div>
-  </div>
-  <div class="row">
-    <label for="family">부양가족 수<small>본인 포함. 연말정산 기본공제 인원</small></label>
-    <div class="field"><input id="family" inputmode="numeric" value="1"><span class="u">명</span></div>
-  </div>
-  <p class="hint">입력값은 서버로 보내지 않고 이 브라우저 안에서만 계산합니다.</p>
-</section>
-
-<section class="rcard" aria-live="polite">
-  <div class="rhead"><h2 style="margin:0">① 통장에 들어오는 돈</h2><span class="tag" id="yearTag">2026년</span></div>
-  <div class="big ok" id="net">—</div>
-  <small id="netSub">—</small>
-  <div class="bar" aria-hidden="true" style="margin-top:14px">
-    <i class="a" id="bNet" style="width:0"></i><i class="b" id="bPen" style="width:0"></i><i class="c" id="bHealth" style="width:0"></i><i class="d" id="bEmp" style="width:0"></i><i class="e" id="bTax" style="width:0"></i>
-  </div>
-  <div class="legend"><span><em style="background:var(--pri)"></em>실수령</span><span><em style="background:#7b61ff"></em>국민연금</span><span><em style="background:#f5a524"></em>건강·요양</span><span><em style="background:#16b364"></em>고용보험</span><span><em style="background:var(--sub);opacity:.5"></em>소득세</span></div>
-  <div class="lines">
-    <div class="line"><span>세전 월급</span><b id="lPay">—</b></div>
-    <div class="line minus"><span>국민연금 <small id="penRate"></small></span><b id="lPen">—</b></div>
-    <div class="line minus"><span>건강보험 <small id="hiRate"></small></span><b id="lHi">—</b></div>
-    <div class="line minus"><span>장기요양 <small id="ltRate"></small></span><b id="lLt">—</b></div>
-    <div class="line minus"><span>고용보험 <small id="eiRate"></small></span><b id="lEi">—</b></div>
-    <div class="line minus"><span>소득세 + 지방소득세 <small id="taxRate"></small></span><b id="lTax">—</b></div>
-    <div class="line total"><span>실수령액</span><b id="lNet">—</b></div>
-  </div>
-  <p class="note" id="netNote">—</p>
-</section>
-
-<section class="rcard">
-  <h2>② 1년으로 보면</h2>
-  <div class="cmp">
-    <div class="cmpbox me"><div class="k">연 실수령액</div><div class="v" id="yearNet">—</div></div>
-    <div class="cmpbox"><div class="k">연봉(세전 × 12)</div><div class="v" id="yearPay">—</div></div>
-  </div>
-  <div class="lines">
-    <div class="line"><span>연간 4대보험료(근로자)</span><b id="lYearIns">—</b></div>
-    <div class="line"><span>연간 소득세</span><b id="lYearTax">—</b></div>
-    <div class="line"><span>연간 지방소득세</span><b id="lYearLocal">—</b></div>
-    <div class="line total"><span>회사가 내는 4대보험(참고)</span><b id="lYearOwner">—</b></div>
-  </div>
-  <p class="note" id="yearNote">—</p>
-</section>
-
-<section class="rcard">
-  <h2>③ 그만두면 — 퇴직금</h2>
-  <p class="sub" style="margin:0 0 4px">1년 이상 근무하고 15시간 이상 일했다면 퇴직금은 법으로 정해져 있습니다. 퇴직소득세까지 반영했습니다.</p>
-  <div class="row">
-    <label for="years">근속연수<small>입사일부터 마지막 근무일까지</small></label>
-    <div class="field"><input id="years" inputmode="decimal" value="3"><span class="u">년</span></div>
-  </div>
-  <div class="row">
-    <label for="avgPay">퇴직 전 3개월 평균 월급<small>상여·수당 포함. 비우면 월급 그대로</small></label>
-    <div class="field"><input id="avgPay" inputmode="numeric" value="0"><span class="u">원</span></div>
-  </div>
-  <div class="big" id="sev">—</div>
-  <small id="sevSub">—</small>
-  <div class="lines">
-    <div class="line"><span>1일 평균임금 <small>(3개월 임금 ÷ 92일)</small></span><b id="lDayAvg">—</b></div>
-    <div class="line"><span>퇴직금(세전)</span><b id="lSevGross">—</b></div>
-    <div class="line minus"><span>퇴직소득세 + 지방소득세</span><b id="lSevTax">—</b></div>
-    <div class="line total"><span>받는 돈</span><b id="lSevNet">—</b></div>
-  </div>
-  <p class="note" id="sevNote">—</p>
-</section>
-
-<section class="rcard">
-  <h2>④ 그만두면 — 실업급여</h2>
-  <p class="sub" style="margin:0 0 4px">퇴직 전 평균임금의 60%를 받되 하루 상·하한 사이로 정해집니다. 2026년은 상한 68,100원, 하한 66,048원이라 차이가 2,052원뿐입니다.</p>
-  <div class="row">
-    <label>퇴직 당시 나이<small>50세 이상이면 급여일수가 늘어납니다</small></label>
-    <div class="seg" role="group" aria-label="나이">
-      <button type="button" data-age="under" aria-pressed="true">50세 미만</button>
-      <button type="button" data-age="over" aria-pressed="false">50세 이상</button>
-    </div>
-  </div>
-  <div class="row">
-    <label for="insured">고용보험 가입기간</label>
-    <div class="field" style="flex:0 0 50%"><select id="insured">
-      <option value="0">1년 미만</option>
-      <option value="1" selected>1~3년</option>
-      <option value="2">3~5년</option>
-      <option value="3">5~10년</option>
-      <option value="4">10년 이상</option>
-    </select></div>
-  </div>
-  <div class="big" id="ui">—</div>
-  <small id="uiSub">—</small>
-  <div class="lines">
-    <div class="line"><span>1일 구직급여</span><b id="lUiDay">—</b></div>
-    <div class="line"><span>받는 날수(소정급여일수)</span><b id="lUiDays">—</b></div>
-    <div class="line"><span>한 달 환산(30일)</span><b id="lUiMonth">—</b></div>
-    <div class="line total"><span>총 받는 금액</span><b id="lUiTotal">—</b></div>
-  </div>
-  <p class="note" id="uiNote">—</p>
-</section>
-
-<section class="rcard mail" id="mailBox">
-  <h2>이 계산 결과, 메일로 받아 두기</h2>
-  <p class="sub" style="margin:0 0 2px">지금 숫자와 함께 <b>월급·퇴직금에서 새는 돈 체크리스트 12항</b>을 정리해 보내 드립니다. 무료이고 광고 메일이 아닙니다.</p>
-  <div class="row" style="margin-top:8px">
-    <label for="email">이메일</label>
-    <div class="field" style="flex:0 0 62%;max-width:none"><input id="email" type="email" inputmode="email" placeholder="name@example.com" style="text-align:left;font-weight:600"></div>
-  </div>
-  <label class="agree"><input type="checkbox" id="agree"><span>계산 결과 요약과 체크리스트를 받기 위해 이메일을 수집·이용하는 데 동의합니다. 수신을 거부하면 바로 삭제합니다.</span></label>
-  <button class="cta" id="mailBtn" type="button" style="margin-top:6px">
-    <span class="ic">✉️</span>
-    <span class="tx">결과 요약 받기<small>보통 1시간 안에 자동 발송 · 주소는 발송 목적으로만 사용</small></span>
-  </button>
-  <p class="mline" id="mailMsg" role="status"></p>
-</section>
-
+details.more{margin:14px 0;border:1.5px dashed #d5dce5;border-radius:12px;padding:10px 14px}
+details.more summary{font-weight:800;color:var(--navy);cursor:pointer;padding:4px 0}
+#stickyNet{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;background:var(--navy);color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;box-shadow:0 8px 24px rgba(15,42,68,.35);z-index:50;white-space:nowrap}
+#stickyNet b{color:#e8c766;font-size:18px}
+body{padding-bottom:76px}
+</style></head><body>
+<header><div class="mark">JAMES'S NOTE · 제임스의 노트</div><h1>숫자부터 놓겠습니다.</h1>
+<p>월급 실수령액 계산기 — 오늘 통장부터 20년 뒤 자산까지, 한 번에 그려 봅니다</p>
+<div style="margin-top:14px;display:flex;gap:8px;justify-content:center">
+<button class="chip" onclick="document.body.classList.toggle('dark')" aria-label="다크모드 켜기 끄기">🌙 다크모드</button>
+<button class="chip" onclick="document.body.classList.toggle('bigfont')" aria-label="글자 크게 보기 켜기 끄기">글자 크게</button></div></header>
+<main>
 <section class="card">
-  <h2>2026년과 2027년, 무엇이 달라지나</h2>
-  <table class="t">
-    <tr><th>항목</th><th>2026</th><th>2027</th></tr>
-    <tr><td>국민연금(근로자)</td><td>4.75%</td><td>5.00%</td></tr>
-    <tr><td>건강보험(근로자)</td><td>3.595%</td><td>3.595%</td></tr>
-    <tr><td>장기요양(건보료 대비)</td><td>13.14%</td><td>13.90%</td></tr>
-    <tr><td>고용보험(근로자)</td><td>0.9%</td><td>1.0%</td></tr>
-    <tr><td>최저임금(시급)</td><td>10,320원</td><td>10,700원</td></tr>
-    <tr><td>실업급여 1일 하한</td><td>66,048원</td><td>68,480원</td></tr>
-  </table>
-  <p class="sub" style="margin:8px 0 0">국민연금은 법률로 확정됐습니다(2026년 9.5% → 2033년 13%, 해마다 0.5%p). 건강보험은 2026년 9월 8일 건강보험정책심의위원회에서 7.19% 동결이 결정됐습니다. 장기요양 13.90%와 고용보험 2.0%는 각각 위원회 의결·시행령 개정안 단계라 <b>확정 전</b>입니다. 그래서 2027년 계산은 '지금까지 정해진 것'만 반영하고, 나머지는 2026년 요율을 그대로 씁니다.</p>
+<label>입력 방식</label>
+<div class="chips" id="modeChips"></div>
+<label id="salaryLabel">세전 월급 — 눌러서 고르거나 밀어 보세요</label>
+<div class="chips" id="chips"></div>
+<input type="range" id="slider" min="150" max="10000" step="10" value="300" aria-label="월급 슬라이더">
+<div class="row"><input type="number" id="salaryMan" value="300" inputmode="numeric"><span class="unit">만 원</span></div>
+<label>연간 상여금 (없으면 0)</label>
+<div class="row"><input type="number" id="bonusMan" value="0" inputmode="numeric"><span class="unit">만 원 / 년</span></div>
+<div class="toggle"><span>연봉에 퇴직금 포함 (연봉 모드에서 ÷13)</span><input type="checkbox" id="severance"></div>
+<div class="toggle"><span>만 60세 이상 (국민연금 제외)</span><input type="checkbox" id="over60"></div>
+<div class="toggle"><span>식대 비과세 월 20만 원 있음</span><input type="checkbox" id="meal"></div>
+<details class="more"><summary>비과세 항목 더 보기 — 해당되는 것만 켜세요</summary>
+<div class="toggle"><span>자가운전보조금 비과세 월 20만 원 있음</span><input type="checkbox" id="car"></div>
+<div class="toggle"><span>출산·보육수당 비과세 월 20만 원 있음 (2026년부터 자녀 1인당)</span><input type="checkbox" id="baby"></div>
+<div class="toggle"><span>연구보조비 비과세 월 20만 원 있음</span><input type="checkbox" id="research"></div>
+<div class="toggle"><span>취재수당 비과세 월 20만 원 있음</span><input type="checkbox" id="press"></div>
+<div class="toggle"><span>벽지수당 비과세 월 20만 원 있음</span><input type="checkbox" id="remote"></div>
+<div class="toggle"><span>국외근로소득 비과세 월 100만 원 있음</span><input type="checkbox" id="abroad"></div>
+<div class="toggle"><span>생산직 야간근로수당 비과세 (연 240만 원, 요건 해당 시)</span><input type="checkbox" id="night"></div>
+</details>
+<label>부양가족 수 (본인 포함)</label>
+<div class="stepper"><button onclick="fam(-1)" aria-label="줄이기">−</button><b id="famN">1명</b><button onclick="fam(1)" aria-label="늘리기">+</button></div>
+<details class="more"><summary>가족·공제 상세 — 자녀·경로우대·장애인·원천징수 비율</summary>
+<label>8세 이상 20세 이하 자녀 수 (간이세액표 자녀 차감)</label>
+<div class="stepper"><button onclick="kid(-1)" aria-label="줄이기">−</button><b id="kidN">0명</b><button onclick="kid(1)" aria-label="늘리기">+</button></div>
+<label>경로우대 추가공제 대상 (70세 이상 부양가족)</label>
+<div class="stepper"><button onclick="seniorFn(-1)" aria-label="줄이기">−</button><b id="seniorN">0명</b><button onclick="seniorFn(1)" aria-label="늘리기">+</button></div>
+<label>장애인 추가공제 대상</label>
+<div class="stepper"><button onclick="disabledFn(-1)" aria-label="줄이기">−</button><b id="disabledN">0명</b><button onclick="disabledFn(1)" aria-label="늘리기">+</button></div>
+<label>원천징수 비율 선택</label>
+<div class="chips" id="rateChips"></div>
+</details>
+<details class="more"><summary>부업·연금저축·배당·청약 — 있으면 열어 보세요</summary>
+<label>월 부업 수입 (프리랜서·플랫폼 등, 없으면 0)</label>
+<div class="row"><input type="number" id="sideMan" value="0" inputmode="numeric"><span class="unit">만 원 / 월</span></div>
+<label>월 연금저축 납입액 (없으면 0)</label>
+<div class="row"><input type="number" id="pensionMan" value="0" inputmode="numeric"><span class="unit">만 원 / 월</span></div>
+<label>월 IRP 납입액 (없으면 0)</label>
+<div class="row"><input type="number" id="irpMan" value="0" inputmode="numeric"><span class="unit">만 원 / 월</span></div>
+<label>월 배당소득 (주식 배당 월 환산, 없으면 0)</label>
+<div class="row"><input type="number" id="dividendMan" value="0" inputmode="numeric"><span class="unit">만 원 / 월</span></div>
+<label>월 주택청약종합저축 납입액 (없으면 0)</label>
+<div class="row"><input type="number" id="housingMan" value="0" inputmode="numeric"><span class="unit">만 원 / 월</span></div>
+</details>
+<div class="toggle"><span>계산할 때 소리·진동 켜기</span><input type="checkbox" id="sound" checked></div>
+<button class="main" onclick="calc(true)">내 실수령액 계산하기</button>
+<p class="sub2">입력값은 서버로 보내지 않고 이 기기 안에서만 계산됩니다.</p>
 </section>
 
-<section class="card">
-  <h2>실수령액이 계산기마다 다른 이유</h2>
-  <div class="tip"><div class="n">1</div><div class="b"><h3>회사는 '간이세액표'로 뗍니다</h3><p>매달 떼는 소득세는 연말정산 결과를 12로 나눈 값이 아니라 국세청 간이세액표에서 읽은 금액입니다. 표는 부양가족 수와 월급으로 정해지고, 80%·100%·120% 중 고를 수 있습니다. 연말정산에서 차액이 정산되므로 <b>1년 합계는 이 계산기와 거의 같아집니다.</b></p></div></div>
-  <div class="tip"><div class="n">2</div><div class="b"><h3>비과세가 생각보다 큽니다</h3><p>식대 월 20만원은 세금도 보험료도 붙지 않습니다. 연봉 3,600만원이라도 식대 240만원이 들어 있으면 과세 대상은 3,360만원입니다. 연구수당·보육수당·자가운전보조금도 요건을 갖추면 비과세입니다.</p></div></div>
-  <div class="tip"><div class="n">3</div><div class="b"><h3>국민연금은 상한에서 멈춥니다</h3><p>2026년 7월~2027년 6월 기준소득월액 상한은 <b>659만원</b>입니다. 월급이 800만원이어도 연금보험료는 659만원의 4.75%인 313,025원에서 더 늘지 않습니다. 건강보험은 별도 상한(노사 합계 월 9,183,480원)이 있습니다.</p></div></div>
+<section class="card"><div class="sub2">통장에 들어오는 돈 (2026년 기준 추정)</div>
+<div class="flex"><div style="flex:1;min-width:220px"><div class="big" id="net" aria-live="polite">—</div><div class="sub2" id="netSub"></div><div class="sub2" id="netGrade" style="margin-top:6px;font-weight:800;color:var(--emerald)"></div><div class="sub2" id="netExtra" style="margin-top:6px;font-weight:700;color:var(--navy)"></div></div>
+<svg width="150" height="150" viewBox="0 0 42 42" aria-label="공제 비중 도넛 그래프">
+<circle cx="21" cy="21" r="15.9" fill="none" stroke="#eef1f5" stroke-width="5"/>
+<circle id="donutIns" cx="21" cy="21" r="15.9" fill="none" stroke="#0F2A44" stroke-width="5" stroke-dasharray="0 100" transform="rotate(-90 21 21)"/>
+<circle id="donutTax" cx="21" cy="21" r="15.9" fill="none" stroke="#C9A227" stroke-width="5" stroke-dasharray="0 100" transform="rotate(-90 21 21)"/>
+<text x="21" y="20" text-anchor="middle" font-size="6.5" font-weight="800" fill="#0F2A44" id="donutPct">—</text>
+<text x="21" y="25.5" text-anchor="middle" font-size="3.6" fill="#5b6b7d">먼저 빠지는 비율</text></svg></div>
+<div class="statgrid">
+<div class="stat"><b id="statRate">—</b><span>실수령률</span></div>
+<div class="stat"><b id="statDeduct">—</b><span>매달 빠지는 돈</span></div>
+<div class="stat"><b id="statYear">—</b><span>세후 연봉</span></div></div>
+<div id="bars"></div><table id="rows"></table>
+<button class="sub" onclick="speak()">🔊 내 숫자를 소리로 듣기</button>
 </section>
 
-<section class="card">
-  <h2>퇴직금과 실업급여에서 사람들이 놓치는 것</h2>
-  <div class="tip"><div class="n">1</div><div class="b"><h3>퇴직금은 '평균임금'으로 계산합니다</h3><p>연봉의 1/12이 아닙니다. 퇴직 전 3개월에 받은 임금 총액을 그 기간 일수(92일)로 나눈 1일 평균임금 × 30일 × 근속연수입니다. 연말에 상여가 몰려 있으면 퇴직 시점을 조금 늦추는 것만으로 금액이 달라집니다.</p></div></div>
-  <div class="tip"><div class="n">2</div><div class="b"><h3>퇴직소득세는 '나눠서' 매깁니다</h3><p>퇴직금 전액에 소득세율을 매기면 세금이 폭발합니다. 그래서 근속연수공제를 빼고, 12개월치로 환산한 뒤 세율을 매기고, 다시 근속연수를 곱합니다. 10년 근속 3,000만원이면 세금이 20만원대입니다.</p></div></div>
-  <div class="tip"><div class="n">3</div><div class="b"><h3>실업급여는 '신청한 날'부터 12개월</h3><p>받을 일수가 남아 있어도 이직 다음 날부터 12개월이 지나면 사라집니다. 신청 후 7일은 대기기간이라 돈이 나오지 않습니다. 퇴직하면 바로 고용24에서 구직등록부터 하세요.</p></div></div>
-  <div class="tip"><div class="n">4</div><div class="b"><h3>자발적 퇴사는 원칙적으로 안 됩니다</h3><p>권고사직·계약만료·정년은 됩니다. 자발적 퇴사라도 임금 체불, 직장 내 괴롭힘, 통근 3시간 이상 등 정당한 사유가 인정되면 받을 수 있습니다. 이 계산기는 금액만 계산하고 수급 자격은 판정하지 않습니다.</p></div></div>
+<section class="card"><h3>월급 + 부업 + 배당, 월 총 현금흐름은?</h3>
+<div class="big" id="totalFlow" aria-live="polite">—</div>
+<div class="sub2" id="totalFlowSub" style="line-height:1.8"></div>
+<table id="extraRows"></table>
+<p class="sub2" id="extraText" style="line-height:1.85"></p></section>
+
+
+<section class="card future"><h3>미래 자산 그래프 — 지금 저축이 그리는 20년</h3>
+<p class="hope" id="hopeText">—</p>
+<svg id="futureChart" viewBox="0 0 640 300" role="img" aria-label="5년 10년 20년 뒤 자산 그래프"></svg>
+<table id="futureRows"></table>
+<label>현재 자산 (없으면 0)</label>
+<div class="row"><input type="number" id="assetMan" value="0" inputmode="numeric"><span class="unit">만 원</span></div>
+<label>추가 월 저축 (부업 잉여·생활비 절약 등, 없으면 0)</label>
+<div class="row"><input type="number" id="saveMan" value="50" inputmode="numeric"><span class="unit">만 원 / 월</span></div>
+<label>목표 금액</label>
+<div class="row"><input type="number" id="targetMan" value="10000" inputmode="numeric"><span class="unit">만 원</span></div>
+<label>연 수익률 가정 — <span id="yieldLabel">4%</span> (슬라이더로 바꿔 보세요)</label>
+<input type="range" id="yieldSlider" min="0" max="10" step="0.5" value="4" aria-label="연 수익률 가정 슬라이더">
+<p class="sub2" id="futureNote" style="line-height:1.85"></p>
+<p class="sub2" style="line-height:1.85">※ 위 그래프는 입력한 월 저축액(연금저축·IRP·청약 납입 + 추가 월 저축)과 가정한 연 수익률이 20년 내내 이어진다고 본 단순 복리 예시입니다. 실제 수익은 보장되지 않으며, 물가 상승과 세금, 수수료는 반영하지 않았습니다. 특정 상품을 권하는 내용이 아니니, 투자 판단은 본인 상황과 공식 자료로 확인하세요.</p></section>
+
+<section class="card next"><div>내년에는 같은 월급이어도</div><div class="big" id="nextYear">—</div>
+<p id="nextYearText" style="line-height:1.8;margin:8px 0 0"></p></section>
+
+<section class="card"><h3>회사는 나를 위해 얼마를 더 낼까요?</h3><table id="companyRows"></table>
+<p class="sub2" id="companyText" style="line-height:1.8"></p></section>
+
+<section class="card ai"><h3>내 숫자 해설<span class="aibadge">AI</span></h3><p id="aiText" style="line-height:1.85"></p></section>
+<section class="card tip"><h3>『제임스의 실무 한 끗』</h3><p id="tipText" style="line-height:1.85"></p>
+<button class="sub" onclick="shareCard()">내 숫자 공유 카드 만들기 (이미지 저장)</button>
+<button class="sub ghost" onclick="copyText()">결과 문장 복사해서 공유하기</button>
+<button class="sub ghost" onclick="shareResult()">결과 바로 공유하기 (카카오톡·문자 등)</button>
+<button class="sub ghost" onclick="copyLink()">계산기 링크 복사하기</button><p class="msg" id="msg1"></p></section>
+
+<section class="card"><h3>받고 싶은 실수령액, 세전 월급은 얼마여야 할까요?</h3>
+<label>목표 월 실수령액</label>
+<div class="chips" id="goalChips"></div>
+<div class="row" style="margin-top:10px"><input type="number" id="goalMan" value="300" inputmode="numeric"><span class="unit">만 원</span></div>
+<table id="goalRows"></table>
+<p class="sub2">위 비과세·부양가족 조건을 그대로 적용한 역계산 추정입니다. 연봉 환산은 상여금을 뺀 월급×12 기준입니다.</p></section>
+
+<section class="card"><h3>연봉 협상, 이만큼 오르면 통장은?</h3><table id="raiseRows"></table>
+<p class="sub2">연봉이 오를 때 4대보험과 세금이 함께 늘어 실수령 증가폭은 세전보다 작습니다. 협상 숫자는 이 표로 보세요.</p></section>
+
+<section class="card"><h3>월급 구간별 실수령액 한눈에</h3><table id="bandRows"></table>
+<p class="sub2">비과세·부양가족 조건은 위 입력값을 그대로 적용한 추정입니다.</p></section>
+
+<section class="card"><h3>자주 묻는 질문</h3>
+<details><summary><b>명세서 금액과 왜 다른가요?</b></summary><p style="line-height:1.85">회사는 간이세액표로 원천징수하고, 보수월액·기준소득월액은 신고 시점 금액으로 정해져 실제 월급과 다를 수 있습니다. 이 계산기의 소득세도 같은 간이세액표(2026.2.27. 개정) 조회값이라 명세서와 가깝지만, 상여금 지급 방식·비과세 구성·경로우대·장애인 추가공제(연말정산 반영) 등에 따라 차이가 날 수 있습니다.</p></details>
+<details><summary><b>원천징수 비율 80·100·120%는 뭔가요?</b></summary><p style="line-height:1.85">매달 떼는 소득세를 간이세액의 80·100·120% 중 골라 신청할 수 있습니다. 80%면 매달 더 받고 연말정산 때 더 낼 수 있고, 120%는 반대입니다.</p></details>
+<details><summary><b>비과세 항목이 많으면 무조건 좋은가요?</b></summary><p style="line-height:1.85">비과세는 보험료와 세금을 줄이지만, 국민연금·건강보험 기준 금액도 낮아져 나중에 받는 연금과 각종 급여 산정에 영향을 줄 수 있습니다.</p></details>
+<details><summary><b>상여금은 어떻게 계산되나요?</b></summary><p style="line-height:1.85">연간 상여금을 12로 나눠 월급에 더해 추정합니다. 실제 원천징수는 상여 지급 월에 몰려 더 크게 빠질 수 있습니다.</p></details><details><summary><b>부업 소득 3.3%는 끝인가요?</b></summary><p style="line-height:1.85">아닙니다. 3.3%는 미리 떼는 세금이고, 다음 해 5월 종합소득세 신고에서 월급과 합산해 정산합니다. 필요경비가 많으면 환급, 적으면 추가 납부가 나올 수 있습니다. 이 계산기는 필요경비 60% 가정으로 대략만 보여 줍니다.</p></details>
+<details><summary><b>연금저축·IRP 환급은 어떻게 정해지나요?</b></summary><p style="line-height:1.85">연금저축은 연 600만 원, IRP와 합쳐 연 900만 원까지 세액공제 대상입니다. 총급여 5,500만 원 이하면 16.5%, 넘으면 13.2%를 돌려받는 구조입니다. 다만 중도 해지하면 세금이 붙을 수 있어 노후 자금으로 묶인다는 점을 먼저 보세요.</p></details>
+<details><summary><b>배당이 많으면 세금이 달라지나요?</b></summary><p style="line-height:1.85">배당소득은 보통 15.4%를 떼고 받습니다. 이자·배당을 합친 금융소득이 연 2,000만 원을 넘으면 초과분이 다른 소득과 합산돼 세율이 올라갈 수 있습니다.</p></details>
 </section>
 
-<section class="cta-box">
-  <h2>숫자는 나왔고, 남은 건 서류입니다</h2>
-  <p class="sub" style="margin:0 0 2px">방금 나온 숫자를 들고 연말정산·퇴직 정산에서 무엇을 먼저 챙길지 한 장으로 정리해 드립니다.</p>
-  <a class="cta" href="https://james-tax-quiz-60.web.app/diagnosis" style="background:linear-gradient(135deg,#0F172A,#243354);color:#fff">
-    <span class="ic">📄</span>
-    <span class="tx">내 상황 맞춤 한 장 진단서<small>9,900원($7.50) · 결론 하나, 숫자 네 칸, 이번 달 할 일 셋 · 견본 먼저 보기</small></span>
-  </a>
-  <a class="cta ghost" href="https://gtaxplorer.gumroad.com/l/korea-tax-calculator-kit">
-    <span class="ic">🧮</span>
-    <span class="tx">연말정산·3.3%·고정비 엑셀 키트<small>12달러 · 시트 5장 + 사용 가이드 11쪽</small></span>
-  </a>
-  <a class="cta ghost" href="https://gtaxplorer.gumroad.com/l/korea-yearend-tax-30min">
-    <span class="ic">📘</span>
-    <span class="tx">Korea Year-End Tax Settlement in 30 Minutes<small>6.90달러 · 2026년 귀속 영문 가이드</small></span>
-  </a>
-  <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
-    <h3 style="font-size:13.5px;margin:0 0 6px">같이 보면 좋은 것 <small style="font-weight:400">— 제휴 링크</small></h3>
-    <a class="cta ghost" href="https://link.coupang.com/a/jiJrd1xY2S">
-      <span class="ic">🛒</span>
-      <span class="tx">카시오 수험용 계산기<small>연말정산·부가세 계산을 손으로 검산할 때</small></span>
-    </a>
-    <a class="cta ghost" href="https://link.yes24.com/a/Le716vhCDQ">
-      <span class="ic">📚</span>
-      <span class="tx">2027 해커스 세법엔딩 1<small>소득세법 구조를 표로 익히는 가장 빠른 길</small></span>
-    </a>
-    <p class="hint" style="margin-top:8px">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 애드온 활동의 일환으로도 일정액의 수수료를 제공받습니다.</p>
-  </div>
-  <a class="lnk" href="https://james-tax-note.tistory.com/pages/links">티스토리 허브에서 전체 자료 보기 →</a>
-</section>
-
-<p class="disc">
-  ※ 참고용 계산입니다. 2026년 12월 11일 확인한 4대보험 요율(4대사회보험 정보연계센터·국민연금공단), 소득세법 제47·55·59조, 고용보험법 제45·46·48·50조와 시행령 제68조, 2026년 최저임금 10,320원을 기준으로 했습니다.
-  실제 원천징수액은 간이세액표와 회사 규정에 따라 다르고, 연말정산에서 정산됩니다. 퇴직금은 3개월 임금 총액을 92일로 나눈 평균임금으로 계산했으며, 상여금·연차수당 반영 방식과 DC형 운용손익은 개인별로 다릅니다.
-  실업급여 수급 자격은 이 계산기가 판정하지 않습니다. 정확한 금액은 고용24(work24.go.kr) 모의계산과 고용센터(1350)에서 확인하세요. 제임스의 노트.
-</p>
-</div>
-
-<div class="dock">
-  <div class="in">
-    <div class="lab"><span>월 실수령액</span> <b id="dockVal">—</b></div>
-    <button type="button" id="dockBtn">결과 보기</button>
-  </div>
-</div>
-
+<section class="card"><h3>🏛️ 홈택스에서 바로 확인하기</h3>
+<p style="line-height:1.85">계산에서 끝내지 않고 공식 사이트까지 이어집니다. 보안상 자동 입력은 안 되니, 값을 복사해 붙여넣는 방식입니다.</p>
+<ol><li><b>입력값 복사</b> 버튼을 누르세요.</li><li><b>홈택스 열기</b>를 눌러 간편인증으로 로그인하세요.</li>
+<li><b>장려금·연말정산·기부금 → 편리한 연말정산</b>으로 들어가세요. 연말정산 미리보기는 오늘 12월 18일까지, 간소화 자료는 1월 15일 개통 예정입니다.</li>
+<li>총급여·기납부세액 칸에 복사한 값을 붙여넣고 예상 환급액을 확인하세요.</li></ol>
+<button class="sub" onclick="copyValues()">📋 홈택스에 넣을 값 복사하기</button>
+<button class="sub" style="background:var(--gold);color:var(--navy)" onclick="window.open('https://www.hometax.go.kr','_blank','noopener')">홈택스에서 확인하기 ↗</button>
+<button class="sub ghost" onclick="window.print()">결과 인쇄 · PDF 저장</button><p class="msg" id="msg2"></p></section>
+<canvas id="cv" width="1080" height="1350"></canvas></main>
+<div id="stickyNet" aria-live="polite"></div>
+<footer>남는 문장 — 월급은 세전 숫자가 아니라, 통장에 찍히는 숫자로 계획해야 합니다.<br>
+읽고 끝내지 말고, 계산해서 결정하세요.<br>
+※ 참고용 추정입니다. 2026년 근로자 부담 요율(국민연금 4.75%, 기준소득월액 상한 659만 원·하한 41만 원은 2026년 7월~2027년 6월 적용·건강보험 3.595%, 본인부담 상한 월 4,591,740원·하한 10,080원·장기요양 건강보험료의 13.14%·고용보험 0.9%)과 근로소득 간이세액표(소득세법 시행령 별표 2, 2026.2.27. 개정, 월급여 1,000만 원 초과는 별표 산식, 8~20세 자녀 차감 1명 20,830원·2명 45,830원·3명부터 1명당 33,330원 추가)를 썼고, 출처는 국민연금공단·국민건강보험공단·국세청·고용노동부 안내(2026년 12월 확인)이며, 회사 부담분은 고용안정·직업능력개발 0.25%(상시근로자 150인 미만)·산재보험 전 업종 평균 1.47% 기준 추정, 퇴직금은 월급÷12 단순 추정이며, 경로우대·장애인 추가공제는 간이세액표에 없어 연말정산에서 반영되며, 실제 원천징수액은 회사 규정에 따라 다를 수 있습니다. 부업 3.3% 원천징수·연금저축·IRP 세액공제(600만/900만 원, 16.5%/13.2%)·배당소득세 15.4%·금융소득종합과세 2,000만 원·청약저축 소득공제(연 300만 원 한도 40%)는 국세청 안내 기준 추정이며, 종합소득세 정산은 필요경비 60% 가정의 대략값입니다. 미래 자산 그래프는 입력한 월 저축액과 가정한 연 수익률의 단순 복리 예시로 실제 수익을 보장하지 않으며 투자 권유가 아닙니다. 최종 확인은 급여명세서와 홈택스로 하세요.</footer>
 <script>
-/* ─────────────────────────────────────────────────────────────
-   2026·2027 요율 — 확인한 날짜와 근거를 상수 옆에 적어 둔다.
-   요율이 바뀌면 이 객체만 고치면 된다.
-   ───────────────────────────────────────────────────────────── */
-const RULES = {
-  2026: {
-    label: '2026년',
-    pen: 0.0475,          // 국민연금 근로자 (총 9.5%)
-    penMin: 410000, penMax: 6590000,   // 기준소득월액 (2026.7~2027.6)
-    hi: 0.03595,          // 건강보험 근로자 (총 7.19%)
-    hiMin: 10080, hiMax: 4591740,      // 보수월액보험료 근로자분 상·하한
-    lt: 0.1314,           // 장기요양 = 건강보험료 × 13.14%
-    ei: 0.009,            // 고용보험(실업급여) 근로자
-    eiOwner: 0.0115,      // 사업주: 0.9% + 고용안정 0.25%(150인 미만)
-    minWage: 10320,
-    uiMax: 68100, uiMin: 66048,        // 1일 상·하한 (2026.1.1 이후 이직자)
-    baseCap: 113500,      // 기초일액 상한
-    uiNote: '2026년'
-  },
-  2027: {
-    label: '2027년',
-    pen: 0.05,            // 국민연금법 부칙 — 2027.1.1부터 10% 확정
-    penMin: 410000, penMax: 6590000,
-    hi: 0.03595,          // 2026.9.8 건정심 동결 결정 (시행령 그대로)
-    hiMin: 10080, hiMax: 4591740,
-    lt: 0.1390,           // 2026.10.30 장기요양위원회 의결 — 대통령령 개정 전
-    ei: 0.010,            // 시행령 개정안(입법예고) — 공포 전
-    eiOwner: 0.0115,
-    minWage: 10700,
-    uiMax: 68100, uiMin: 68480,        // 하한 = 10,700 × 8시간 × 80%
-    baseCap: 113500,
-    uiNote: '2027년'
+const fmt=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+let family=1,kids=0,seniors=0,disableds=0,rate=1,mode='month',last=null;
+const chipsEl=document.getElementById('chips');
+[200,300,400,500,1000,3000,5000,10000].forEach(v=>{const b=document.createElement('button');b.className='chip'+(v===300?' on':'');b.textContent=v+'만 원';
+b.onclick=()=>{setSalary(v);calc(true)};chipsEl.appendChild(b)});
+function setSalary(v){document.getElementById('salaryMan').value=v;document.getElementById('slider').value=Math.min(10000,Math.max(150,v));
+document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.textContent===v+'만 원'))}
+document.getElementById('slider').addEventListener('input',e=>{setSalary(+e.target.value);calc(false)});
+document.getElementById('salaryMan').addEventListener('input',e=>{const v=+e.target.value||0;document.getElementById('slider').value=Math.min(10000,Math.max(150,v));calc(false)});
+['meal','car','baby','research','press','remote','abroad','night','severance','over60'].forEach(id=>document.getElementById(id).addEventListener('change',()=>calc(false)));
+function fam(d){family=Math.min(8,Math.max(1,family+d));document.getElementById('famN').textContent=family+'명';calc(false)}
+function kid(d){kids=Math.min(8,Math.max(0,kids+d));document.getElementById('kidN').textContent=kids+'명';calc(false)}
+function seniorFn(d){seniors=Math.min(8,Math.max(0,seniors+d));document.getElementById('seniorN').textContent=seniors+'명';calc(false)}
+function disabledFn(d){disableds=Math.min(8,Math.max(0,disableds+d));document.getElementById('disabledN').textContent=disableds+'명';calc(false)}
+[['month','월급으로 입력'],['year','연봉으로 입력']].forEach(([v,t])=>{const b=document.createElement('button');b.className='chip'+(v==='month'?' on':'');b.textContent=t;
+b.onclick=()=>{const cur=+document.getElementById('salaryMan').value||0;
+ if(v==='year'&&mode==='month')document.getElementById('salaryMan').value=Math.round(cur*12);
+ if(v==='month'&&mode==='year')document.getElementById('salaryMan').value=Math.round(cur/12);
+ mode=v;document.querySelectorAll('#modeChips .chip').forEach(c=>c.classList.toggle('on',c.textContent===t));
+ document.getElementById('salaryLabel').textContent=v==='year'?'세전 연봉 — 상여 제외, 12로 나눠 계산합니다':'세전 월급 — 눌러서 고르거나 밀어 보세요';calc(true)};
+document.getElementById('modeChips').appendChild(b)});
+document.getElementById('bonusMan').addEventListener('input',()=>calc(false));
+['sideMan','pensionMan','irpMan','dividendMan','housingMan'].forEach(id=>document.getElementById(id).addEventListener('input',()=>calc(false)));
+['assetMan','saveMan','targetMan'].forEach(id=>document.getElementById(id).addEventListener('input',()=>calc(false)));
+document.getElementById('yieldSlider').addEventListener('input',e=>{document.getElementById('yieldLabel').textContent=e.target.value+'%';calc(false)});
+[80,100,120].forEach(v=>{const b=document.createElement('button');b.className='chip'+(v===100?' on':'');b.textContent=v+'%';
+b.onclick=()=>{rate=v/100;document.querySelectorAll('#rateChips .chip').forEach(c=>c.classList.toggle('on',c.textContent===v+'%'));calc(true)};document.getElementById('rateChips').appendChild(b)});
+function earnedDeduction(annual){ // 소득세법 제47조 5구간, 한도 2,000만 원
+ let d;
+ if(annual<=5000000)d=annual*0.7;
+ else if(annual<=15000000)d=3500000+(annual-5000000)*0.4;
+ else if(annual<=45000000)d=7500000+(annual-15000000)*0.15;
+ else if(annual<=100000000)d=12000000+(annual-45000000)*0.05;
+ else d=14750000+(annual-100000000)*0.02;
+ return Math.min(20000000,d);
+}
+function earnedTaxCredit(tax,annual){ // 소득세법 제59조
+ let c=tax<=1300000?tax*0.55:715000+(tax-1300000)*0.3;
+ let cap;
+ if(annual<=33000000)cap=740000;
+ else if(annual<=70000000)cap=Math.max(660000,740000-(annual-33000000)*0.008);
+ else if(annual<=120000000)cap=Math.max(500000,660000-(annual-70000000)*0.5);
+ else cap=Math.max(200000,500000-(annual-120000000)*0.5);
+ return Math.min(c,cap);
+}
+
+// 근로소득 간이세액표 (소득세법 시행령 별표 2, 2026.2.27. 개정, 2026.3.1. 이후 원천징수분)
+// 월급여(비과세 제외) 구간별 공제대상가족 1~8명 세액. 구간: 1,060천원부터 1,500천원 미만 5천원, 3,000천원 미만 1만원, 1,000만원 미만 2만원 간격. 그 미만은 0원.
+// 표 데이터 출처: 법령 별표 원문 (korea-payroll MIT 패키지의 전사본과 대조표 구간값으로 검산)
+const TAX_TABLE_START=1060;
+const TAX_TABLE=[[1040,0,0,0,0,0,0,0],[1110,0,0,0,0,0,0,0],[1180,0,0,0,0,0,0,0],[1250,0,0,0,0,0,0,0],[1320,0,0,0,0,0,0,0],[1390,0,0,0,0,0,0,0],[1460,0,0,0,0,0,0,0],[1530,0,0,0,0,0,0,0],[1600,0,0,0,0,0,0,0],[1670,0,0,0,0,0,0,0],[1740,0,0,0,0,0,0,0],[1810,0,0,0,0,0,0,0],[1880,0,0,0,0,0,0,0],[1950,0,0,0,0,0,0,0],[2020,0,0,0,0,0,0,0],[2090,0,0,0,0,0,0,0],[2160,0,0,0,0,0,0,0],[2230,0,0,0,0,0,0,0],[2300,0,0,0,0,0,0,0],[2370,0,0,0,0,0,0,0],[2440,0,0,0,0,0,0,0],[2500,0,0,0,0,0,0,0],[2570,0,0,0,0,0,0,0],[2640,0,0,0,0,0,0,0],[2710,0,0,0,0,0,0,0],[2780,0,0,0,0,0,0,0],[2850,0,0,0,0,0,0,0],[2920,0,0,0,0,0,0,0],[2990,0,0,0,0,0,0,0],[3060,0,0,0,0,0,0,0],[3130,0,0,0,0,0,0,0],[3200,0,0,0,0,0,0,0],[3270,0,0,0,0,0,0,0],[3340,0,0,0,0,0,0,0],[3410,0,0,0,0,0,0,0],[3480,0,0,0,0,0,0,0],[3550,0,0,0,0,0,0,0],[3620,0,0,0,0,0,0,0],[3700,0,0,0,0,0,0,0],[3810,0,0,0,0,0,0,0],[3910,0,0,0,0,0,0,0],[4010,0,0,0,0,0,0,0],[4120,0,0,0,0,0,0,0],[4220,0,0,0,0,0,0,0],[4320,0,0,0,0,0,0,0],[4430,0,0,0,0,0,0,0],[4530,0,0,0,0,0,0,0],[4630,0,0,0,0,0,0,0],[4740,0,0,0,0,0,0,0],[4840,0,0,0,0,0,0,0],[4940,0,0,0,0,0,0,0],[5050,0,0,0,0,0,0,0],[5150,0,0,0,0,0,0,0],[5250,0,0,0,0,0,0,0],[5360,0,0,0,0,0,0,0],[5460,0,0,0,0,0,0,0],[5560,1060,0,0,0,0,0,0],[5670,1170,0,0,0,0,0,0],[5770,1270,0,0,0,0,0,0],[5870,1370,0,0,0,0,0,0],[5980,1480,0,0,0,0,0,0],[6080,1580,0,0,0,0,0,0],[6180,1680,0,0,0,0,0,0],[6290,1790,0,0,0,0,0,0],[6390,1890,0,0,0,0,0,0],[6490,1990,0,0,0,0,0,0],[6600,2100,0,0,0,0,0,0],[6700,2200,0,0,0,0,0,0],[6800,2300,0,0,0,0,0,0],[6910,2410,0,0,0,0,0,0],[7010,2510,0,0,0,0,0,0],[7110,2610,0,0,0,0,0,0],[7210,2710,0,0,0,0,0,0],[7320,2820,0,0,0,0,0,0],[7420,2920,0,0,0,0,0,0],[7520,3020,0,0,0,0,0,0],[7630,3130,0,0,0,0,0,0],[7730,3230,0,0,0,0,0,0],[7830,3330,0,0,0,0,0,0],[7940,3440,0,0,0,0,0,0],[8040,3540,0,0,0,0,0,0],[8140,3640,0,0,0,0,0,0],[8250,3750,0,0,0,0,0,0],[8350,3850,0,0,0,0,0,0],[8450,3950,0,0,0,0,0,0],[8560,4060,0,0,0,0,0,0],[8660,4160,0,0,0,0,0,0],[8760,4260,0,0,0,0,0,0],[8920,4420,0,0,0,0,0,0],[9120,4620,0,0,0,0,0,0],[9330,4830,0,0,0,0,0,0],[9540,5040,0,0,0,0,0,0],[9740,5240,0,0,0,0,0,0],[9950,5450,0,0,0,0,0,0],[10160,5660,0,0,0,0,0,0],[10360,5860,0,0,0,0,0,0],[10570,6070,0,0,0,0,0,0],[10780,6280,0,0,0,0,0,0],[10980,6480,0,0,0,0,0,0],[11190,6690,0,0,0,0,0,0],[11400,6900,0,0,0,0,0,0],[11600,7100,0,0,0,0,0,0],[11810,7310,0,0,0,0,0,0],[12020,7520,0,0,0,0,0,0],[12220,7720,0,0,0,0,0,0],[12430,7930,0,0,0,0,0,0],[12640,8140,0,0,0,0,0,0],[12840,8340,0,0,0,0,0,0],[13050,8550,0,0,0,0,0,0],[13260,8760,0,0,0,0,0,0],[13460,8960,1040,0,0,0,0,0],[13670,9170,1240,0,0,0,0,0],[13880,9380,1440,0,0,0,0,0],[14080,9580,1640,0,0,0,0,0],[14290,9790,1830,0,0,0,0,0],[14500,10000,2030,0,0,0,0,0],[14700,10200,2230,0,0,0,0,0],[14910,10410,2430,0,0,0,0,0],[15110,10610,2630,0,0,0,0,0],[15320,10820,2830,0,0,0,0,0],[15530,11030,3020,0,0,0,0,0],[15730,11230,3220,0,0,0,0,0],[15940,11440,3420,0,0,0,0,0],[16150,11650,3620,0,0,0,0,0],[16350,11850,3820,0,0,0,0,0],[16560,12060,4020,0,0,0,0,0],[16770,12270,4220,0,0,0,0,0],[16970,12470,4410,1040,0,0,0,0],[17180,12680,4610,1240,0,0,0,0],[17390,12890,4810,1440,0,0,0,0],[17590,13090,5010,1630,0,0,0,0],[17800,13300,5210,1830,0,0,0,0],[18010,13510,5410,2030,0,0,0,0],[18210,13710,5600,2230,0,0,0,0],[18420,13920,5800,2430,0,0,0,0],[18630,14130,6000,2630,0,0,0,0],[18880,14330,6200,2820,0,0,0,0],[19200,14540,6400,3020,0,0,0,0],[19520,14750,6600,3220,0,0,0,0],[19850,14950,6800,3420,0,0,0,0],[20170,15160,6990,3620,0,0,0,0],[20490,15370,7190,3820,0,0,0,0],[20810,15570,7390,4020,0,0,0,0],[21130,15780,7590,4210,0,0,0,0],[21450,15990,7790,4410,1040,0,0,0],[21770,16190,7990,4610,1240,0,0,0],[22090,16400,8180,4810,1430,0,0,0],[22420,16600,8380,5010,1630,0,0,0],[22740,16810,8580,5210,1830,0,0,0],[23060,17020,8780,5400,2030,0,0,0],[23380,17220,8980,5600,2230,0,0,0],[23700,17430,9180,5800,2430,0,0,0],[24020,17640,9380,6000,2630,0,0,0],[24340,17840,9570,6200,2820,0,0,0],[24660,18050,9770,6400,3020,0,0,0],[24990,18260,9970,6600,3220,0,0,0],[25310,18460,10170,6790,3420,0,0,0],[25630,18670,10370,6990,3620,0,0,0],[25950,18950,10570,7190,3820,0,0,0],[26270,19270,10760,7390,4010,0,0,0],[26590,19590,10960,7590,4210,0,0,0],[26910,19910,11160,7790,4410,1040,0,0],[27240,20240,11360,7980,4610,1230,0,0],[27560,20560,11560,8180,4810,1430,0,0],[27880,20880,11760,8380,5010,1630,0,0],[28200,21200,11960,8580,5210,1830,0,0],[28520,21520,12150,8780,5400,2030,0,0],[28840,21840,12350,8980,5600,2230,0,0],[29160,22160,12550,9180,5800,2430,0,0],[29480,22480,12750,9370,6000,2620,0,0],[29810,22810,12950,9570,6200,2820,0,0],[30130,23130,13150,9770,6400,3020,0,0],[30450,23450,13340,9970,6590,3220,0,0],[30770,23770,13540,10170,6790,3420,0,0],[31090,24090,13740,10370,6990,3620,0,0],[31410,24410,13940,10560,7190,3810,0,0],[31730,24730,14140,10760,7390,4010,0,0],[32050,25050,14340,10960,7590,4210,0,0],[32380,25380,14530,11160,7780,4410,1030,0],[32700,25700,14730,11360,7980,4610,1230,0],[33020,26020,14930,11560,8180,4810,1430,0],[33340,26340,15130,11760,8380,5010,1630,0],[33660,26660,15330,11950,8580,5200,1830,0],[33980,26980,15530,12150,8780,5400,2030,0],[34300,27300,15730,12350,8980,5600,2230,0],[34630,27630,15920,12550,9170,5800,2420,0],[34950,27950,16120,12750,9370,6000,2620,0],[35270,28270,16320,12950,9570,6200,2820,0],[35600,28600,16530,13150,9780,6400,3030,0],[35940,28940,16740,13360,9990,6610,3240,0],[36280,29280,16950,13580,10200,6830,3450,0],[36630,29630,17160,13790,10410,7040,3660,0],[36970,29970,17370,14000,10620,7250,3870,0],[37310,30310,17590,14210,10840,7460,4090,0],[37650,30650,17800,14420,11050,7670,4300,0],[38000,31000,18010,14630,11260,7880,4510,1130],[38340,31340,18220,14850,11470,8100,4720,1350],[38830,31680,18430,15060,11680,8310,4930,1560],[39690,32020,18650,15270,11900,8520,5150,1770],[40540,32360,18920,15480,12110,8730,5360,1980],[41400,32710,19250,15690,12320,8940,5570,2190],[42260,33050,19580,15910,12530,9160,5780,2410],[43110,33390,19910,16120,12740,9370,5990,2620],[43970,33730,20240,16330,12960,9580,6210,2830],[44820,34080,20570,16540,13170,9790,6420,3040],[45680,34420,20900,16750,13380,10000,6630,3250],[46540,34760,21230,16970,13590,10220,6840,3470],[47390,35100,21560,17180,13800,10430,7050,3680],[48250,35450,21890,17390,14020,10640,7270,3890],[49100,35790,22220,17600,14230,10850,7480,4100],[49960,36130,22550,17810,14440,11060,7690,4310],[50810,36470,22880,18030,14650,11280,7900,4530],[51670,36810,23210,18240,14860,11490,8110,4740],[52530,37160,23540,18450,15070,11700,8320,4950],[53380,37500,23870,18660,15290,11910,8540,5160],[54240,37840,24200,18950,15500,12120,8750,5370],[55090,38180,24520,19270,15710,12340,8960,5590],[55950,38530,24850,19600,15920,12550,9170,5800],[56800,39300,25180,19930,16130,12760,9380,6010],[57660,40160,25510,20260,16350,12970,9600,6220],[58520,41020,25840,20590,16560,13180,9810,6430],[59370,41870,26170,20920,16770,13400,10020,6650],[60230,42730,26500,21250,16980,13610,10230,6860],[61080,43580,26830,21580,17190,13820,10440,7070],[61940,44440,27160,21910,17410,14030,10660,7280],[62790,45290,27490,22240,17620,14240,10870,7490],[63650,46150,27820,22570,17830,14460,11080,7710],[64510,47010,28150,22900,18040,14670,11290,7920],[65360,47860,28480,23230,18250,14880,11500,8130],[66220,48720,28810,23560,18470,15090,11720,8340],[67070,49570,29140,23890,18680,15300,11930,8550],[67930,50430,29470,24220,18970,15510,12140,8760],[68780,51280,29800,24550,19300,15730,12350,8980],[69640,52140,30130,24880,19630,15940,12560,9190],[70500,53000,30460,25210,19960,16150,12780,9400],[71350,53850,30790,25540,20290,16360,12990,9610],[72210,54710,31120,25870,20620,16570,13200,9820],[73060,55560,31450,26200,20950,16790,13410,10040],[74350,56850,31940,26690,21440,17100,13730,10350],[76060,58560,32600,27350,22100,17530,14150,10780],[77770,60270,33260,28010,22760,17950,14580,11200],[79480,61980,33920,28670,23420,18380,15000,11630],[81190,63690,34580,29330,24080,18830,15430,12050],[82900,65400,35240,29990,24740,19490,15850,12470],[84620,67120,35900,30650,25400,20150,16270,12900],[86330,68830,36560,31310,26060,20810,16700,13320],[88040,70540,37220,31970,26720,21470,17120,13750],[89750,72250,37880,32630,27380,22130,17540,14170],[91460,73960,38540,33290,28040,22790,17970,14590],[93170,75670,40120,33950,28700,23450,18390,15020],[95430,77380,41770,34610,29360,24110,18860,15440],[97880,79100,43420,35270,30020,24770,19520,15870],[100320,80810,45070,35920,30670,25420,20170,16290],[102770,82520,46720,36580,31330,26080,20830,16710],[105210,84230,48370,37240,31990,26740,21490,17140],[107660,85940,49940,37870,32620,27370,22120,17540],[110100,87650,51510,38500,33250,28000,22750,17950],[112550,89370,53070,39950,33880,28630,23380,18350],[114990,91080,54640,41510,34500,29250,24000,18750],[117440,92790,56200,43080,35130,29880,24630,19380],[119880,94880,57770,44640,35750,30500,25250,20000],[122330,97330,59330,46210,36380,31130,25880,20630],[124770,99770,60900,47770,37010,31760,26510,21260],[127220,102220,62460,49340,37630,32380,27130,21880],[129660,104660,64030,50900,38260,33010,27760,22510],[132110,107110,65590,52460,39340,33630,28380,23130],[134550,109550,67150,54030,40900,34260,29010,23760],[137000,112000,68720,55590,42470,34880,29630,24380],[139440,114440,70280,57160,44030,35510,30260,25010],[141890,116890,71850,58720,45600,36140,30890,25640],[144330,119330,73410,60290,47160,36760,31510,26260],[146780,121780,74980,61850,48730,37390,32140,26890],[149220,124220,76540,63420,50290,38010,32760,27510],[151670,126670,78110,64980,51860,38730,33390,28140],[154110,129110,79670,66550,53420,40300,34020,28770],[156560,131560,81230,68110,54980,41860,34640,29390],[163920,136090,84260,71130,58010,44880,35850,30600],[166590,138740,85970,72850,59720,46600,36540,31290],[169260,141400,87680,74560,61430,48310,37220,31970],[171930,144050,89390,76270,63140,50020,37900,32650],[174600,146710,91100,77980,64850,51730,38600,33340],[177270,149360,92820,79690,66570,53440,40320,34020],[179940,152020,94920,81400,68280,55150,42030,34710],[182610,154670,97370,83110,69990,56860,43740,35390],[185280,157330,99810,84830,71700,58580,45450,36080],[187950,159980,102260,86540,73410,60290,47160,36760],[190620,162640,104700,88250,75120,62000,48870,37450],[193290,165290,107150,89960,76840,63710,50590,38130],[195960,167950,109590,91670,78550,65420,52300,39170],[198630,170600,112040,93380,80260,67130,54010,40880],[201300,173260,114480,95730,81970,68840,55720,42590],[203970,175910,116930,98180,83680,70560,57430,44310],[206640,178570,119370,100620,85390,72270,59140,46020],[209310,181220,121820,103070,87100,73980,60850,47730],[211980,183880,124260,105510,88820,75690,62570,49440],[214650,186530,126710,107960,90530,77400,64280,51150],[217320,189190,129150,110400,92240,79110,65990,52860],[219990,191840,131600,112850,94100,80830,67700,54580],[222660,194500,134040,115290,96540,82540,69410,56290],[225330,197150,136490,117740,98990,84250,71120,58000],[228000,199810,138930,120180,101430,85960,72830,59710],[230670,202460,141380,122630,103880,87670,74550,61420],[233340,205120,143820,125070,106320,89380,76260,63130],[236010,207770,146270,127520,108770,91090,77970,64840],[238680,210430,148710,129960,111210,92810,79680,66560],[241350,213080,151160,132410,113660,94910,81390,68270],[244020,215740,153600,134850,116100,97350,83100,69980],[246690,218390,156050,137300,118550,99800,84820,71690],[249360,221050,158490,139740,120990,102240,86530,73400],[252030,223700,160940,142190,123440,104690,88240,75110],[254700,226360,163380,144630,125880,107130,89950,76820],[257370,229010,165830,147080,128330,109580,91660,78540],[260040,231670,168270,149520,130770,112020,93370,80250],[262840,234460,170850,152100,133350,114600,95850,82050],[265650,237250,173430,154680,135930,117180,98430,83860],[268450,240040,176010,157260,138510,119760,101010,85670],[271260,242830,178590,159840,141090,122340,103590,87470],[276560,248120,183670,164920,146170,127420,108670,89920],[279370,250910,186250,167500,148750,130000,111250,92500],[282170,253700,188830,170080,151330,132580,113830,95080],[284980,256490,191410,172660,153910,135160,116410,97660],[287780,259280,193990,175240,156490,137740,118990,100240],[290590,262070,196570,177820,159070,140320,121570,102820],[293390,264860,199150,180400,161650,142900,124150,105400],[296200,267650,201730,182980,164230,145480,126730,107980],[299000,270440,204310,185560,166810,148060,129310,110560],[301810,273230,206890,188140,169390,150640,131890,113140],[304610,276020,209470,190720,171970,153220,134470,115720],[307420,278810,212050,193300,174550,155800,137050,118300],[310220,281600,214630,195880,177130,158380,139630,120880],[313030,284390,217210,198460,179710,160960,142210,123460],[315830,287180,219790,201040,182290,163540,144790,126040],[318640,289970,222370,203620,184870,166120,147370,128620],[321440,292760,224950,206200,187450,168700,149950,131200],[324250,295550,227530,208780,190030,171280,152530,133780],[327050,298340,230110,211360,192610,173860,155110,136360],[329860,301130,232690,213940,195190,176440,157690,138940],[332660,303920,235270,216520,197770,179020,160270,141520],[335470,306710,237850,219100,200350,181600,162850,144100],[338270,309500,240430,221680,202930,184180,165430,146680],[341080,312290,243010,224260,205510,186760,168010,149260],[343880,315080,245590,226840,208090,189340,170590,151840],[346690,317870,248170,229420,210670,191920,173170,154420],[349490,320660,250750,232000,213250,194500,175750,157000],[352300,323450,253330,234580,215830,197080,178330,159580],[355100,326240,255910,237160,218410,199660,180910,162160],[357910,329030,258490,239740,220990,202240,183490,164740],[360710,331820,261070,242320,223570,204820,186070,167320],[363520,334610,263650,244900,226150,207400,188650,169900],[366320,337400,266230,247480,228730,209980,191230,172480],[369130,340190,268810,250060,231310,212560,193810,175060],[371930,342980,271390,252640,233890,215140,196390,177640],[374740,345770,273970,255220,236470,217720,198970,180220],[377540,348560,276550,257800,239050,220300,201550,182800],[380350,351350,279130,260380,241630,222880,204130,185380],[383150,354140,281710,262960,244210,225460,206710,187960],[385960,356930,284290,265540,246790,228040,209290,190540],[388760,359720,286870,268120,249370,230620,211870,193120],[391570,362510,289450,270700,251950,233200,214450,195700],[394370,365300,292030,273280,254530,235780,217030,198280],[397180,368090,294610,275860,257110,238360,219610,200860],[399980,370880,297190,278440,259690,240940,222190,203440],[402790,373670,299770,281020,262270,243520,224770,206020],[405590,376460,302350,283600,264850,246100,227350,208600],[408400,379250,304930,286180,267430,248680,229930,211180],[411200,382040,307510,288760,270010,251260,232510,213760],[414010,384830,310090,291340,272590,253840,235090,216340],[416810,387620,312670,293920,275170,256420,237670,218920],[419620,390410,315250,296500,277750,259000,240250,221500],[422420,393200,317830,299080,280330,261580,242830,224080],[425230,395990,320410,301660,282910,264160,245410,226660],[428030,398780,322990,304240,285490,266740,247990,229240],[430840,401570,325570,306820,288070,269320,250570,231820],[433640,404360,328150,309400,290650,271900,253150,234400],[436450,407150,330730,311980,293230,274480,255730,236980],[439250,409940,333310,314560,295810,277060,258310,239560],[442060,412730,335890,317140,298390,279640,260890,242140],[444860,415520,338470,319720,300970,282220,263470,244720],[447670,418310,341050,322300,303550,284800,266050,247300],[450470,421100,343630,324880,306130,287380,268630,249880],[470380,441000,372100,353350,334600,315850,297100,278350],[475720,446320,377240,358490,339740,320990,302240,283490],[478690,449140,379880,361130,342380,323630,304880,286130],[483220,451960,382520,363770,345020,326270,307520,288770],[487760,454780,385160,366410,347660,328910,310160,291410],[492300,457600,387800,369050,350300,331550,312800,294050],[496830,460420,390440,371690,352940,334190,315440,296690],[501370,463240,393080,374330,355580,336830,318080,299330],[505900,466060,395720,376970,358220,339470,320720,301970],[510440,468880,398360,379610,360860,342110,323360,304610],[514980,471700,401000,382250,363500,344750,326000,307250],[519510,474520,403640,384890,366140,347390,328640,309890],[524050,477340,406280,387530,368780,350030,331280,312530],[528580,481250,408920,390170,371420,352670,333920,315170],[533120,485760,411560,392810,374060,355310,336560,317810],[537660,490280,414200,395450,376700,357950,339200,320450],[542190,494790,416840,398090,379340,360590,341840,323090],[546730,499300,419480,400730,381980,363230,344480,325730],[551260,503810,422120,403370,384620,365870,347120,328370],[555800,508320,424760,406010,387260,368510,349760,331010],[560340,512840,427400,408650,389900,371150,352400,333650],[564870,517350,430040,411290,392540,373790,355040,336290],[569410,521860,432680,413930,395180,376430,357680,338930],[573940,526370,435320,416570,397820,379070,360320,341570],[578480,530880,437960,419210,400460,381710,362960,344210],[583020,535400,440600,421850,403100,384350,365600,346850],[587550,539910,443240,424490,405740,386990,368240,349490],[592090,544420,445880,427130,408380,389630,370880,352130],[596620,548930,448520,429770,411020,392270,373520,354770],[601160,553440,451160,432410,413660,394910,376160,357410],[605700,557960,453800,435050,416300,397550,378800,360050],[610230,562470,456440,437690,418940,400190,381440,362690],[614770,566980,459080,440330,421580,402830,384080,365330],[619300,571490,461720,442970,424220,405470,386720,367970],[623840,576000,464360,445610,426860,408110,389360,370610],[628380,580520,467000,448250,429500,410750,392000,373250],[632910,585030,469640,450890,432140,413390,394640,375890],[637450,589540,472280,453530,434780,416030,397280,378530],[641980,594050,474920,456170,437420,418670,399920,381170],[646520,598560,477560,458810,440060,421310,402560,383810],[651060,603080,481320,461450,442700,423950,405200,386450],[655590,607590,485540,464090,445340,426590,407840,389090],[660130,612100,489760,466730,447980,429230,410480,391730],[664660,616610,493990,469370,450620,431870,413120,394370],[669200,621120,498210,472010,453260,434510,415760,397010],[673740,625640,502440,474650,455900,437150,418400,399650],[678270,630150,506660,477290,458540,439790,421040,402290],[682810,634660,510880,480880,461180,442430,423680,404930],[687340,639170,515110,485110,463820,445070,426320,407570],[691880,643680,519330,489330,466460,447710,428960,410210],[696420,648200,523560,493560,469100,450350,431600,412850],[700950,652710,527780,497780,471740,452990,434240,415490],[705490,657220,532000,502000,474380,455630,436880,418130],[710020,661730,536230,506230,477020,458270,439520,420770],[714560,666240,540450,510450,480450,460910,442160,423410],[719100,670760,544680,514680,484680,463550,444800,426050],[723630,675270,548900,518900,488900,466190,447440,428690],[728170,679780,553120,523120,493120,468830,450080,431330],[732700,684290,557350,527350,497350,471470,452720,433970],[737240,688800,561570,531570,501570,474110,455360,436610],[741780,693320,565800,535800,505800,476750,458000,439250],[746310,697830,570020,540020,510020,480020,460640,441890],[750850,702340,574240,544240,514240,484240,463280,444530],[755380,706850,578470,548470,518470,488470,465920,447170],[759920,711360,582690,552690,522690,492690,468560,449810],[764460,715880,586920,556920,526920,496920,471200,452450],[768990,720390,591140,561140,531140,501140,473840,455090],[773530,724900,595360,565360,535360,505360,476480,457730],[778060,729410,599590,569590,539590,509590,479590,460370],[782600,733920,603810,573810,543810,513810,483810,463010],[787140,738440,608040,578040,548040,518040,488040,465650],[791670,742950,612260,582260,552260,522260,492260,468290],[796210,747460,616480,586480,556480,526480,496480,470930],[800740,751970,620710,590710,560710,530710,500710,473570],[805280,756480,624930,594930,564930,534930,504930,476210],[809820,761000,629160,599160,569160,539160,509160,479160],[814350,765510,633380,603380,573380,543380,513380,483380],[818890,770020,637600,607600,577600,547600,517600,487600],[823420,774530,641830,611830,581830,551830,521830,491830],[827960,779040,646050,616050,586050,556050,526050,496050],[832500,783560,650280,620280,590280,560280,530280,500280],[837030,788070,654500,624500,594500,564500,534500,504500],[841570,792580,658720,628720,598720,568720,538720,508720],[846100,797090,662950,632950,602950,572950,542950,512950],[850640,801600,667170,637170,607170,577170,547170,517170],[855180,806120,671400,641400,611400,581400,551400,521400],[859710,810630,675620,645620,615620,585620,555620,525620],[864250,815140,679840,649840,619840,589840,559840,529840],[868780,819650,684070,654070,624070,594070,564070,534070],[873320,824160,688290,658290,628290,598290,568290,538290],[877860,828680,692520,662520,632520,602520,572520,542520],[882390,833190,696740,666740,636740,606740,576740,546740],[886930,837700,700960,670960,640960,610960,580960,550960],[891460,842210,705190,675190,645190,615190,585190,555190],[896000,846720,709410,679410,649410,619410,589410,559410],[900540,851240,713640,683640,653640,623640,593640,563640],[905070,855750,717860,687860,657860,627860,597860,567860],[909610,860260,722080,692080,662080,632080,602080,572080],[914140,864770,726310,696310,666310,636310,606310,576310],[918680,869280,730530,700530,670530,640530,610530,580530],[923220,873800,734760,704760,674760,644760,614760,584760],[927750,878310,738980,708980,678980,648980,618980,588980],[932290,882820,743200,713200,683200,653200,623200,593200],[936820,887330,747430,717430,687430,657430,627430,597430],[941360,891840,751650,721650,691650,661650,631650,601650],[945900,896360,755880,725880,695880,665880,635880,605880],[950430,900870,760100,730100,700100,670100,640100,610100],[954970,905380,764320,734320,704320,674320,644320,614320],[959500,909890,768550,738550,708550,678550,648550,618550],[964040,914400,772770,742770,712770,682770,652770,622770],[968580,918920,777000,747000,717000,687000,657000,627000],[973110,923430,781220,751220,721220,691220,661220,631220],[977650,927940,785440,755440,725440,695440,665440,635440],[982180,932450,789670,759670,729670,699670,669670,639670],[986720,936960,793890,763890,733890,703890,673890,643890],[991260,941480,798120,768120,738120,708120,678120,648120],[995790,945990,802340,772340,742340,712340,682340,652340],[1000330,950500,806560,776560,746560,716560,686560,656560],[1004860,955010,810790,780790,750790,720790,690790,660790],[1009400,959520,815010,785010,755010,725010,695010,665010],[1013940,964040,819240,789240,759240,729240,699240,669240],[1018470,968550,823460,793460,763460,733460,703460,673460],[1023010,973060,827680,797680,767680,737680,707680,677680],[1027540,977570,831910,801910,771910,741910,711910,681910],[1032080,982080,836130,806130,776130,746130,716130,686130],[1036740,986720,840480,810480,780480,750480,720480,690480],[1041420,991370,844840,814840,784840,754840,724840,694840],[1046100,996030,849210,819210,789210,759210,729210,699210],[1050780,1000680,853580,823580,793580,763580,733580,703580],[1055460,1005340,857950,827950,797950,767950,737950,707950],[1060140,1010000,862320,832320,802320,772320,742320,712320],[1064820,1014650,866680,836680,806680,776680,746680,716680],[1069500,1019310,871050,841050,811050,781050,751050,721050],[1074180,1023960,875420,845420,815420,785420,755420,725420],[1078860,1028620,879790,849790,819790,789790,759790,729790],[1083540,1033280,884160,854160,824160,794160,764160,734160],[1088220,1037930,888520,858520,828520,798520,768520,738520],[1092900,1042590,892890,862890,832890,802890,772890,742890],[1097580,1047240,897260,867260,837260,807260,777260,747260],[1102260,1051900,901630,871630,841630,811630,781630,751630],[1106940,1056560,906000,876000,846000,816000,786000,756000],[1111620,1061210,910360,880360,850360,820360,790360,760360],[1116300,1065870,914730,884730,854730,824730,794730,764730],[1120980,1070520,919100,889100,859100,829100,799100,769100],[1125660,1075180,923470,893470,863470,833470,803470,773470],[1130340,1079840,927840,897840,867840,837840,807840,777840],[1135020,1084490,932200,902200,872200,842200,812200,782200],[1139700,1089150,936570,906570,876570,846570,816570,786570],[1144380,1093800,940940,910940,880940,850940,820940,790940],[1149060,1098460,945310,915310,885310,855310,825310,795310],[1153740,1103120,949680,919680,889680,859680,829680,799680],[1158420,1107770,954040,924040,894040,864040,834040,804040],[1163100,1112430,958410,928410,898410,868410,838410,808410],[1167780,1117080,962780,932780,902780,872780,842780,812780],[1172460,1121740,967150,937150,907150,877150,847150,817150],[1177140,1126400,971520,941520,911520,881520,851520,821520],[1181820,1131050,975880,945880,915880,885880,855880,825880],[1186500,1135710,980250,950250,920250,890250,860250,830250],[1191180,1140360,984620,954620,924620,894620,864620,834620],[1195860,1145020,988990,958990,928990,898990,868990,838990],[1200540,1149680,993360,963360,933360,903360,873360,843360],[1205220,1154330,997720,967720,937720,907720,877720,847720],[1209900,1158990,1002090,972090,942090,912090,882090,852090],[1214580,1163640,1006460,976460,946460,916460,886460,856460],[1219260,1168300,1010830,980830,950830,920830,890830,860830],[1223940,1172960,1015200,985200,955200,925200,895200,865200],[1228620,1177610,1019560,989560,959560,929560,899560,869560],[1233300,1182270,1023930,993930,963930,933930,903930,873930],[1237980,1186920,1028300,998300,968300,938300,908300,878300],[1244640,1191580,1032670,1002670,972670,942670,912670,882670],[1251470,1196240,1037040,1007040,977040,947040,917040,887040],[1258290,1200890,1041400,1011400,981400,951400,921400,891400],[1265120,1205550,1045770,1015770,985770,955770,925770,895770],[1271940,1210200,1050140,1020140,990140,960140,930140,900140],[1278770,1214860,1054510,1024510,994510,964510,934510,904510],[1285590,1219520,1058880,1028880,998880,968880,938880,908880],[1292420,1224170,1063240,1033240,1003240,973240,943240,913240],[1299240,1228830,1067610,1037610,1007610,977610,947610,917610],[1306070,1233480,1071980,1041980,1011980,981980,951980,921980],[1312890,1238140,1076350,1046350,1016350,986350,956350,926350],[1319720,1244840,1080720,1050720,1020720,990720,960720,930720],[1326540,1251630,1085080,1055080,1025080,995080,965080,935080],[1333370,1258420,1089450,1059450,1029450,999450,969450,939450],[1340190,1265210,1093820,1063820,1033820,1003820,973820,943820],[1347020,1272000,1098190,1068190,1038190,1008190,978190,948190],[1353840,1278790,1102560,1072560,1042560,1012560,982560,952560],[1360670,1285580,1106920,1076920,1046920,1016920,986920,956920],[1367490,1292370,1111290,1081290,1051290,1021290,991290,961290],[1374320,1299160,1115660,1085660,1055660,1025660,995660,965660],[1381140,1305950,1120030,1090030,1060030,1030030,1000030,970030],[1387970,1312740,1124400,1094400,1064400,1034400,1004400,974400],[1394790,1319530,1128760,1098760,1068760,1038760,1008760,978760],[1401620,1326320,1133130,1103130,1073130,1043130,1013130,983130],[1408440,1333110,1137500,1107500,1077500,1047500,1017500,987500],[1415270,1339900,1141870,1111870,1081870,1051870,1021870,991870],[1422090,1346690,1146240,1116240,1086240,1056240,1026240,996240],[1428920,1353480,1150600,1120600,1090600,1060600,1030600,1000600],[1435740,1360270,1154970,1124970,1094970,1064970,1034970,1004970],[1442570,1367060,1159340,1129340,1099340,1069340,1039340,1009340],[1449390,1373850,1163710,1133710,1103710,1073710,1043710,1013710],[1456220,1380640,1168080,1138080,1108080,1078080,1048080,1018080],[1463040,1387430,1172440,1142440,1112440,1082440,1052440,1022440],[1469870,1394220,1176810,1146810,1116810,1086810,1056810,1026810],[1476690,1401010,1181180,1151180,1121180,1091180,1061180,1031180],[1483520,1407800,1185550,1155550,1125550,1095550,1065550,1035550],[1490340,1414590,1189920,1159920,1129920,1099920,1069920,1039920],[1497170,1421380,1194280,1164280,1134280,1104280,1074280,1044280],[1503990,1428170,1198650,1168650,1138650,1108650,1078650,1048650]];
+const TAX_AT_10000=[1507400,1431570,1200840,1170840,1140840,1110840,1080840,1050840,1020840,990840,960840];
+function taxTableAmount(base,fam){
+ if(base<TAX_TABLE_START*1000)return 0;
+ if(base>=10000000){
+  const b=TAX_AT_10000[Math.min(fam,11)-1];
+  if(base===10000000)return b;
+  let add;
+  if(base<=14000000)add=25000+Math.floor((base-10000000)*343/1000);
+  else if(base<=28000000)add=1397000+Math.floor((base-14000000)*3724/10000);
+  else if(base<=30000000)add=6610600+Math.floor((base-28000000)*392/1000);
+  else if(base<=45000000)add=7394600+Math.floor((base-30000000)*40/100);
+  else if(base<=87000000)add=13394600+Math.floor((base-45000000)*42/100);
+  else add=31034600+Math.floor((base-87000000)*45/100);
+  return Math.floor((b+add)/10)*10;
+ }
+ const t=Math.floor(base/1000);
+ let idx;
+ if(t<1500)idx=Math.floor((t-TAX_TABLE_START)/5);
+ else if(t<3000)idx=Math.floor((1500-TAX_TABLE_START)/5)+Math.floor((t-1500)/10);
+ else idx=Math.floor((1500-TAX_TABLE_START)/5)+150+Math.floor((t-3000)/20);
+ return TAX_TABLE[idx][Math.min(fam,8)-1];
+}
+function withholding(base){
+ const table=taxTableAmount(base,family);
+ const childDed=kids===0?0:kids===1?20830:kids===2?45830:45830+(kids-2)*33330;
+ const incomeTax=Math.floor(Math.max(0,table-childDed)*rate/10)*10;
+ const localTax=Math.floor(incomeTax/100)*10;
+ return{incomeTax,localTax};
+}
+function compute(gross,taxfree,pensionRate){
+ const base=Math.max(0,gross-taxfree);
+ const pensionBase=Math.min(6590000,Math.max(410000,base)); // 2026.7~2027.6 상·하한
+ const pension=(typeof document!=='undefined'&&document.getElementById('over60')&&document.getElementById('over60').checked)?0:Math.floor(pensionBase*pensionRate+1e-6);
+ const health=Math.floor(Math.min(4591740,Math.max(10080,base*0.03595))+1e-6); // 본인부담 상·하한
+ const care=Math.floor(health*0.1314+1e-6), employ=Math.floor(base*0.009+1e-6);
+ const annual=base*12;
+ const {incomeTax,localTax}=withholding(base); // 소득세는 간이세액표 조회값
+ // 과세표준 추정은 부업·청약 한계세율 참고용으로만 씁니다
+ const personal=family*1500000+seniors*1000000+disableds*2000000;
+ const taxable=Math.max(0,annual-earnedDeduction(annual)-personal-(pension+health+care+employ)*12);
+ const ins=pension+health+care+employ,total=ins+incomeTax+localTax;
+ return{gross,taxfree,pension,health,care,employ,incomeTax,localTax,ins,total,net:gross-total,taxable,annual};
+}
+function countUp(el,to){const from=parseInt((el.dataset.v||'0'));const t0=performance.now();
+ function step(t){const p=Math.min(1,(t-t0)/650),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);
+ if(p<1)requestAnimationFrame(step);else el.dataset.v=Math.round(to)}requestAnimationFrame(step)}
+function feedback(){if(!document.getElementById('sound').checked)return;
+ if(navigator.vibrate)navigator.vibrate(25);
+ try{const ctx=feedback.ctx||(feedback.ctx=new (window.AudioContext||window.webkitAudioContext)());
+ [880,1318].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.type='sine';
+ g.gain.setValueAtTime(.08,ctx.currentTime+i*.09);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.09+.35);
+ o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+i*.09);o.stop(ctx.currentTime+i*.09+.4)})}catch(e){}}
+function calc(animate){
+ const inputMan=+document.getElementById('salaryMan').value||0;
+ const bonusMonthly=(+document.getElementById('bonusMan').value||0)*10000/12;
+ const gross=(mode==='year'?inputMan*10000/(document.getElementById('severance').checked?13:12):inputMan*10000)+bonusMonthly;
+ const taxfree=(document.getElementById('meal').checked?200000:0)+(document.getElementById('car').checked?200000:0)+(document.getElementById('baby').checked?200000:0)+(document.getElementById('research').checked?200000:0)+(document.getElementById('press').checked?200000:0)+(document.getElementById('remote').checked?200000:0)+(document.getElementById('abroad').checked?1000000:0)+(document.getElementById('night').checked?200000:0);
+ const r=compute(gross,taxfree,0.0475), r27=compute(gross,taxfree,0.05); last={...r,r27,family,bonusMonthly};
+ const netEl=document.getElementById('net'); animate?countUp(netEl,r.net):(netEl.textContent=fmt(r.net),netEl.dataset.v=Math.round(r.net));
+ document.getElementById('stickyNet').innerHTML=`통장에 <b>${fmt(r.net)}</b> · 실수령률 ${(r.net/gross*100).toFixed(1)}%`;
+ document.getElementById('netSub').textContent=`세전 ${fmt(gross)}에서 ${fmt(r.total)}(${(r.total/gross*100).toFixed(1)}%)이 먼저 빠집니다.`;
+ const insPct=r.ins/gross*100,taxPct=(r.incomeTax+r.localTax)/gross*100;
+ document.getElementById('donutIns').setAttribute('stroke-dasharray',insPct+' '+(100-insPct));
+ const dt=document.getElementById('donutTax');dt.setAttribute('stroke-dasharray',taxPct+' '+(100-taxPct));
+ dt.setAttribute('stroke-dashoffset',-insPct);
+ document.getElementById('donutPct').textContent=(r.total/gross*100).toFixed(1)+'%';
+ const items=[['국민연금',r.pension,'#0F2A44'],['건강보험',r.health,'#0E9F7A'],['장기요양',r.care,'#7fc8b5'],['고용보험',r.employ,'#9db4cc'],['소득세+지방소득세',r.incomeTax+r.localTax,'#C9A227']];
+ document.getElementById('bars').innerHTML=items.map(([k,v,c])=>`<div style="display:flex;justify-content:space-between;font-size:14px"><span>${k}</span><b>${fmt(v)}</b></div><div class="bar"><i style="width:${Math.min(100,v/gross*100*6)}%;background:${c}"></i></div>`).join('');
+ document.getElementById('rows').innerHTML=[['세전 월급',gross],['4대보험 합계',-r.ins],['소득세+지방소득세',-(r.incomeTax+r.localTax)],['실수령액',r.net]]
+ .map(([k,v])=>`<tr><td>${k}</td><td>${fmt(v)}</td></tr>`).join('');
+ const diff=r.net-r27.net;
+ document.getElementById('nextYear').textContent='월 '+fmt(diff)+' 덜 받습니다';
+ document.getElementById('nextYearText').textContent=`2027년에는 국민연금 근로자 부담이 4.75%에서 5.00%로 오릅니다. 같은 월급 ${fmt(gross)}이면 실수령액은 ${fmt(r.net)}에서 ${fmt(r27.net)}으로, 1년이면 약 ${fmt(diff*12)} 차이입니다. 연봉 협상 숫자를 볼 때 이 차이부터 빼고 보세요.`;
+ document.getElementById('statRate').textContent=(r.net/gross*100).toFixed(1)+'%';
+ document.getElementById('statDeduct').textContent=fmt(r.total);
+ document.getElementById('statYear').textContent=fmt(r.net*12);
+ document.getElementById('aiText').textContent=aiComment(r,gross,taxfree);
+ document.getElementById('tipText').textContent=taxfree===0?'명세서에 식대 비과세(월 20만 원)가 있는지 확인하세요. 위 스위치를 켜 보면 보험료와 세금이 함께 줄어드는 게 숫자로 보입니다.':
+ family===1?'부양가족 공제 대상이 더 있는지 확인하세요. 1명당 연 150만 원 공제라 연말정산 환급이 달라집니다.':
+ '명세서의 4대보험 합계부터 이 계산과 대조하세요. 다르면 비과세 항목부터 확인하면 대부분 설명이 됩니다.';
+ document.getElementById('raiseRows').innerHTML=[100,300,500,1000].map(m=>{
+  const up=compute(gross+m*10000/12,taxfree,0.0475);
+  return `<tr><td>연봉 +${m.toLocaleString('ko-KR')}만 원</td><td>월 실수령 +${fmt(up.net-r.net)}</td></tr>`}).join('');
+ document.getElementById('bandRows').innerHTML=[200,300,400,500,800,1000,2000,5000,10000].map(m=>{
+  const b=compute(m*10000,taxfree,0.0475);
+  return `<tr><td>월급 ${m.toLocaleString('ko-KR')}만 원</td><td>실수령 ${fmt(b.net)}</td></tr>`}).join('');
+ document.getElementById('netExtra').textContent=`세후 연봉 약 ${fmt(r.net*12)} · 시급 환산 약 ${fmt(r.net/209)} (월 209시간 기준)`;
+ const base=Math.max(0,gross-taxfree);
+ const compPension=r.pension, compHealth=r.health, compCare=r.care;
+ const compEmploy=Math.floor(base*0.0115+1e-6); // 실업급여 0.9 + 고용안정·직능 0.25(150인 미만)
+ const compAccident=Math.floor(base*0.0147+1e-6); // 산재 전 업종 평균 1.47%
+ const compTotal=compPension+compHealth+compCare+compEmploy+compAccident;
+ const severance=Math.floor(gross/12);
+ document.getElementById('companyRows').innerHTML=
+ [['회사 부담 국민연금',compPension],['회사 부담 건강보험+장기요양',compHealth+compCare],
+  ['회사 부담 고용보험 (실업급여+고용안정)',compEmploy],['회사 부담 산재보험 (전 업종 평균 1.47%)',compAccident],
+  ['회사 부담 4대보험 합계',compTotal],['퇴직금 월 적립액 (월급÷12 추정)',severance],
+  ['회사의 월 총 인건비 추정',gross+compTotal+severance]]
+ .map(([k,v])=>`<tr><td>${k}</td><td>${fmt(v)}</td></tr>`).join('');
+ const minWage=2156880; // 2026년 최저임금 월 환산 (시급 10,320원×209시간, 고용노동부 고시)
+ const minRatio=gross/minWage;
+ document.getElementById('companyText').textContent=
+ `내 월급에서 빠지는 4대보험 ${fmt(r.ins)} 말고도 회사는 약 ${fmt(compTotal)}을 더 냅니다. 퇴직금 적립까지 합치면 회사의 월 총 인건비는 약 ${fmt(gross+compTotal+severance)}입니다. `+
+ (gross>=minWage?`세전 월급은 2026년 최저임금 월 환산액 2,156,880원(시급 10,320원, 주 40시간)의 ${minRatio.toFixed(2)}배입니다.`:
+ `세전 월급이 2026년 최저임금 월 환산액 2,156,880원(시급 10,320원, 주 40시간)보다 낮습니다. 근무시간이 주 40시간이라면 최저임금 산입 범위를 확인해 보세요.`);
+ const netRate=r.net/gross*100;
+ const grade=netRate>=92?'실수령률 최상위 구간입니다. 비과세와 공제가 잘 잡혀 있습니다.':
+  netRate>=88?'실수령률이 높은 편입니다.':
+  netRate>=84?'실수령률은 평균적인 구간입니다.':
+  netRate>=80?'공제 비중이 커지는 구간입니다. 비과세 항목부터 확인하세요.':
+  '고소득 구간이라 세금 비중이 큽니다. 연말정산 공제 설계가 중요합니다.';
+ document.getElementById('netGrade').textContent=`실수령률 ${netRate.toFixed(1)}% — ${grade}`;
+ renderGoal(gross,taxfree);
+ renderExtra(r,gross,taxfree);
+ renderFuture(r);
+ if(animate)feedback();
+}
+
+function aiComment(r,gross,taxfree){
+ const parts=[];
+ const items=[['국민연금',r.pension],['건강보험',r.health],['장기요양보험',r.care],['고용보험',r.employ],['소득세·지방소득세',r.incomeTax+r.localTax]];
+ const top=items.slice().sort((a,b)=>b[1]-a[1])[0];
+ parts.push(`월급 ${fmt(gross)}에서 가장 크게 빠지는 건 ${top[0]} ${fmt(top[1])}입니다. 4대보험 합계 ${fmt(r.ins)}은 세금 ${fmt(r.incomeTax+r.localTax)}의 ${r.ins>0?(r.ins/Math.max(1,r.incomeTax+r.localTax)).toFixed(1):'-'}배라, 실수령액을 늘리는 첫 질문은 "세금을 줄일까"보다 "명세서 항목이 제대로 잡혀 있나"입니다.`);
+ if(taxfree===0){
+  const withMeal=compute(gross,200000,0.0475);
+  parts.push(`지금 비과세 항목이 하나도 켜져 있지 않습니다. 식대 비과세 월 20만 원만 제대로 들어가도 실수령액이 매달 약 ${fmt(withMeal.net-r.net)} 늘어나는 계산이니, 명세서에 식대가 비과세로 찍혀 있는지 먼저 확인해 보세요.`);
+ }else{
+  parts.push(`비과세 ${fmt(taxfree)}이 반영돼 보험료와 세금이 함께 줄어든 상태입니다. 다만 비과세가 커질수록 국민연금·건강보험 기준 금액도 낮아지니, 나중에 받는 연금과의 균형도 함께 보세요.`);
+ }
+ const side=(+document.getElementById('sideMan').value||0)*10000;
+ if(side>0)parts.push(`부업 수입 ${fmt(side)}은 3.3%를 떼고 ${fmt(side-Math.floor(side*0.033+1e-6))}이 들어옵니다. 다만 5월 종합소득세 신고에서 월급과 합산 정산되니, 부업이 커질수록 필요경비 증빙을 챙기는 습관이 세금을 가릅니다.`);
+ const pensionSave=(+document.getElementById('pensionMan').value||0)*10000;
+ const irpSave=(+document.getElementById('irpMan').value||0)*10000;
+ const room=Math.max(0,9000000-(Math.min(pensionSave*12,6000000)+irpSave*12));
+ if(pensionSave+irpSave===0)parts.push(`연금저축·IRP를 아직 안 하고 계시네요. 연 900만 원 한도까지 세액공제를 받으면 총급여 구간에 따라 최대 약 148만 5,000원을 돌려받는 구조라, 연말정산 환급을 키우는 가장 확실한 카드 중 하나입니다.`);
+ else if(room>0)parts.push(`연금저축·IRP 세액공제 한도까지 연 ${fmt(room)}의 여유가 남았습니다. 여유를 채우면 환급이 그만큼 더 커지는 계산이니, 연말 전에 납입 계획을 점검해 보세요.`);
+ else parts.push(`연금저축·IRP 세액공제 한도를 꽉 채우고 계십니다. 환급 설계는 이미 최상위 구간입니다.`);
+ const dividend=(+document.getElementById('dividendMan').value||0)*10000;
+ if(dividend>0)parts.push(dividend*12>20000000?`배당 연 환산이 2,000만 원을 넘습니다. 이자까지 합친 금융소득이 연 2,000만 원을 넘으면 초과분이 종합과세될 수 있으니, 배당 시점과 계좌 분산을 점검하세요.`:`배당은 15.4%를 떼고 ${fmt(dividend-Math.floor(dividend*0.154+1e-6))}이 들어옵니다. 월급이 아닌 돈이 매달 들어오는 구조를 만들고 계신 겁니다.`);
+ parts.push(`내년에는 국민연금이 올라 같은 월급이어도 월 ${fmt(r.net-last.r27.net)}을 덜 받습니다. 아래 미래 그래프에서 지금 저축이 20년 뒤 어떤 그림을 그리는지도 함께 보세요.`);
+ return parts.join(' ');
+}
+function fvAt(principal,monthly,annualYield,years){
+ const rm=annualYield/12,n=Math.round(years*12);
+ if(rm===0)return principal+monthly*n;
+ const g=Math.pow(1+rm,n);
+ return principal*g+monthly*(g-1)/rm;
+}
+function renderFuture(r){
+ const pensionSave=(+document.getElementById('pensionMan').value||0)*10000;
+ const irpSave=(+document.getElementById('irpMan').value||0)*10000;
+ const housing=(+document.getElementById('housingMan').value||0)*10000;
+ const extraSave=(+document.getElementById('saveMan').value||0)*10000;
+ const monthly=pensionSave+irpSave+housing+extraSave;
+ const principal=(+document.getElementById('assetMan').value||0)*10000;
+ const y=(+document.getElementById('yieldSlider').value||0)/100;
+ const target=(+document.getElementById('targetMan').value||0)*10000;
+ const pts=[];for(let yr=0;yr<=20;yr++)pts.push(fvAt(principal,monthly,y,yr));
+ const maxV=Math.max(...pts,target,1);
+ const W=640,H=300,padL=14,padR=14,padT=26,padB=34;
+ const X=yr=>padL+(W-padL-padR)*yr/20, Y=v=>H-padB-(H-padT-padB)*v/maxV;
+ const line=pts.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+ const area=line+` L${X(20).toFixed(1)} ${H-padB} L${X(0).toFixed(1)} ${H-padB} Z`;
+ let grid='';
+ [0,0.25,0.5,0.75,1].forEach(f=>{const v=maxV*f;grid+=`<line x1="${padL}" y1="${Y(v)}" x2="${W-padR}" y2="${Y(v)}" stroke="rgba(255,255,255,.12)"/><text x="${padL+2}" y="${Y(v)-5}" font-size="12" fill="#9fb4c8">${Math.round(v/10000).toLocaleString('ko-KR')}만</text>`});
+ let marks='';
+ [5,10,20].forEach(yr=>{marks+=`<circle cx="${X(yr)}" cy="${Y(pts[yr])}" r="6" fill="#C9A227" stroke="#0F2A44" stroke-width="2"/><text x="${X(yr)}" y="${Y(pts[yr])-14}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${Math.round(pts[yr]/10000).toLocaleString('ko-KR')}만 원</text><text x="${X(yr)}" y="${H-10}" text-anchor="middle" font-size="13" fill="#b9c9da">${yr}년 뒤</text>`});
+ const targetLine=target>0&&target<=maxV?`<line x1="${padL}" y1="${Y(target)}" x2="${W-padR}" y2="${Y(target)}" stroke="#0E9F7A" stroke-width="2" stroke-dasharray="7 6"/><text x="${W-padR-2}" y="${Y(target)-7}" text-anchor="end" font-size="13" font-weight="800" fill="#3fd6ae">목표 ${Math.round(target/10000).toLocaleString('ko-KR')}만 원</text>`:'';
+ document.getElementById('futureChart').innerHTML=
+  `<defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9A227" stop-opacity=".55"/><stop offset="1" stop-color="#0E9F7A" stop-opacity=".08"/></linearGradient></defs>`
+  +grid+targetLine+`<path d="${area}" fill="url(#fg)"/><path d="${line}" fill="none" stroke="#C9A227" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`+marks;
+ const paid=principal+monthly*12*20;
+ document.getElementById('futureRows').innerHTML=
+  [[5,pts[5]],[10,pts[10]],[20,pts[20]]].map(([yr,v])=>`<tr><td>${yr}년 뒤 자산 추정</td><td>약 ${fmt(v)}</td></tr>`).join('')
+  +`<tr><td>20년간 넣는 원금 합계</td><td>${fmt(paid)}</td></tr>`
+  +`<tr><td>복리로 불어난 몫 (가정)</td><td>약 ${fmt(Math.max(0,pts[20]-paid))}</td></tr>`;
+ // 목표 도달 시점
+ let goalText='';
+ if(target>0){
+  if(principal>=target)goalText=`목표 ${fmt(target)}은 현재 자산으로 이미 달성한 상태입니다. 다음 목표를 세워 보세요.`;
+  else if(monthly<=0&&y<=0)goalText=`월 저축액이 0이라 목표 ${fmt(target)}까지의 시간이 그려지지 않습니다. 추가 월 저축에 작은 금액부터 넣어 보세요.`;
+  else{
+   let bal=principal,months=0;const rm=y/12;
+   while(bal<target&&months<600){bal=bal*(1+rm)+monthly;months++}
+   if(months>=600)goalText=`지금 속도(월 ${fmt(monthly)} 저축, 연 ${(y*100).toFixed(1)}% 가정)로는 목표 ${fmt(target)}까지 50년 넘게 걸리는 계산입니다. 월 저축액을 조금만 올려도 그래프 기울기가 확 달라집니다.`;
+   else{const yy=Math.floor(months/12),mm=months%12;
+    goalText=`목표 ${fmt(target)}까지 약 ${yy>0?yy+'년 ':''}${mm>0?mm+'개월':''} — ${new Date().getFullYear()+yy}년쯤 도달하는 계산입니다.`;}
   }
-};
-
-/* 과세표준 구간 (소득세법 제55조) */
-const BRACKETS = [
-  [14000000, 0.06, 0],
-  [50000000, 0.15, 1260000],
-  [88000000, 0.24, 5760000],
-  [150000000, 0.35, 15440000],
-  [300000000, 0.38, 19940000],
-  [500000000, 0.40, 25940000],
-  [1000000000, 0.42, 35940000],
-  [Infinity, 0.45, 65940000]
-];
-
-/* 이메일 수집 — 구글폼(무료). 응답은 요청자 계정의 폼에만 쌓인다. */
-const MAIL = {
-  endpoint: 'https://docs.google.com/forms/d/e/1FAIpQLSckON7m6GooJp_SiVToFp_RoHEgmRDCBUkZKEQGlm0RZsAyqw/formResponse',
-  email: 'entry.623526539',
-  tool: 'entry.863295353',
-  summary: 'entry.1765807427',
-  agree: 'entry.1320092477',
-  at: 'entry.149319721',
-  agreeValue: '개인정보 수집·이용에 동의합니다 (메일 발송 목적)',
-  toolName: '월급 실수령액(/salary)'
-};
-
-const $ = (id) => document.getElementById(id);
-const comma = (n) => Math.round(n).toLocaleString('ko-KR');
-const won = (n) => comma(n) + '원';
-const pct = (r, d) => (r * 100).toFixed(d === undefined ? 2 : d) + '%';
-const floor10 = (n) => Math.floor(Math.round(n * 1000) / 10000) * 10;
-
-function parseNum(s){
-  const v = String(s).replace(/[^\d.]/g, '');
-  if (v === '' || v === '.') return NaN;
-  return parseFloat(v);
+ }
+ document.getElementById('hopeText').innerHTML=monthly>0?
+  `지금 매달 <b>${fmt(monthly)}</b>씩 모으면, 10년 뒤 약 <b>${fmt(pts[10])}</b>, 20년 뒤 약 <b>${fmt(pts[20])}</b>의 그림이 그려집니다. 큰돈은 한 번에 오지 않고, 매달의 숫자가 쌓여 옵니다.`:
+  `월 저축액을 넣어 보세요. 작은 금액이라도 20년 그래프로 그리면 희망이 숫자로 보입니다.`;
+ document.getElementById('futureNote').textContent=
+  `월 저축액 ${fmt(monthly)} = 연금저축 ${fmt(pensionSave)} + IRP ${fmt(irpSave)} + 청약 ${fmt(housing)} + 추가 저축 ${fmt(extraSave)} 기준, 연 수익률 ${(y*100).toFixed(1)}% 가정입니다. ${goalText}`;
+ last.future={monthly,principal,yield:y,pts,target};
 }
 
-const state = {
-  year: 2026, pay: 3000000, nonTax: 200000, family: 1,
-  years: 3, avgPay: 0, age: 'under', insured: '1'
-};
-
-/* ── 세금 ─────────────────────────────────────────────── */
-function workDeduction(gross){
-  if (gross <= 0) return 0;
-  let d;
-  if (gross <= 5000000) d = gross * 0.7;
-  else if (gross <= 15000000) d = 3500000 + (gross - 5000000) * 0.4;
-  else if (gross <= 45000000) d = 7500000 + (gross - 15000000) * 0.15;
-  else if (gross <= 100000000) d = 12000000 + (gross - 45000000) * 0.05;
-  else d = 14750000 + (gross - 100000000) * 0.02;
-  return Math.min(d, 20000000);
+function marginalRate(taxable){
+ const br=[[14000000,.06],[50000000,.15],[88000000,.24],[150000000,.35],[300000000,.38],[500000000,.40],[1000000000,.42],[Infinity,.45]];
+ for(const[cap,r]of br)if(taxable<=cap)return r;
+ return .45;
 }
-function taxOf(base){
-  if (base <= 0) return 0;
-  for (const [lim, rate, prog] of BRACKETS){
-    if (base <= lim) return Math.max(0, base * rate - prog);
-  }
-  return 0;
-}
-function workCredit(calc, gross){
-  if (calc <= 0) return 0;
-  const raw = calc <= 1300000 ? calc * 0.55 : 715000 + (calc - 1300000) * 0.3;
-  let lim;
-  if (gross <= 33000000) lim = 740000;
-  else if (gross <= 70000000) lim = Math.max(660000, 740000 - (gross - 33000000) * 0.008);
-  else if (gross <= 120000000) lim = Math.max(500000, 660000 - (gross - 70000000) * 0.005);
-  else lim = Math.max(200000, 500000 - (gross - 120000000) * 0.005);
-  return Math.min(raw, lim);
-}
-function marginalRate(gross){
-  const taxable = Math.max(0, gross - workDeduction(gross) - 1500000 * Math.max(1, state.family));
-  for (const [lim, rate] of BRACKETS){ if (taxable <= lim) return rate; }
-  return 0.45;
-}
-
-/* ── 보험료 ───────────────────────────────────────────── */
-function insurance(monthlyTaxable, R){
-  const penBase = Math.min(Math.max(monthlyTaxable, R.penMin), R.penMax);
-  const pen = floor10(penBase * R.pen);
-  let hi = floor10(Math.max(Math.min(monthlyTaxable * R.hi, R.hiMax), R.hiMin));
-  const lt = floor10(hi * R.lt);
-  const ei = floor10(monthlyTaxable * R.ei);
-  // 사업주 몫 (산재 제외)
-  const penOwn = floor10(penBase * R.pen);
-  const hiOwn = floor10(Math.max(Math.min(monthlyTaxable * R.hi, R.hiMax), R.hiMin));
-  const ltOwn = floor10(hiOwn * R.lt);
-  const eiOwn = floor10(monthlyTaxable * R.eiOwner);
-  return { pen, hi, lt, ei, total: pen + hi + lt + ei,
-           owner: penOwn + hiOwn + ltOwn + eiOwn };
-}
-
-function compute(){
-  const R = RULES[state.year];
-  const pay = state.pay;
-  const taxable = Math.max(0, pay - state.nonTax);
-  const ins = insurance(taxable, R);
-  const gross12 = taxable * 12;
-
-  const wd = workDeduction(gross12);
-  const basic = 1500000 * Math.max(1, state.family);
-  const insYear = ins.total * 12;
-  const base = Math.max(0, gross12 - wd - basic - insYear);
-  const calcTax = taxOf(base);
-  const credit = Math.min(calcTax, workCredit(calcTax, gross12) + 130000); // 표준세액공제 13만
-  const det = Math.max(0, Math.round(calcTax - credit));
-  const local = Math.round(det * 0.1);
-  const monthTax = Math.round((det + local) / 12);
-
-  const net = pay - ins.total - monthTax;
-
-  /* 퇴직금 */
-  const avgPay = state.avgPay > 0 ? state.avgPay : pay;
-  const dayAvg = avgPay * 3 / 92;
-  const sevGross = dayAvg * 30 * state.years;
-  let sevTax = 0, sevBase = 0, conv = 0, sevDed = 0, convDed = 0;
-  if (state.years > 0 && sevGross > 0){
-    const y = state.years;
-    sevDed = y <= 5 ? y * 1000000
-      : y <= 10 ? 5000000 + (y - 5) * 2000000
-      : y <= 20 ? 15000000 + (y - 10) * 2500000
-      : 40000000 + (y - 20) * 3000000;
-    conv = Math.max(0, (sevGross - sevDed) / y * 12);
-    convDed = conv <= 8000000 ? conv
-      : conv <= 70000000 ? 8000000 + (conv - 8000000) * 0.6
-      : conv <= 100000000 ? 45200000 + (conv - 70000000) * 0.55
-      : conv <= 300000000 ? 61700000 + (conv - 100000000) * 0.45
-      : 151700000 + (conv - 300000000) * 0.35;
-    sevBase = Math.max(0, conv - convDed);
-    const convTax = taxOf(sevBase);
-    sevTax = convTax / 12 * y * 1.1;
-  }
-
-  /* 실업급여 */
-  const dayBase = Math.min(avgPay * 3 / 92, R.baseCap);
-  let uiDay = dayBase * 0.6;
-  uiDay = Math.max(uiDay, R.uiMin);
-  uiDay = Math.min(uiDay, Math.max(R.uiMax, R.uiMin));
-  const DAYS = state.age === 'over'
-    ? { '0': 120, '1': 180, '2': 210, '3': 240, '4': 270 }
-    : { '0': 120, '1': 150, '2': 180, '3': 210, '4': 240 };
-  const days = DAYS[state.insured];
-
-  return { R, pay, taxable, ins, gross12, wd, basic, insYear, base, calcTax, credit, det, local, monthTax, net,
-           avgPay, dayAvg, sevGross, sevTax, sevBase, conv, sevDed, convDed, dayBase, uiDay, days,
-           uiTotal: uiDay * days };
+function renderExtra(r,gross,taxfree){
+ const side=(+document.getElementById('sideMan').value||0)*10000;
+ const pensionSave=(+document.getElementById('pensionMan').value||0)*10000;
+ const irpSave=(+document.getElementById('irpMan').value||0)*10000;
+ const dividend=(+document.getElementById('dividendMan').value||0)*10000;
+ const housing=(+document.getElementById('housingMan').value||0)*10000;
+ // 부업: 3.3% 원천징수 (현재 기준. 인하 논의는 최종 확인 전이라 반영하지 않음)
+ const sideWithheld=Math.floor(side*0.033+1e-6), sideNet=side-sideWithheld;
+ const sideAnnual=side*12, sideIncome=sideAnnual*0.4; // 필요경비 60% 가정
+ const sideTaxEst=Math.floor(sideIncome*marginalRate(r.taxable+sideIncome)*1.1+1e-6);
+ const sideSettle=sideTaxEst-sideWithheld*12; // 양수 추가납부, 음수 환급 추정
+ // 연금저축·IRP 세액공제
+ const creditBase=Math.min(Math.min(pensionSave*12,6000000)+irpSave*12,9000000);
+ const creditRate=r.annual<=55000000?0.165:0.132;
+ const pensionCredit=Math.floor(creditBase*creditRate+1e-6);
+ // 배당 15.4%
+ const divTax=Math.floor(dividend*0.154+1e-6), divNet=dividend-divTax, divAnnual=dividend*12;
+ // 청약저축 소득공제: 연 납입 300만 한도 40%, 총급여 7,000만 이하 가정
+ const housingDed=r.annual<=70000000?Math.min(housing*12,3000000)*0.4:0;
+ const housingSaving=Math.floor(housingDed*marginalRate(r.taxable)*1.1+1e-6);
+ const refundEst=pensionCredit+housingSaving;
+ const totalFlow=r.net+sideNet+divNet;
+ const afterSave=totalFlow-pensionSave-irpSave-housing;
+ last.extra={side,sideNet,dividend,divNet,totalFlow,afterSave,pensionCredit,refundEst};
+ document.getElementById('totalFlow').textContent=fmt(totalFlow);
+ document.getElementById('totalFlowSub').textContent=
+  `월급 실수령 ${fmt(r.net)} + 부업 실수령 ${fmt(sideNet)} + 배당 실수령 ${fmt(divNet)} = 월 총 현금흐름 ${fmt(totalFlow)}입니다. 연금저축·IRP·청약 납입 ${fmt(pensionSave+irpSave+housing)}을 빼면 생활비로 남는 돈은 약 ${fmt(afterSave)}입니다.`;
+ const rows=[['월급 실수령액',r.net]];
+ if(side>0){rows.push(['부업 수입 (월)',side],['부업 3.3% 원천징수',-sideWithheld],['부업 실수령액',sideNet],
+  ['부업 연 환산 수입',sideAnnual],
+  ['종합소득세 정산 추정 (필요경비 60% 가정)',sideSettle>0?sideSettle:sideSettle]);}
+ if(dividend>0){rows.push(['배당소득 (월 환산)',dividend],['배당소득세 15.4%',-divTax],['배당 실수령액',divNet],['배당 연 환산',divAnnual]);}
+ if(pensionSave+irpSave>0)rows.push(['연금저축·IRP 세액공제 환급 추정 (연)',pensionCredit]);
+ if(housing>0)rows.push(['청약저축 소득공제 절세 추정 (연)',housingSaving]);
+ if(refundEst>0)rows.push(['연말정산 환급 추정 합계 (연)',refundEst]);
+ rows.push(['월 총 현금흐름',totalFlow],['저축 납입 후 남는 돈',afterSave]);
+ document.getElementById('extraRows').innerHTML=rows.map(([k,v])=>{
+  let label=k, val=fmt(v);
+  if(k.startsWith('종합소득세 정산')){label=k+(v>0?' — 추가 납부':' — 환급');val=fmt(Math.abs(v));}
+  return `<tr><td>${label}</td><td>${val}</td></tr>`}).join('');
+ const notes=[];
+ if(side>0)notes.push('부업 3.3%는 현재 기준 원천징수입니다. 세율 인하 논의가 있어도 최종 확인 전에는 이 계산기에 반영하지 않았습니다. 5월 종합소득세 신고에서 월급과 합산 정산되며, 위 정산 추정은 필요경비 60%·한계세율 적용의 대략값이라 실제와 다를 수 있습니다.');
+ if(pensionSave+irpSave>0)notes.push(`연금저축·IRP는 연금저축 연 600만 원, 합산 연 900만 원 한도로 총급여 ${r.annual<=55000000?'5,500만 원 이하라 16.5%':'5,500만 원 초과라 13.2%'} 세액공제를 적용했습니다. 실제 환급은 이미 낸 세금 범위 안에서 정해집니다.`);
+ if(dividend>0)notes.push(divAnnual>20000000?'배당 연 환산이 2,000만 원을 넘습니다. 이자까지 합친 금융소득이 연 2,000만 원을 넘으면 초과분이 종합과세돼 세금이 더 나올 수 있습니다.':'배당은 15.4%를 떼고 받는 구조입니다. 이자·배당 합계가 연 2,000만 원을 넘으면 초과분이 종합과세될 수 있습니다.');
+ if(housing>0)notes.push(r.annual<=70000000?'청약저축 소득공제는 총급여 7,000만 원 이하 무주택 세대주 등 요건을 갖춘 경우 연 납입 300만 원 한도 40% 공제 기준 추정입니다.':'총급여가 7,000만 원을 넘어 청약저축 소득공제 대상이 아닐 수 있어 절세액을 0으로 계산했습니다.');
+ if(!notes.length)notes.push('부업 수입, 연금저축·IRP, 배당, 청약저축을 입력하면 월 총 현금흐름과 연말정산 환급 추정까지 한 번에 보입니다.');
+ document.getElementById('extraText').textContent=notes.join(' ');
 }
 
-/* ── 렌더 ─────────────────────────────────────────────── */
-function render(){
-  const c = compute();
-  const R = c.R;
-
-  $('yearTag').textContent = R.label;
-  $('net').innerHTML = comma(c.net) + '<small>원</small>';
-  $('netSub').textContent = '세전 ' + won(c.pay) + ' · 공제 합계 ' + won(c.pay - c.net);
-  $('lPay').textContent = won(c.pay);
-  $('lPen').textContent = '−' + won(c.ins.pen);
-  $('lHi').textContent = '−' + won(c.ins.hi);
-  $('lLt').textContent = '−' + won(c.ins.lt);
-  $('lEi').textContent = '−' + won(c.ins.ei);
-  $('lTax').textContent = '−' + won(c.monthTax);
-  $('lNet').textContent = won(c.net);
-  $('penRate').textContent = '(' + pct(R.pen) + ')';
-  $('hiRate').textContent = '(' + pct(R.hi) + ')';
-  $('ltRate').textContent = '(건보료의 ' + pct(R.lt) + ')';
-  $('eiRate').textContent = '(' + pct(R.ei) + ')';
-  $('taxRate').textContent = '(연 ' + won(c.det) + ' ÷ 12)';
-
-  const total = Math.max(c.pay, 1);
-  $('bNet').style.width = (c.net / total * 100) + '%';
-  $('bPen').style.width = (c.ins.pen / total * 100) + '%';
-  $('bHealth').style.width = ((c.ins.hi + c.ins.lt) / total * 100) + '%';
-  $('bEmp').style.width = (c.ins.ei / total * 100) + '%';
-  $('bTax').style.width = (c.monthTax / total * 100) + '%';
-
-  const rate = c.pay > 0 ? c.net / c.pay * 100 : 0;
-  $('netNote').innerHTML = '세전의 <b>' + rate.toFixed(1) + '%</b>가 통장에 들어옵니다. 공제는 4대보험 '
-    + won(c.ins.total) + '(세전의 ' + (c.ins.total / Math.max(c.pay,1) * 100).toFixed(1) + '%)과 소득세 '
-    + won(c.monthTax) + '입니다. '
-    + (state.year === 2026
-        ? '2027년으로 바꾸면 국민연금이 4.75%에서 5%로 올라 월 <b>' + won(floor10(Math.min(Math.max(c.taxable, R.penMin), R.penMax) * 0.0025)) + '</b>이 더 빠집니다.'
-        : '2027년은 국민연금 10%가 확정이고, 장기요양·고용보험은 개정 전 값이라 실제와 조금 달라질 수 있습니다.');
-
-  $('yearNet').innerHTML = comma(c.net * 12) + '<small>원</small>';
-  $('yearPay').innerHTML = comma(c.pay * 12) + '<small>원</small>';
-  $('lYearIns').textContent = won(c.insYear);
-  $('lYearTax').textContent = won(c.det);
-  $('lYearLocal').textContent = won(c.local);
-  $('lYearOwner').textContent = won(c.ins.owner * 12);
-  $('yearNote').innerHTML = '과세표준은 총급여 ' + won(c.gross12) + '에서 근로소득공제 ' + won(c.wd)
-    + ', 기본공제 ' + won(c.basic) + ', 4대보험료 ' + won(c.insYear) + '을 뺀 <b>' + won(c.base)
-    + '</b>입니다. 여기에 기본세율을 매긴 산출세액 ' + won(c.calcTax) + '에서 근로소득세액공제·표준세액공제 '
-    + won(c.credit) + '을 뺀 것이 결정세액입니다. 회사가 내는 4대보험은 산재보험을 뺀 값입니다.';
-
-  /* 퇴직금 */
-  $('sev').innerHTML = comma(c.sevGross) + '<small>원</small>';
-  $('sevSub').textContent = '근속 ' + state.years + '년 · 1일 평균임금 ' + won(c.dayAvg) + ' × 30일 × ' + state.years + '년';
-  $('lDayAvg').textContent = won(c.dayAvg);
-  $('lSevGross').textContent = won(c.sevGross);
-  $('lSevTax').textContent = '−' + won(c.sevTax);
-  $('lSevNet').textContent = won(c.sevGross - c.sevTax);
-  $('sevNote').innerHTML = state.years <= 0
-    ? '근속연수를 넣으면 퇴직금이 나옵니다. 1년 미만이면 법정 퇴직금은 없습니다.'
-    : '근속연수공제 ' + won(c.sevDed) + ' → 환산급여 ' + won(c.conv) + ' → 환산급여공제 ' + won(c.convDed)
-      + ' → 과세표준 ' + won(c.sevBase) + '. 환산급여가 800만원 이하면 퇴직소득세가 0원입니다. '
-      + (c.sevTax < 1 ? '지금 조건은 세금이 없습니다.' : '실효세율은 ' + (c.sevTax / Math.max(c.sevGross,1) * 100).toFixed(1) + '%입니다.');
-
-  /* 실업급여 */
-  $('ui').innerHTML = comma(c.uiDay) + '<small>원 / 1일</small>';
-  $('uiSub').textContent = c.days + '일 동안 · 총 ' + won(c.uiTotal);
-  $('lUiDay').textContent = won(c.uiDay);
-  $('lUiDays').textContent = c.days + '일';
-  $('lUiMonth').textContent = won(c.uiDay * 30);
-  $('lUiTotal').textContent = won(c.uiTotal);
-  const capped = c.dayBase * 0.6 >= R.uiMax ? '상한' : (c.dayBase * 0.6 <= R.uiMin ? '하한' : '평균임금의 60%');
-  $('uiNote').innerHTML = '내 1일 평균임금 ' + won(c.avgPay * 3 / 92) + '의 60%는 '
-    + won(c.avgPay * 3 / 92 * 0.6) + '이라 <b>' + capped + '</b>이 적용됐습니다. '
-    + (state.year === 2026
-        ? '2026년은 상·하한 차이가 2,052원뿐이라 대부분의 월급이 하한액에 걸립니다. '
-        : '2027년 하한은 최저임금 10,700원으로 오른 68,480원이고, 상한은 개편 논의 중이라 2026년 값을 그대로 뒀습니다. ')
-    + '이직일 다음 날부터 12개월 안에 받아야 하고, 신청 후 7일은 대기기간입니다.';
-
-  $('dockVal').textContent = won(c.net);
-  window.__summary = buildSummary(c);
+function neededGross(targetNet,taxfree){
+ let lo=0,hi=Math.max(targetNet*2,1000000);
+ while(compute(hi,taxfree,0.0475).net<targetNet&&hi<2000000000)hi*=2;
+ for(let i=0;i<60;i++){const mid=(lo+hi)/2;compute(mid,taxfree,0.0475).net<targetNet?lo=mid:hi=mid}
+ return hi;
 }
-
-function buildSummary(c){
-  return '세전 ' + comma(c.pay) + '원 → 실수령 ' + comma(c.net) + '원 (4대보험 ' + comma(c.ins.total)
-    + '원, 소득세 ' + comma(c.monthTax) + '원) | 연 실수령 ' + comma(c.net * 12) + '원 | 근속 '
-    + state.years + '년 퇴직금 세전 ' + comma(c.sevGross) + '원·세후 ' + comma(c.sevGross - c.sevTax)
-    + '원 | 실업급여 1일 ' + comma(c.uiDay) + '원 × ' + c.days + '일 = ' + comma(c.uiTotal) + '원 [' + c.R.label + ']';
+function renderGoal(gross,taxfree){
+ const goal=(+document.getElementById('goalMan').value||0)*10000;
+ if(!goal){document.getElementById('goalRows').innerHTML='';return}
+ const need=neededGross(goal,taxfree), check=compute(need,taxfree,0.0475);
+ const bonus=last?last.bonusMonthly:0;
+ const diff=need-gross;
+ document.getElementById('goalRows').innerHTML=
+ `<tr><td>필요한 세전 월급 (상여 월 환산 포함)</td><td>${fmt(need)}</td></tr>`+
+ `<tr><td>연봉 환산 (상여 제외)</td><td>약 ${fmt(Math.max(0,need-bonus)*12)}</td></tr>`+
+ `<tr><td>그때 4대보험+세금</td><td>${fmt(check.total)}</td></tr>`+
+ `<tr><td>지금 월급과 차이</td><td>${diff>0?'+':''}${fmt(diff)}</td></tr>`;
 }
-
-/* ── 입력 ─────────────────────────────────────────────── */
-[['pay','pay'],['nonTax','nonTax'],['family','family'],['years','years'],['avgPay','avgPay']].forEach(([id, key]) => {
-  const el = $(id);
-  if (key !== 'years') el.value = comma(state[key]);
-  el.addEventListener('input', () => {
-    const raw = parseNum(el.value);
-    if (!isNaN(raw) && key !== 'years'){
-      el.value = comma(raw);
-      try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
-    }
-    state[key] = isNaN(raw) ? 0 : raw;
-    render();
-  });
-  el.addEventListener('blur', () => { if (key !== 'years') el.value = comma(state[key]); });
-});
-
-document.querySelectorAll('.seg button[data-year]').forEach((b) => {
-  b.addEventListener('click', () => {
-    document.querySelectorAll('.seg button[data-year]').forEach((x) => x.setAttribute('aria-pressed','false'));
-    b.setAttribute('aria-pressed','true');
-    state.year = +b.dataset.year;
-    render();
-  });
-});
-document.querySelectorAll('.seg button[data-age]').forEach((b) => {
-  b.addEventListener('click', () => {
-    document.querySelectorAll('.seg button[data-age]').forEach((x) => x.setAttribute('aria-pressed','false'));
-    b.setAttribute('aria-pressed','true');
-    state.age = b.dataset.age;
-    render();
-  });
-});
-$('insured').addEventListener('change', () => { state.insured = $('insured').value; render(); });
-$('dockBtn').addEventListener('click', () => { document.getElementById('mailBox').scrollIntoView({behavior:'smooth', block:'start'}); });
-
-/* ── 이메일 폼 ────────────────────────────────────────── */
-(function(){
-  const btn = $('mailBtn'), msg = $('mailMsg');
-  const frame = document.createElement('iframe');
-  frame.name = 'gform-sink'; frame.style.display = 'none'; frame.title = 'form sink';
-  document.body.appendChild(frame);
-
-  btn.addEventListener('click', () => {
-    const email = ($('email').value || '').trim();
-    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
-    if (!ok){ msg.className = 'mline bad'; msg.textContent = '이메일 주소를 다시 확인해 주세요.'; return; }
-    if (!$('agree').checked){ msg.className = 'mline bad'; msg.textContent = '개인정보 수집·이용 동의에 체크해 주세요.'; return; }
-
-    const f = document.createElement('form');
-    f.action = MAIL.endpoint; f.method = 'POST'; f.target = 'gform-sink'; f.style.display = 'none';
-    const add = (name, value) => {
-      const i = document.createElement('input'); i.type = 'hidden'; i.name = name; i.value = value; f.appendChild(i);
-    };
-    add(MAIL.email, email);
-    add(MAIL.tool, MAIL.toolName);
-    add(MAIL.summary, window.__summary || '');
-    add(MAIL.agree, MAIL.agreeValue);
-    add(MAIL.at, new Date().toLocaleString('ko-KR'));
-    document.body.appendChild(f);
-    f.submit();
-    setTimeout(() => f.remove(), 2000);
-
-    btn.disabled = true;
-    msg.className = 'mline good';
-    msg.textContent = '접수했습니다. 보통 1시간 안에 ' + email + '로 결과 요약과 체크리스트가 도착합니다.';
-    btn.querySelector('.tx').firstChild.textContent = '접수 완료 ';
-  });
-})();
-
-render();
-</script>
-</body>
-</html>
+[250,300,400,500,1000,3000,5000,10000].forEach(v=>{const b=document.createElement('button');b.className='chip'+(v===300?' on':'');b.textContent=v+'만 원';
+b.onclick=()=>{document.getElementById('goalMan').value=v;document.querySelectorAll('#goalChips .chip').forEach(c=>c.classList.toggle('on',c.textContent===v+'만 원'));calc(true)};
+document.getElementById('goalChips').appendChild(b)});
+document.getElementById('goalMan').addEventListener('input',()=>calc(false));
+function speak(){if(!last)return;speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(`숫자부터 놓겠습니다. 세전 월급 ${fmt(last.gross)}, 4대보험과 세금으로 ${fmt(last.total)}이 먼저 빠지고, 통장에는 ${fmt(last.net)}이 들어옵니다. 내년에는 국민연금이 올라 월 ${fmt(last.net-last.r27.net)}을 덜 받습니다. 읽고 끝내지 말고, 계산해서 결정하세요.`);
+ u.lang='ko-KR';u.rate=.92;speechSynthesis.speak(u)}
+async function copyTo(text,id){try{await navigator.clipboard.writeText(text)}catch(e){
+ const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+ document.getElementById(id).textContent='복사됐습니다.';feedback()}
+function copyText(){copyTo(resultText(),'msg1')}
+function copyValues(){copyTo(`[제임스의 노트 계산 결과 — 홈택스 입력용]\n총급여(연 환산, 비과세 제외): ${Math.round((last.gross-last.taxfree)*12).toLocaleString('ko-KR')}원\n기납부 소득세(연 환산 추정): ${Math.round(last.incomeTax*12).toLocaleString('ko-KR')}원\n부양가족 수(본인 포함): ${last.family}명\n월 실수령액 추정: ${fmt(last.net)}\n※ 참고용 추정입니다. 실제 값은 급여명세서와 홈택스 간소화 자료로 확인하세요.`,'msg2')}
+function resultText(){const e=last.extra;const extra=e&&(e.side>0||e.dividend>0)?` 부업·배당까지 합친 월 총 현금흐름은 ${fmt(e.totalFlow)}입니다.`:'';return `월급 ${fmt(last.gross)}, 통장엔 ${fmt(last.net)}. 4대보험+세금 ${fmt(last.total)}이 먼저 빠집니다.${extra} 내년엔 국민연금 인상으로 월 ${fmt(last.net-last.r27.net)}을 덜 받습니다. — 제임스의 노트 월급 실수령액 계산기`}
+async function shareResult(){const text=resultText();
+ if(navigator.share){try{await navigator.share({title:'월급 실수령액 계산기 — 제임스의 노트',text,url:location.href});feedback();return}catch(e){if(e.name==='AbortError')return}}
+ copyTo(text+'\n'+location.href,'msg1')}
+function copyLink(){copyTo(location.href,'msg1')}
+function shareCard(){const c=document.getElementById('cv'),x=c.getContext('2d');
+ x.fillStyle='#0F2A44';x.fillRect(0,0,1080,1350);x.fillStyle='#C9A227';x.fillRect(90,290,900,6);x.textAlign='center';
+ x.fillStyle='#0E9F7A';x.font='44px sans-serif';x.fillText("JAMES'S NOTE · 제임스의 노트",540,215);
+ x.fillStyle='#fff';x.font='bold 74px sans-serif';x.fillText('월급 '+fmt(last.gross),540,455);
+ x.fillStyle='#C9A227';x.font='bold 68px sans-serif';x.fillText('실수령 '+fmt(last.net),540,575);
+ x.fillStyle='#FAF6EF';x.font='44px sans-serif';
+ x.fillText('4대보험+세금 '+fmt(last.total),540,715);
+ x.fillText('내년엔 월 '+fmt(last.net-last.r27.net)+' 덜 받습니다',540,800);
+ x.fillText('읽고 끝내지 말고, 계산해서 결정하세요.',540,1080);
+ x.font='36px sans-serif';x.fillText('james-tax-quiz-60.web.app/salary',540,1165);
+ const a=document.createElement('a');a.download='my-salary-card.png';a.href=c.toDataURL('image/png');a.click();feedback()}
+calc(false);
+</script></body></html>
