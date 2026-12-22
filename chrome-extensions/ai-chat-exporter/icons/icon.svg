@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="AI 대화 내보내기">
+  <rect x="0" y="0" width="128" height="128" rx="28" fill="#4338CA"/>
+  <rect x="20" y="24" width="88" height="60" rx="16" fill="#FFFFFF"/>
+  <polygon points="36,84 36,104 56,84" fill="#FFFFFF"/>
+  <circle cx="46" cy="54" r="6" fill="#4338CA"/>
+  <circle cx="64" cy="54" r="6" fill="#4338CA"/>
+  <circle cx="82" cy="54" r="6" fill="#4338CA"/>
+  <circle cx="96" cy="96" r="26" fill="#A5B4FC"/>
+  <rect x="90" y="82" width="12" height="22" rx="4" fill="#312E81"/>
+  <polygon points="80,100 112,100 96,118" fill="#312E81"/>
+</svg>

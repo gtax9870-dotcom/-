@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "AI 대화 내보내기 — 폴더·검색·한국어 PDF",
+  "version": "1.0.1",
+  "description": "ChatGPT·Claude·Gemini·Grok 대화를 폴더로 정리하고 검색하며, 한국어에 맞춘 인쇄용 PDF·Word·Markdown·JSON으로 내보냅니다.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AI 대화 내보내기",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "clipboardWrite",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://claude.ai/*",
+    "https://gemini.google.com/*",
+    "https://grok.com/*",
+    "https://x.com/i/grok*",
+    "https://api.gumroad.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://grok.com/*",
+        "https://x.com/i/grok*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+A"
+      },
+      "description": "AI 대화 내보내기 열기"
+    }
+  },
+  "minimum_chrome_version": "110"
+}

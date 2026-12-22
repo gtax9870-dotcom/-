@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "크리에이터 SEO 점검 — 네이버·티스토리·유튜브",
+  "version": "1.0.1",
+  "description": "글·영상의 제목·본문·태그를 읽어 100점 만점으로 점검하고, 금칙어·마크다운 잔여 기호·AI 상투 표현을 잡아 수정 문구까지 제안합니다.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "크리에이터 SEO 점검",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "*://blog.naver.com/*",
+    "*://m.blog.naver.com/*",
+    "*://*.blog.me/*",
+    "*://*.tistory.com/*",
+    "*://studio.youtube.com/*",
+    "*://www.youtube.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://blog.naver.com/*",
+        "*://m.blog.naver.com/*",
+        "*://*.blog.me/*",
+        "*://*.tistory.com/*",
+        "*://studio.youtube.com/*",
+        "*://www.youtube.com/*"
+      ],
+      "js": ["analyzer.js", "content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "SEO 점검 열기"
+    }
+  },
+  "minimum_chrome_version": "110"
+}

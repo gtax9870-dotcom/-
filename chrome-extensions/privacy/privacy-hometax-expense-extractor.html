@@ -1,0 +1,70 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>경비 내역 추출 개인정보처리방침</title>
+<meta name="description" content="이용내역 표를 브라우저에서만 처리해 엑셀용 CSV로 내보내는 확장의 개인정보처리방침">
+<link rel="stylesheet" href="style.css">
+</head><body><div class="wrap">
+<header class="top">
+  <div class="brand"><img src="icon-hx.png" alt="">Chrome 확장</div>
+  <h1>경비 내역 추출 개인정보처리방침</h1>
+  <p class="meta">시행일 2026-12-22 · 문의 gtax9870@gmail.com</p>
+</header>
+
+<p>「경비 내역 추출」은 화면에 보이는 이용내역 표를 읽어 계정과목과 부가세 공제 여부를 붙이고 CSV로 내보내는 확장 프로그램입니다. 표 내용은 브라우저 안에서만 처리되며 개발자에게 전송되지 않습니다.</p>
+
+<h2>1. 수집하는 정보</h2>
+<p><b>없습니다.</b> 회원가입, 로그인, 광고, 분석 도구를 사용하지 않습니다. 개발자 서버로 전송되는 데이터가 없습니다. 유일한 외부 요청은 Pro 라이선스 키를 활성화할 때 Gumroad(<code>api.gumroad.com</code>)에 키와 상품 ID를 보내 유효 여부만 확인하는 것입니다. 표 내용은 전송되지 않습니다.</p>
+
+<h2>2. 브라우저에 저장되는 정보</h2>
+<ul>
+  <li>Pro 라이선스 키와 활성화 상태</li>
+  <li>무료 버전의 월 사용 횟수(표 읽기 횟수)</li>
+</ul>
+<p>이 값은 <code>chrome.storage.local</code>에만 저장됩니다. <b>표 내용(거래 내역, 가맹점명, 금액, 사업자번호)은 저장하지 않습니다.</b> 팝업을 닫으면 화면의 처리 결과도 사라집니다.</p>
+
+<h2>3. 읽는 범위</h2>
+<p>사용자가 팝업에서 「표 읽기」를 누른 탭의 표만 읽습니다. 홈택스(<code>*.hometax.go.kr</code>)는 조회 결과가 여러 프레임에 나뉘어 있어, 사용자가 「숨은 프레임까지 포함」을 켠 경우에만 그 프레임까지 읽습니다.</p>
+
+<h2>4. 처리 위치</h2>
+<p>표 인식, 계정과목 분류, CSV 생성 등 모든 처리는 사용자의 브라우저에서 이루어집니다. 내려받는 파일은 사용자의 컴퓨터에 직접 저장됩니다.</p>
+
+<h2>5. 제3자 제공</h2>
+<p>데이터를 판매·공유하지 않습니다. 다만 사용자가 Pro 라이선스 키를 활성화할 때 판매처 Gumroad(<code>api.gumroad.com/v2/licenses/verify</code>)에 라이선스 키와 상품 ID를 보내 유효 여부를 확인합니다. 표 내용은 전송되지 않습니다.</p>
+
+<h2>6. 민감정보에 대한 안내</h2>
+<p>이용내역에는 사업자번호·금액 등 사업 관련 정보가 포함될 수 있습니다. 이 정보는 브라우저 밖으로 나가지 않으며, 내보낸 CSV 파일의 보관과 폐기는 사용자의 책임입니다.</p>
+
+<h2>7. 삭제 방법</h2>
+<p>확장 프로그램을 삭제하면 저장된 라이선스·사용 횟수 정보가 함께 삭제됩니다.</p>
+
+<h2>8. 원격 코드</h2>
+<p>원격 코드를 사용하지 않습니다. 네트워크 요청은 Pro 라이선스 확인(<code>api.gumroad.com</code>) 하나뿐입니다.</p>
+
+<h2>9. 문의</h2>
+<p>gtax9870@gmail.com</p>
+
+<div class="en" lang="en">
+
+<h2>Privacy Policy — Expense Extractor</h2>
+<p>Expense Extractor reads the transaction table shown on your screen, tags account categories and VAT deduction status, and exports a CSV. Table contents are processed in the browser and are never sent to the developer.</p>
+<h2>Information we collect</h2>
+<p><b>None.</b> No account, no analytics, no advertising, no developer server. The only outbound request is a licence check sent to Gumroad (<code>api.gumroad.com</code>) when the user activates a Pro licence key; table contents are never sent.</p>
+<h2>Information stored on your device</h2>
+<p>Only the Pro licence key and the monthly free-scan counter are stored in <code>chrome.storage.local</code>. Transaction rows, vendor names, amounts and business registration numbers are never stored.</p>
+<h2>What the extension reads</h2>
+<p>Only the table in the tab where the user presses "표 읽기" (Read table). On Hometax (<code>*.hometax.go.kr</code>) results are rendered in nested frames, so frames are read only when the user enables the "include hidden frames" option.</p>
+<h2>Processing location</h2>
+<p>All recognition, classification and CSV generation run locally in the user's browser.</p>
+<h2>Sharing</h2>
+<p>No data is sold or shared. When the user activates a Pro licence key, the key and the product ID are sent to Gumroad (<code>api.gumroad.com/v2/licenses/verify</code>) only to check whether the key is valid. Table contents are never sent.</p>
+<h2>Remote code</h2>
+<p>No remote code, no <code>eval</code>, no external scripts.</p>
+<h2>Contact</h2>
+<p>gtax9870@gmail.com</p>
+
+</div>
+<footer>
+  <p>이 페이지는 Chrome 웹 스토어에 등록되는 확장 프로그램의 개인정보처리방침입니다. · <a href="index.html">전체 목록</a></p>
+  <p>This page is the privacy policy for extensions published on the Chrome Web Store.</p>
+</footer>
+</div></body></html>

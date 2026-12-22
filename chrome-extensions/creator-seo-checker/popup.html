@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>크리에이터 SEO 점검</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="">
+      <div>
+        <h1>크리에이터 SEO 점검</h1>
+        <p class="sub" id="page-line">페이지 확인 중…</p>
+      </div>
+    </div>
+    <span class="chip gray" id="page-type">—</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-tab="check" type="button">점검</button>
+    <button class="tab" role="tab" data-tab="fix" type="button">수정 제안 <span class="count" id="fix-count">0</span></button>
+    <button class="tab" role="tab" data-tab="stat" type="button">통계</button>
+  </nav>
+
+  <main>
+    <!-- 점검 -->
+    <section class="panel active" id="panel-check">
+      <div class="card">
+        <div class="scorebox">
+          <div class="ring" id="ring" style="--p:0"><span class="num" id="score-num">0<small>점</small></span></div>
+          <div class="score-info">
+            <span class="grade" id="grade">점검 전</span>
+            <span class="line" id="score-line">페이지를 읽는 중…</span>
+            <span class="line muted small" id="detected-line"></span>
+          </div>
+        </div>
+        <div class="cats" id="cats"></div>
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <span class="card-title">핵심 키워드</span>
+          <span class="small muted" id="kw-hint"></span>
+        </div>
+        <div class="field">
+          <input type="text" id="kw-input" placeholder="예: 세금계산서 발급" maxlength="30">
+          <button class="btn small" id="btn-recheck" type="button">다시 점검</button>
+        </div>
+        <div class="kwlist" id="kw-suggest"></div>
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <span class="card-title">발견한 문제</span>
+          <span class="small muted" id="issue-count">0건</span>
+        </div>
+        <div class="issues" id="issues"></div>
+      </div>
+
+      <div class="btns">
+        <button class="btn" id="btn-rescan" type="button">화면 다시 읽기</button>
+        <button class="btn ghost" id="btn-all-fix" type="button">수정 제안 모두 복사</button>
+      </div>
+      <p class="hint">에디터(작성 중)와 발행된 글 모두 읽습니다. 숨은 iframe 안의 스마트에디터도 포함합니다.</p>
+    </section>
+
+    <!-- 수정 제안 -->
+    <section class="panel" id="panel-fix">
+      <div class="card">
+        <span class="card-title">원클릭 수정 문구</span>
+        <div id="suggestions" class="issues"></div>
+        <p class="hint">복사해서 에디터에 붙여 넣으세요. 본문 기호 정리는 서식을 지우지 않습니다.</p>
+      </div>
+      <div class="btns">
+        <button class="btn" id="btn-copy-body" type="button">정리한 본문 복사</button>
+        <button class="btn" id="btn-copy-tags" type="button">태그 복사</button>
+      </div>
+    </section>
+
+    <!-- 통계 -->
+    <section class="panel" id="panel-stat">
+      <div class="card">
+        <span class="card-title">글자·문장</span>
+        <div class="stats" id="stat-grid"></div>
+      </div>
+      <div class="card">
+        <div class="row between">
+          <span class="card-title">많이 쓴 단어</span>
+          <span class="small muted">누르면 키워드로 지정</span>
+        </div>
+        <div class="kwlist" id="word-cloud"></div>
+      </div>
+      <div class="card">
+        <span class="card-title">읽어 온 내용</span>
+        <p class="small" id="preview-title" style="font-weight:700"></p>
+        <p class="small muted" id="preview-body" style="white-space:pre-wrap;max-height:120px;overflow:auto"></p>
+        <p class="small muted" id="preview-tags"></p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="analyzer.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

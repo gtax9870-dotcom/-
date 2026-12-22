@@ -72,6 +72,19 @@ python3 -m aiextract serve        # MCP 서버(stdio), 도구 5개
 
 레코드 스키마, 검증 코드 28개, MCP 도구 목록, 읽지 못하는 것(스캔 PDF·자유 서식)은 [`docs/AI_EXTRACT.md`](docs/AI_EXTRACT.md)에 있습니다.
 
+## 🧰 오픈코어 3호 — 크롬 확장 3종 (`chrome-extensions/`)
+
+계산기가 세금·탄소 숫자를 다루고 `/extract` 가 서류를 읽는다면, 크롬 확장 셋은 브라우저에서 바로 쓰는 도구입니다. Manifest V3, 로컬 실행, 코드는 MIT 입니다.
+
+| 확장 | 하는 일 | 무료 | Pro (Gumroad) |
+|---|---|---|---|
+| [AI 대화 내보내기](chrome-extensions/ai-chat-exporter/) | ChatGPT·Claude·Gemini·Grok 대화를 폴더로 정리·검색하고 한국어 조판 PDF·Word·Markdown·JSON으로 내보내기 | 폴더 2개, 검색 5건, Markdown 복사 | [$7.99](https://gtaxplorer.gumroad.com/l/ai-chat-exporter-pro) |
+| [경비 내역 추출](chrome-extensions/hometax-expense-extractor/) | 홈택스·카드사·은행 이용내역 표를 읽어 계정과목·부가세 공제를 태깅하고 엑셀용 CSV·리포트로 저장 | 월 3회, 20행 | [$9](https://gtaxplorer.gumroad.com/l/hometax-expense-extractor-pro) |
+| [크리에이터 SEO 점검](chrome-extensions/creator-seo-checker/) | 네이버·티스토리·유튜브 글의 제목·본문·태그를 100점으로 점검 | 전부 무료 | — |
+
+Pro 라이선스는 Gumroad 라이선스 키로 검증합니다. 두 Pro를 함께 쓰려면 번들 [$12.99](https://gtaxplorer.gumroad.com/l/chrome-extensions-pro-bundle)가 있습니다.
+설치·라이선스·개인정보 안내는 [`chrome-extensions/README.md`](chrome-extensions/README.md)에 있습니다.
+
 ## 왜 이 일곱인가
 
 모두 답이 몇 단계 뒤에 숨어 있어서 사람이 손으로는 잘 못 냅니다.
@@ -101,6 +114,7 @@ GitHub Pages, Cloudflare Pages, Netlify, Firebase Hosting, S3 어디에나 그�
 
 ```
 calc.html cbam.html year-end.html sub.html salary.html rent.html refund.html   계산기 일곱 개
+chrome-extensions/           크롬 확장 3종 (AI 대화 내보내기 · 경비 내역 추출 · 크리에이터 SEO 점검)
 serve.sh                     로컬 미리보기 — 빌드도 의존성도 없음
 CONTRIBUTING.md              요율 변경·계산기 추가·테스트 실행 규칙
 CHANGELOG.md                 바뀐 것, 근거 법령 기준
@@ -181,4 +195,4 @@ MIT — [LICENSE](LICENSE)를 보세요. 가져다 쓰고, 고치고, 자기 제
 
 ---
 
-서울에서 2027년 세무사 1차를 준비하며 필요한 계산기를 직접 만드는 이건택(제임스의 노트)이 만들었습니다.
+서울에서 세금·부동산·탄소 계산기와 크롬 확장을 직접 만들어 쓰는 제임스의 노트가 만들었습니다.

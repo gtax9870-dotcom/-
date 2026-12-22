@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 대화 내보내기</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="">
+      <div>
+        <h1>AI 대화 내보내기</h1>
+        <p class="sub" id="page-line">페이지 확인 중…</p>
+      </div>
+    </div>
+    <span class="badge free" id="plan-badge">FREE</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-tab="current" type="button">현재 대화</button>
+    <button class="tab" role="tab" data-tab="library" type="button">보관함 <span class="count" id="lib-count">0</span></button>
+    <button class="tab" role="tab" data-tab="search" type="button">검색</button>
+    <button class="tab" role="tab" data-tab="pro" type="button">Pro</button>
+  </nav>
+
+  <main>
+    <!-- 현재 대화 -->
+    <section class="panel active" id="panel-current">
+      <div class="card">
+        <div class="row between">
+          <span class="chip gray" id="cur-platform">확인 중</span>
+          <span class="small muted" id="cur-count">—</span>
+        </div>
+        <h2 id="cur-title">대화를 읽는 중입니다…</h2>
+        <p class="small muted" id="cur-url"></p>
+        <label class="field">
+          <span>폴더</span>
+          <select id="cur-folder"></select>
+        </label>
+        <div class="btns">
+          <button class="btn primary" id="btn-save" type="button">현재 대화 저장</button>
+          <button class="btn" id="btn-save-all" type="button">끝까지 불러와 저장</button>
+        </div>
+        <div class="btns">
+          <button class="btn ghost" id="btn-copy-md" type="button">Markdown 복사</button>
+          <button class="btn ghost lock" id="btn-export-now" type="button">PDF / Word</button>
+        </div>
+      </div>
+      <p class="hint" id="cur-hint">
+        긴 대화는 「끝까지 불러와 저장」을 누르면 위로 자동 스크롤하며 전체를 모읍니다.
+      </p>
+      <p class="hint">단축키 <span class="kbd">Alt</span>+<span class="kbd">Shift</span>+<span class="kbd">A</span> 로 이 창을 엽니다.</p>
+    </section>
+
+    <!-- 보관함 -->
+    <section class="panel" id="panel-library">
+      <div class="card">
+        <div class="row between">
+          <span class="card-title">폴더</span>
+          <span class="small muted" id="folder-limit">0 / 2</span>
+        </div>
+        <div class="chips" id="folder-chips"></div>
+        <div class="row">
+          <input type="text" id="new-folder" placeholder="새 폴더 이름" maxlength="24">
+          <button class="btn small" id="btn-add-folder" type="button">추가</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <span class="card-title">저장된 대화</span>
+          <span class="small muted" id="sel-count">0개 선택</span>
+        </div>
+        <ul class="list" id="conv-list"></ul>
+      </div>
+
+      <div class="card">
+        <span class="card-title">선택 항목 내보내기</span>
+        <div class="btns wrap">
+          <button class="btn lock" data-export="pdf" type="button">PDF</button>
+          <button class="btn lock" data-export="doc" type="button">Word</button>
+          <button class="btn lock" data-export="md" type="button">Markdown</button>
+          <button class="btn lock" data-export="json" type="button">JSON</button>
+        </div>
+        <div class="btns">
+          <button class="btn ghost" id="btn-select-all" type="button">전체 선택</button>
+          <button class="btn ghost" id="btn-del-selected" type="button">선택 삭제</button>
+        </div>
+        <p class="hint">파일 내보내기는 Pro 기능입니다. 무료 버전은 대화별 Markdown 복사를 쓸 수 있습니다.</p>
+      </div>
+    </section>
+
+    <!-- 검색 -->
+    <section class="panel" id="panel-search">
+      <div class="card">
+        <input type="search" id="search-input" placeholder="제목·본문에서 검색 (예: 세금계산서)">
+        <div class="row between">
+          <span class="small muted" id="search-count">저장된 대화 0건</span>
+          <span class="chip gray" id="search-limit">무료 5건</span>
+        </div>
+        <ul class="list" id="search-list"></ul>
+      </div>
+      <p class="hint">무료 버전은 최근 5건까지만 보여 줍니다. Pro에서는 전체 보관함을 검색합니다.</p>
+    </section>
+
+    <!-- Pro -->
+    <section class="panel" id="panel-pro">
+      <div class="plan">
+        <h3>무료</h3>
+        <ul>
+          <li>현재 대화 저장 (무제한)</li>
+          <li>폴더 2개까지 분류</li>
+          <li>검색 결과 5건</li>
+          <li>Markdown 복사</li>
+        </ul>
+      </div>
+      <div class="plan pro">
+        <div class="row between">
+          <h3>Pro</h3>
+          <span class="price">$7.99 · 1회 구매</span>
+        </div>
+        <ul id="pro-features">
+          <li>폴더 무제한</li>
+          <li>전체 대화 검색</li>
+          <li>PDF · Word · Markdown · JSON 일괄 내보내기</li>
+          <li>보관함 일괄 내보내기</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-title">라이선스 키</span>
+        <input type="text" id="license-input" placeholder="Gumroad 라이선스 키 (00000000-00000000-…)" autocomplete="off">
+        <div class="btns">
+          <button class="btn primary" id="btn-activate" type="button">활성화</button>
+          <button class="btn ghost" id="btn-deactivate" type="button">해제</button>
+        </div>
+        <p class="hint" id="license-state">현재: 무료 버전</p>
+        <a class="hint" id="purchase-link" href="#" target="_blank" rel="noopener" style="display:none">Pro 라이선스 구매 — Gumroad에서 열기</a>
+      </div>
+      <p class="hint">키는 이 브라우저에만 저장됩니다. [활성화]를 누르면 Gumroad에서 키의 유효 여부만 확인합니다.</p>
+    </section>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="license.js"></script>
+  <script src="export.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>AI 대화 · PDF로 저장</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #f5f5f4; }
+    body { font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+    .bar {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 16px; background: #fff; border-bottom: 1px solid #e7e5e4;
+      font-size: 13px; color: #44403c;
+    }
+    .bar strong { color: #1c1917; }
+    .bar button {
+      font: inherit; font-weight: 700; color: #fff; background: #4338ca;
+      border: 0; border-radius: 8px; padding: 7px 14px; cursor: pointer;
+    }
+    .bar button:hover { background: #3730a3; }
+    .bar .note { margin-left: auto; font-size: 12px; color: #78716c; }
+    iframe { display: block; width: 100%; height: calc(100% - 45px); border: 0; background: #fff; }
+    .empty { padding: 40px; text-align: center; color: #78716c; font-size: 14px; line-height: 1.7; }
+    @media print { .bar { display: none; } iframe { height: 100vh; } }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <strong>PDF로 저장</strong>
+    <button id="btn-print" type="button">인쇄 / PDF 저장</button>
+    <span id="title-line" class="note"></span>
+  </div>
+  <div class="empty" id="empty" hidden>
+    인쇄할 대화가 없습니다. 확장 아이콘을 열고 보관함에서 내보낼 대화를 선택해 주세요.
+  </div>
+  <iframe id="doc" title="인쇄 내용" hidden></iframe>
+  <script src="print.js"></script>
+</body>
+</html>

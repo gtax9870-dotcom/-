@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>경비 내역 추출</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="">
+      <div>
+        <h1>경비 내역 추출</h1>
+        <p class="sub" id="page-line">페이지 확인 중…</p>
+      </div>
+    </div>
+    <span class="badge free" id="plan-badge">FREE</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-tab="scan" type="button">표 읽기</button>
+    <button class="tab" role="tab" data-tab="summary" type="button">요약 <span id="sum-count" class="muted small"></span></button>
+    <button class="tab" role="tab" data-tab="pro" type="button">Pro</button>
+  </nav>
+
+  <main>
+    <!-- 표 읽기 -->
+    <section class="panel active" id="panel-scan">
+      <div class="card">
+        <div class="row between">
+          <span class="card-title">현재 페이지</span>
+          <span class="small muted" id="usage-line">이번 달 0 / 3회</span>
+        </div>
+        <p class="small muted" id="page-title">홈택스·카드사·은행 이용내역 화면을 연 뒤 읽어 주세요.</p>
+        <div class="btns">
+          <button class="btn primary" id="btn-scan" type="button">표 읽기</button>
+          <button class="btn ghost" id="btn-rescan" type="button">다시 읽기</button>
+        </div>
+        <label class="row" style="gap:6px">
+          <input type="checkbox" id="opt-all-frames" checked style="accent-color:#0f766e">
+          <span class="small muted">숨은 프레임(홈택스 조회 결과 등)까지 포함</span>
+        </label>
+      </div>
+
+      <div class="card" id="pick-card" hidden>
+        <div class="row between">
+          <span class="card-title">인식한 표</span>
+          <span class="chip gray" id="table-count">0개</span>
+        </div>
+        <select id="table-select"></select>
+        <p class="hint" id="table-info"></p>
+      </div>
+
+      <div class="card" id="result-card" hidden>
+        <div class="stats">
+          <div class="stat"><div class="k">거래</div><div class="v" id="stat-count">0건</div></div>
+          <div class="stat"><div class="k">합계금액</div><div class="v won" id="stat-total">0원</div></div>
+          <div class="stat"><div class="k">부가세</div><div class="v won" id="stat-tax">0원</div></div>
+        </div>
+        <div class="row wrap" id="vat-chips"></div>
+        <div class="tablewrap">
+          <table class="grid" id="preview">
+            <thead>
+              <tr>
+                <th>일자</th><th>가맹점</th><th>합계</th><th>계정과목</th><th>부가세</th><th>필요경비</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="hint" id="preview-note"></p>
+        <div class="btns wrap">
+          <button class="btn" id="btn-detail-csv" type="button">명세 CSV</button>
+          <button class="btn lock" id="btn-summary-csv" type="button">요약 CSV</button>
+          <button class="btn lock" id="btn-report" type="button">리포트</button>
+          <button class="btn lock" id="btn-tsv" type="button">엑셀 붙여넣기</button>
+        </div>
+      </div>
+
+      <p class="hint" id="scan-hint">표를 읽으면 계정과목·부가세 공제 여부를 자동으로 붙입니다. 결과는 화면에서 고칠 수 있습니다.</p>
+    </section>
+
+    <!-- 요약 -->
+    <section class="panel" id="panel-summary">
+      <div class="card">
+        <div class="row between">
+          <span class="card-title">계정과목별</span>
+          <span class="small muted" id="sum-total">0원</span>
+        </div>
+        <div class="bars" id="account-bars"></div>
+      </div>
+      <div class="card">
+        <span class="card-title">공제 판정</span>
+        <div class="stats">
+          <div class="stat"><div class="k">부가세 공제</div><div class="v won" id="sum-deduct">0원</div></div>
+          <div class="stat"><div class="k">불공제</div><div class="v won" id="sum-non">0원</div></div>
+          <div class="stat"><div class="k">확인필요</div><div class="v won" id="sum-check">0원</div></div>
+        </div>
+        <p class="hint" id="expense-line"></p>
+      </div>
+      <div class="card">
+        <div class="row between">
+          <span class="card-title">확인이 필요한 거래</span>
+          <span class="chip warn" id="flag-count">0건</span>
+        </div>
+        <ul id="flag-list" class="bars"></ul>
+      </div>
+      <details class="disclaimer">
+        <summary>분류 기준 안내</summary>
+        <p>가맹점·품목·증빙 종류의 키워드로 계정과목을 정하고, 부가세법상 매입세액 불공제 항목
+          (비영업용 승용차, 면세 거래, 접대비 증빙 등)을 함께 표시합니다. 참고용이며 최종 판단은
+          증빙과 사업 형태를 함께 보아야 합니다.</p>
+      </details>
+    </section>
+
+    <!-- Pro -->
+    <section class="panel" id="panel-pro">
+      <div class="plan">
+        <h3>무료</h3>
+        <ul>
+          <li>월 3회 표 읽기</li>
+          <li>20행까지 미리보기</li>
+          <li>명세 CSV(20행) 다운로드</li>
+        </ul>
+      </div>
+      <div class="plan pro">
+        <div class="row between"><h3>Pro</h3><span class="price">$9 · 1회 구매</span></div>
+        <ul id="pro-features"></ul>
+      </div>
+      <div class="card">
+        <span class="card-title">라이선스 키</span>
+        <input type="text" id="license-input" placeholder="Gumroad 라이선스 키 (00000000-00000000-…)" autocomplete="off">
+        <div class="btns">
+          <button class="btn primary" id="btn-activate" type="button">활성화</button>
+          <button class="btn ghost" id="btn-deactivate" type="button">해제</button>
+        </div>
+        <p class="hint" id="license-state">현재: 무료 버전</p>
+        <a class="hint" id="purchase-link" href="#" target="_blank" rel="noopener" style="display:none">Pro 라이선스 구매 — Gumroad에서 열기</a>
+      </div>
+      <p class="hint">키는 이 브라우저에만 저장됩니다. [활성화]를 누르면 Gumroad에서 키의 유효 여부만 확인합니다. 표 내용은 저장하지 않습니다.</p>
+    </section>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="rules.js"></script>
+  <script src="export.js"></script>
+  <script src="license.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

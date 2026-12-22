@@ -77,6 +77,19 @@ It is a deterministic parser and validator on purpose. An LLM may write the sent
 
 See [`docs/AI_EXTRACT.md`](docs/AI_EXTRACT.md) for the record schema, the 28 validation codes, the MCP tool list and what it cannot read (scanned PDFs, free-form layouts).
 
+## 🧰 Open Core #3 — three Chrome extensions (`chrome-extensions/`)
+
+If the calculators handle the numbers and `/extract` reads the document, the extensions are the tools you use right inside Chrome. Manifest V3, local-only processing, MIT code.
+
+| Extension | What it does | Free | Pro (Gumroad) |
+|---|---|---|---|
+| [AI Chat Exporter](chrome-extensions/ai-chat-exporter/) | Saves, organises and searches ChatGPT·Claude·Gemini·Grok conversations and exports them as Korean-typeset PDF, Word, Markdown or JSON | 2 folders, 5 search hits, Markdown copy | [$7.99](https://gtaxplorer.gumroad.com/l/ai-chat-exporter-pro) |
+| [Expense Extractor](chrome-extensions/hometax-expense-extractor/) | Reads Hometax, card and bank transaction tables, tags account categories and VAT deduction, and exports Excel-ready CSV and a report | 3 scans/month, 20 rows | [$9](https://gtaxplorer.gumroad.com/l/hometax-expense-extractor-pro) |
+| [Creator SEO Checker](chrome-extensions/creator-seo-checker/) | Scores a Naver blog, Tistory or YouTube post's title, body and tags out of 100 and suggests fixes | Free | — |
+
+Pro licences are verified with a Gumroad licence key; both Pro extensions are also available as a [$12.99 bundle](https://gtaxplorer.gumroad.com/l/chrome-extensions-pro-bundle).
+Install, licence and privacy details are in [`chrome-extensions/README.md`](chrome-extensions/README.md).
+
 ## Why these seven
 
 Each one answers a question people get wrong because the number they need is buried three steps into a rule:
@@ -106,6 +119,7 @@ Or host the folder anywhere static: GitHub Pages, Cloudflare Pages, Netlify, Fir
 
 ```
 calc.html cbam.html year-end.html sub.html salary.html rent.html refund.html   the seven pages
+chrome-extensions/           three Chrome extensions (AI Chat Exporter · Expense Extractor · Creator SEO Checker)
 serve.sh                     local preview — no build step, no dependencies
 CONTRIBUTING.md              how to change a rate, add a calculator, run the tests
 CHANGELOG.md                 what changed, by the law it applies
@@ -186,4 +200,4 @@ MIT — see [LICENSE](LICENSE). Use it, fork it, ship it inside your own product
 
 ---
 
-Built by 이건택 (James's Note) — a tax accountant candidate in Seoul who writes the calculators he needs while studying for the 2027 exam.
+Built by James's Note — a Seoul-based maker of tax, property and carbon calculators and Chrome extensions.

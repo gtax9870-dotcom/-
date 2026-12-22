@@ -1,0 +1,80 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 대화 내보내기 개인정보처리방침</title>
+<meta name="description" content="ChatGPT·Claude·Gemini·Grok 대화를 브라우저 안에서만 저장·정리·내보내는 확장의 개인정보처리방침">
+<link rel="stylesheet" href="style.css">
+</head><body><div class="wrap">
+<header class="top">
+  <div class="brand"><img src="icon-ai.png" alt="">Chrome 확장</div>
+  <h1>AI 대화 내보내기 개인정보처리방침</h1>
+  <p class="meta">시행일 2026-12-22 · 문의 gtax9870@gmail.com</p>
+</header>
+
+<p>「AI 대화 내보내기」는 ChatGPT·Claude·Gemini·Grok의 대화를 사용자의 브라우저 안에서만 저장·정리·내보내는 확장 프로그램입니다. 개발자는 사용자의 데이터를 수집하거나 전송하지 않습니다.</p>
+
+<h2>1. 수집하는 정보</h2>
+<p><b>없습니다.</b> 회원가입, 로그인, 광고, 분석 도구(애널리틱스)를 사용하지 않으며, 개발자 서버로 전송되는 데이터가 없습니다. 이 확장은 개발자가 운영하는 서버 자체를 두지 않습니다. 유일한 외부 요청은 Pro 라이선스 키를 활성화할 때 Gumroad(<code>api.gumroad.com</code>)에 키와 상품 ID를 보내 유효 여부만 확인하는 것입니다. 대화 내용은 전송되지 않습니다.</p>
+
+<h2>2. 브라우저에 저장되는 정보</h2>
+<ul>
+  <li>사용자가 저장한 대화(제목, 메시지 본문, 원본 URL, 저장 시각)</li>
+  <li>사용자가 만든 폴더 이름</li>
+  <li>Pro 라이선스 키와 활성화 상태</li>
+</ul>
+<p>이 값들은 <code>chrome.storage.local</code>, 즉 사용자 컴퓨터의 이 브라우저 저장소에만 저장됩니다. 개발자나 제3자가 열람할 수 없습니다.</p>
+
+<h2>3. 읽는 범위</h2>
+<p>대화 내용은 사용자가 팝업을 열어 저장을 요청한 탭에서만 읽습니다. 접근 대상은 다음 6개 호스트로 한정되며, 그 밖의 사이트는 읽지 않습니다.</p>
+<ul>
+  <li>chatgpt.com, chat.openai.com</li>
+  <li>claude.ai</li>
+  <li>gemini.google.com</li>
+  <li>grok.com, x.com/i/grok</li>
+</ul>
+
+<h2>4. 제3자 제공</h2>
+<p>데이터를 판매·공유하지 않습니다. 다만 사용자가 Pro 라이선스 키를 활성화할 때 판매처 Gumroad(<code>api.gumroad.com/v2/licenses/verify</code>)에 라이선스 키와 상품 ID를 보내 유효 여부를 확인합니다. 대화 내용과 폴더 이름은 전송되지 않습니다.</p>
+
+<h2>5. 삭제 방법</h2>
+<ul>
+  <li>보관함에서 대화를 선택해 삭제</li>
+  <li>Chrome에서 확장 프로그램을 삭제하면 저장된 모든 데이터가 함께 삭제됩니다.</li>
+</ul>
+
+<h2>6. 원격 코드</h2>
+<p>원격 코드를 사용하지 않습니다. <code>eval</code>, 외부 CDN, 원격 스크립트 로딩이 없으며 모든 기능이 설치된 파일 안에서 동작합니다. 네트워크 요청은 Pro 라이선스 확인(<code>api.gumroad.com</code>) 하나뿐입니다.</p>
+
+<h2>7. 아동의 개인정보</h2>
+<p>이 확장은 아동을 대상으로 하지 않으며, 아동의 개인정보를 수집하지 않습니다.</p>
+
+<h2>8. 변경 안내</h2>
+<p>방침이 바뀌면 이 페이지에 시행일과 함께 게시합니다.</p>
+
+<h2>9. 문의</h2>
+<p>gtax9870@gmail.com</p>
+
+<div class="en" lang="en">
+
+<h2>Privacy Policy — AI Chat Exporter</h2>
+<p>AI Chat Exporter saves, organises and exports conversations from ChatGPT, Claude, Gemini and Grok entirely inside the user's browser. The developer does not collect or transmit user data.</p>
+<h2>Information we collect</h2>
+<p><b>None.</b> No account, no sign-in, no advertising, no analytics, no developer server. The only outbound request is a licence check sent to Gumroad (<code>api.gumroad.com</code>) when the user activates a Pro licence key; conversation content is never sent.</p>
+<h2>Information stored on your device</h2>
+<p>Saved conversations (title, message text, source URL, saved time), folder names and the Pro licence key are stored in <code>chrome.storage.local</code> on the user's computer only.</p>
+<h2>What the extension reads</h2>
+<p>Conversation text is read only in the tab the user opens the popup from, and only on chatgpt.com, chat.openai.com, claude.ai, gemini.google.com, grok.com and x.com/i/grok.</p>
+<h2>Sharing</h2>
+<p>No data is sold or shared. When the user activates a Pro licence key, the key and the product ID are sent to Gumroad (<code>api.gumroad.com/v2/licenses/verify</code>) only to check whether the key is valid. Conversation content and folder names are never sent.</p>
+<h2>Deletion</h2>
+<p>Delete saved conversations from the library, or remove the extension to delete all locally stored data.</p>
+<h2>Remote code</h2>
+<p>No remote code, no <code>eval</code>, no external scripts.</p>
+<h2>Contact</h2>
+<p>gtax9870@gmail.com</p>
+
+</div>
+<footer>
+  <p>이 페이지는 Chrome 웹 스토어에 등록되는 확장 프로그램의 개인정보처리방침입니다. · <a href="index.html">전체 목록</a></p>
+  <p>This page is the privacy policy for extensions published on the Chrome Web Store.</p>
+</footer>
+</div></body></html>
